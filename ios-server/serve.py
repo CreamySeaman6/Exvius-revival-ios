@@ -96,6 +96,14 @@ def configure_engine() -> None:
         os.environ.setdefault(key, value)
     ROOT.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(ENGINE))
+    # Units ported from the fork's newer data (source/server/fork_units.py; EXVIUS_FORK_UNITS=0 turns it off):
+    # the server reads merged copies of the tables they change.
+    try:
+        import fork_units
+        mst, text = fork_units.build_overlay(os.environ['MST_DIR'], os.environ['TEXT_DIR'], str(ROOT / 'fork-units'))
+        os.environ['MST_DIR'], os.environ['TEXT_DIR'] = mst, text
+    except Exception as exc:  # noqa: BLE001 -- the shipped tables still work without the ported units
+        log(f'fork units not merged ({exc!r})')
 
 
 def start_engine():

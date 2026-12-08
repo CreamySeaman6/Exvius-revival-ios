@@ -1,0 +1,472 @@
+{
+ "_provenance": "Hyoh & Panthera Ultimus: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline-beta, data r40/r41 over r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Hyoh & Panthera Ultimus",
+ "units": [
+  "401015627",
+  "401015637"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360001300",
+     "G4L0YIB2": "霹靂の轟く力の蒼珠",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015607",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,3,1@-150,0,0,0,0,0,0,0,1,3@-87,-87,-87,-87,3,1@45000,1,1,500,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401015617",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@401015617,1,1,1,0,401015617@16,35,35,1,3,1@65000,1,1,975,5,100,1",
+     "T3Zcf40Q": "35500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "401015627",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "702,43,87,35,17,29",
+     "KCk8u0am": "20:310001150:50,20:293000100:1",
+     "q4mpoKz2": "",
+     "dX6cor8j": "20:1209001443:1,27:900020101:3:100:1"
+    },
+    {
+     "JPW8Vs40": "401015627",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "540,33,67,27,13,23",
+     "KCk8u0am": "20:310001150:100,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1401015607,27:900020101:5:100:1,23:110260:1:100,22:1500000246:1"
+    },
+    {
+     "JPW8Vs40": "401015627",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "378,23,47,18,9,16",
+     "KCk8u0am": "20:310001150:200,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "27:401008701:1:100:1,27:900020101:7:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "401015627",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001150:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001150:3:1,20:310001150:2:19,20:310001150:1:80"
+    },
+    {
+     "woghJa61": "401015637",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001150:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001150:3:1,20:310001150:2:19,20:310001150:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401015607",
+     "t74crqAL": "401015627",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360001300:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401015627",
+     "fYhnz5N9": "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "...Let's go. Come with me, and don't?fall behind.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "401015637",
+     "fYhnz5N9": "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "...Let's go. Come with me, and don't?fall behind.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401015627",
+     "G4L0YIB2": "Hyoh & Panthera Ultimus",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "401015607",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8474",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,9,10,15,16,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1844,5587,900,450",
+     "L0MX7edB": "118,357,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "75,228,65,32",
+     "Y9H6TWnv": "59,179,65,32",
+     "sa8Ewx3H": "68,205,65,32",
+     "hn42BL3Q": "75,75,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,100,100,0,100,100,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "401015607",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:1500000245:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000807:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401015627",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8474",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "300:0,200:-50",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "40:50:3:2-70:50:1:2",
+     "5A8SmwyC": "35:1903241:1",
+     "DjNRx0d6": "6",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000001,20000001,20000007,30011001,40000002,90000001,90000002,40000028",
+     "IWv3u1xX": "170",
+     "27GkYdEu": "1,7",
+     "b42ICFMc": "2:16:150",
+     "7KYufEd5": "20:100:210:170",
+     "w04FtZqB": "-10:25",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000013"
+    },
+    {
+     "3HriTp6B": "401015637",
+     "G4L0YIB2": "Ultimate Power Hyoh",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "401015617",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8475",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,9,10,15,16,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1931,5850,900,450",
+     "L0MX7edB": "124,376,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "84,255,65,32",
+     "Y9H6TWnv": "65,196,65,32",
+     "sa8Ewx3H": "74,225,65,32",
+     "hn42BL3Q": "75,75,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,100,100,0,100,100,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "401015617",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:1500000245:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000807:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401015627",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8475",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "350:0,250:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "45:15:2:2-80:35:3:2-115:15:2:2-145:35:1:2",
+     "5A8SmwyC": "40:1903247:1&40:1903248:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000001,20000001,30011001,40000002,90000001,90000002,40000028",
+     "IWv3u1xX": "170",
+     "27GkYdEu": "1",
+     "b42ICFMc": "2:16:150",
+     "7KYufEd5": "20:100:210:170",
+     "w04FtZqB": "-10:25",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000013"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360001300": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360001300": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360001300": [
+    "Thunder Clap Power Azure Pearl",
+    "Thunder Clap Power Azure Pearl"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_401015627_1": [
+    "I can do this alone...",
+    "I can do this alone..."
+   ],
+   "MST_NV_CLASS_UP_401015627_2": [
+    "I'll become stronger once I can sever all ties.",
+    "I'll become stronger once I can sever all ties."
+   ],
+   "MST_NV_CLASS_UP_401015627_3": [
+    "All to change the world...!",
+    "All to change the world...!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_401015627": [
+    "Hyoh & Panthera Ultimus",
+    "Hyoh & Panthera Ultimus"
+   ],
+   "MST_UNIT_NAME_401015637": [
+    "Ultimate Power Hyoh",
+    "Ultimate Power Hyoh"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401015627": [
+    "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own.",
+    "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401015637": [
+    "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own.",
+    "The Delta Star of the Orders and the wielder of the Ultima Weapon. Although initially unable to handle the massive power of the Ultima Weapon, after defeating a certain enemy together with Panthera Ultimus, the control unit developed for the weapon, Hyoh was able to master its supreme strength and claim it as his own."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_401015627": [
+    "<blank>",
+    "<blank>"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_401015637": [
+    "<blank>",
+    "<blank>"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_401015627": [
+    "...Let's go. Come with me, and don't fall behind.",
+    "...Let's go. Come with me, and don't fall behind."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_401015637": [
+    "...Let's go. Come with me, and don't fall behind.",
+    "...Let's go. Come with me, and don't fall behind."
+   ]
+  }
+ }
+}

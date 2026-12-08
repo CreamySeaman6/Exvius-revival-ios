@@ -1,0 +1,720 @@
+{
+ "_provenance": "Black Mage Arc NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Black Mage Arc NV",
+ "units": [
+  "203004317",
+  "203004327"
+ ],
+ "tables": {
+  "F_EMBLEM_ITEM_MST": {
+   "key": "0w6XzofV",
+   "rows": [
+    {
+     "0w6XzofV": "20210",
+     "G4L0YIB2": "バレンタインジークハルトエンブレム",
+     "T7aEx3Mj": "「バレンタインクエスト（ジーク×イグニシオ）」報酬",
+     "Z0EN6jSh": "440",
+     "0HUPxDf1": "30101044"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "203004317",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "667,50,20,23,38,36",
+     "KCk8u0am": "20:250022800:50,20:293000200:2",
+     "q4mpoKz2": "Power is overflowing...<br>I can grow stronger too...!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "203004317",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "513,38,15,18,29,28",
+     "KCk8u0am": "20:250022800:75,20:293000200:3",
+     "q4mpoKz2": "Power is overflowing...<br>I can grow stronger too...!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "203004317",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "359,27,11,13,21,19",
+     "KCk8u0am": "20:250022800:100,20:293000200:3,20:293000100:1",
+     "q4mpoKz2": "Power is overflowing...<br>I can grow stronger too...!",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "203004317",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250022800:50,20:293000200:4",
+     "MXuR3e9H": "20:250022800:3:1,20:250022800:2:19,20:250022800:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CHARACTER_MST": {
+   "key": "p7esQ2y3",
+   "rows": [
+    {
+     "p7esQ2y3": "203000303",
+     "G4L0YIB2": "Arc"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "203004307",
+     "t74crqAL": "203004317",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250022800:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "203004317",
+     "G4L0YIB2": "Black Mage Arc",
+     "cnLF6Cz1": "Black Mage Arc",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "203004305",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2540",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,6,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1643,4979,900,450",
+     "L0MX7edB": "123,372,150,75",
+     "o7Ynu1XP": "49,147,65,32",
+     "6tyb58Kc": "57,173,65,32",
+     "Y9H6TWnv": "94,284,65,32",
+     "sa8Ewx3H": "89,269,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,8,0,0",
+     "PR2HIc71": "203004317",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504237882:1:1000:10:30:50",
+     "C74EmZ1I": "21:403051600:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "203004317",
+     "rZhG3M4b": "41",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3023",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "11:25:3:2-23:25:3:2-42:50:3:2",
+     "5A8SmwyC": "9:1001100:1&21:1001120:1&40:1001100:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "203000303",
+     "GPUkhv72": "10000006,20000002,30010003,40000018,40000023",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "-2:33:150",
+     "7KYufEd5": "65:59:50:130",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    },
+    {
+     "3HriTp6B": "203004327",
+     "G4L0YIB2": "Magus Arc",
+     "cnLF6Cz1": "Magus Arc",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "203004327",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2540",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,6,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1693,5129,900,450",
+     "L0MX7edB": "127,384,150,75",
+     "o7Ynu1XP": "50,152,65,32",
+     "6tyb58Kc": "59,179,65,32",
+     "Y9H6TWnv": "97,293,65,32",
+     "sa8Ewx3H": "92,278,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,8,0,0",
+     "PR2HIc71": "203004327",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504237882:1:1000:10:30:50",
+     "C74EmZ1I": "21:403051600:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "203004317",
+     "rZhG3M4b": "41",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3024",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "16:20:3:2-27:20:3:2-38:20:3:2-57:40:3:2",
+     "5A8SmwyC": "14:1001100:1&25:1001100:1&36:1001100:1&55:1001100:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "203000303",
+     "GPUkhv72": "10000006,20000002,30010003,40000018,40000023",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "-8:27:150",
+     "7KYufEd5": "69:64:63:130",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238039,800556,800557",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1299110",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "104400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "20",
+     "i6kc1jN0": "20290,20300,20310",
+     "1Zsh27mS": "238030,238031,238032",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "40",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238033",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "80",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238041",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "30",
+     "i6kc1jN0": "20400,20350",
+     "1Zsh27mS": "238034",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "60",
+     "i6kc1jN0": "20430",
+     "1Zsh27mS": "238035",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "100",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "228042,238036,238042",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "105",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238037",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "110",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238038",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "115",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100050",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "120",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "238044",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1299040,1299050,1299120,1299130",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1299010,1299020,1299030",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,108102,108126,108117,108120,108108,208590,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "101350",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004327",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "20080,20090,20100,20200,20210,20220",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "20080,20090,20100,20200,20210,20220",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "104400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1299040,1299050,1299100",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1299000,1299020",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "203004305",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,108102,108126,108117,108120,108108,208590,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1299000": [
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge",
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299010": [
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge",
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299020": [
+    "[Multicast]<br>Use specific abilities four times",
+    "[Multicast]<br>Use specific abilities four times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299030": [
+    "Affects all enemies:<br>+SPR Down<br>+Rod Resistance Down<br>+Fire/Ice/Thunder/Earth Resistance Down",
+    "Affects all enemies:<br>+SPR Down<br>+Rod Resistance Down<br>+Fire/Ice/Thunder/Earth Resistance Down"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299040": [
+    "MAG Up: 120%<br>Soul Killer (Physical Magic): 100%",
+    "MAG Up: 120%<br>Soul Killer (Physical Magic): 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299050": [
+    "Boost the potency of specific abilities",
+    "Boost the potency of specific abilities"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299100": [
+    "Boost LB damage and LB gauge fill rate",
+    "Boost LB damage and LB gauge fill rate"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299110": [
+    "MAG fixed value up: 1750<br>Stop resistance up: 100%<br>Ghost Killer (Physical Magic): 100%",
+    "MAG fixed value up: 1750<br>Stop resistance up: 100%<br>Ghost Killer (Physical Magic): 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299120": [
+    "Recover MP by 10% each turn.<br>When using two-handed weapons:<br>equipment MAG Up: 150%",
+    "Recover MP by 10% each turn.<br>When using two-handed weapons:<br>equipment MAG Up: 150%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1299130": [
+    "Boost MP by 10%",
+    "Boost MP by 10%"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1299000": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1299010": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1299020": [
+    "Quadruple Ability",
+    "Quadruple Ability"
+   ],
+   "MST_ABILITY_NAME_1299030": [
+    "Imperil Spel",
+    "Imperil Spel"
+   ],
+   "MST_ABILITY_NAME_1299040": [
+    "Abundant Knowledge",
+    "Abundant Knowledge"
+   ],
+   "MST_ABILITY_NAME_1299050": [
+    "Break from Weakness",
+    "Break from Weakness"
+   ],
+   "MST_ABILITY_NAME_1299100": [
+    "Wind Crystal Support",
+    "Wind Crystal Support"
+   ],
+   "MST_ABILITY_NAME_1299110": [
+    "Devil's True Essence",
+    "Devil's True Essence"
+   ],
+   "MST_ABILITY_NAME_1299120": [
+    "Earth Crystal Support",
+    "Earth Crystal Support"
+   ],
+   "MST_ABILITY_NAME_1299130": [
+    "One Who Knows Dark Magic",
+    "One Who Knows Dark Magic"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_203004317": [
+    "Reduce SPR, deal magic damage, and inflict poison, blind, sleep, silence, paralyze, confuse, disease, and petrify for all enemies, and boost fire, ice, and lightning resistance for all allies",
+    "Reduce SPR, deal magic damage, and inflict poison, blind, sleep, silence, paralyze, confuse, disease, and petrify for all enemies, and boost fire, ice, and lightning resistance for all allies"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_203004327": [
+    "Increases own Magic Attack<br>Fire, Ice, Lightning damage up<br>specific abilities' power up",
+    "Increases own Magic Attack<br>Fire, Ice, Lightning damage up<br>specific abilities' power up"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_203004317": [
+    "Shining Pillar",
+    "Shining Pillar"
+   ],
+   "MST_LIMITBURST_NAME_203004327": [
+    "I'm Not a Wimp",
+    "I'm Not a Wimp"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_203004317_1": [
+    "Power is overflowing...<br>I can grow stronger too...!",
+    "Power is overflowing...<br>I can grow stronger too...!"
+   ],
+   "MST_NV_CLASS_UP_203004317_2": [
+    "Power is overflowing...<br>I can grow stronger too...!",
+    "Power is overflowing...<br>I can grow stronger too...!"
+   ],
+   "MST_NV_CLASS_UP_203004317_3": [
+    "Power is overflowing...<br>I can grow stronger too...!",
+    "Power is overflowing...<br>I can grow stronger too...!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_203004317": [
+    "Black Mage Arc",
+    "Black Mage Arc"
+   ],
+   "MST_UNIT_NAME_203004327": [
+    "Magus Arc",
+    "Magus Arc"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_203004317": [
+    "It's thanks to you that I've<br>been able to do as well as I have.<br>I look forward to working with you, more!",
+    "It's thanks to you that I've<br>been able to do as well as I have.<br>I look forward to working with you, more!"
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_203004327": [
+    "It's thanks to you that I've<br>been able to do as well as I have.<br>I look forward to working with you, more!",
+    "It's thanks to you that I've<br>been able to do as well as I have.<br>I look forward to working with you, more!"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_203004317": [
+    "A young boy hailing from another world where tales are passed down of the Crystals and the Warriors of Light. Arc set off on a journey as one of the chosen Warriors of Light to save the world along with his friends. Though an avid book reader and a gentle soul, his low self-esteem always made him feel wanting. When he and his friends visited Saronia as part of their journey, they met the exiled Prince Alus, whom Arc helped to gain confidence. This, of course, changed Arc himself as well, helping him grow into the person he was meant to be.",
+    "A young boy hailing from another world where tales are passed down of the Crystals and the Warriors of Light. Arc set off on a journey as one of the chosen Warriors of Light to save the world along with his friends. Though an avid book reader and a gentle soul, his low self-esteem always made him feel wanting. When he and his friends visited Saronia as part of their journey, they met the exiled Prince Alus, whom Arc helped to gain confidence. This, of course, changed Arc himself as well, helping him grow into the person he was meant to be."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_203004327": [
+    "A young boy hailing from another world where tales are passed down of the Crystals and the Warriors of Light. Arc set off on a journey as one of the chosen Warriors of Light to save the world along with his friends. Though an avid book reader and a gentle soul, his low self-esteem always made him feel wanting. When he and his friends visited Saronia as part of their journey, they met the exiled Prince Alus, whom Arc helped to gain confidence. This, of course, changed Arc himself as well, helping him grow into the person he was meant to be.",
+    "A young boy hailing from another world where tales are passed down of the Crystals and the Warriors of Light. Arc set off on a journey as one of the chosen Warriors of Light to save the world along with his friends. Though an avid book reader and a gentle soul, his low self-esteem always made him feel wanting. When he and his friends visited Saronia as part of their journey, they met the exiled Prince Alus, whom Arc helped to gain confidence. This, of course, changed Arc himself as well, helping him grow into the person he was meant to be."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_203004317": [
+    "Power is overflowing...<br>I can grow stronger too...!",
+    "Power is overflowing...<br>I can grow stronger too...!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_203004327": [
+    "Power is overflowing...<br>I can grow stronger too...!",
+    "Power is overflowing...<br>I can grow stronger too...!"
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_203004317": [
+    "Seeing someone giving it their all really motivates you to be courageous yourself.",
+    "Seeing someone giving it their all really motivates you to be courageous yourself."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_203004327": [
+    "Seeing someone giving it their all really motivates you to be courageous yourself.",
+    "Seeing someone giving it their all really motivates you to be courageous yourself."
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_203004317": [
+    "Please allow me to accompany you.<br>I want to show that I'm not some crybaby...",
+    "Please allow me to accompany you.<br>I want to show that I'm not some crybaby..."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_203004327": [
+    "Please allow me to accompany you.<br>I want to show that I'm not some crybaby...",
+    "Please allow me to accompany you.<br>I want to show that I'm not some crybaby..."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_250022800": [
+    "Black Mage Arc Fragment",
+    "Black Mage Arc Fragment"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_250022800": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_250022800": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ }
+}

@@ -1,0 +1,300 @@
+{
+ "_provenance": "Three beta materia ported from data/beta/merged (2026-12-05) with fork_units_build.py --by-id: Taboo of Lucis (1820000482), Resolve to Face Chaos (Lasswell) (881000145), Prayer of the Priestess Who Tamed Omega (881000159, Legend of Origin Snovlinka's materia; the fan translation calls it Prayer of the Maiden Who Subdues Omega). Served by fork_units.py.",
+ "label": "Beta abilities (Taboo of Lucis, Resolve to Face Chaos (Lasswell), Prayer of the Priestess Who Tamed Omega)",
+ "units": [
+  "1820000482",
+  "881000145",
+  "881000159"
+ ],
+ "tables": {
+  "F_ABILITY_EXPLAIN_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "1800016150",
+     "T7aEx3Mj": "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding."
+    },
+    {
+     "Ga5V42LZ": "1800016179",
+     "T7aEx3Mj": "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%."
+    },
+    {
+     "Ga5V42LZ": "1820000413",
+     "T7aEx3Mj": "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%."
+    }
+   ]
+  },
+  "F_ABILITY_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "1800016150",
+     "G4L0YIB2": "Resolve to Face Chaos (Lasswell)",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "18975",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "11@13",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "7&8,100&100,100&100@100,25,2",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000076",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1800016179",
+     "G4L0YIB2": "Prayer of the Priestess Who Tamed Omega",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "19224",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@11",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "50,0,50,0,0,0,0@3&6,100&100,100&100",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000079",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1820000413",
+     "G4L0YIB2": "Taboo of Lucis",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "18339",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@11",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "80,0,0,0,0,0,0@5&8&9&12,75&75&75&75,75&75&75&75",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000079",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    }
+   ]
+  },
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "884000867",
+     "G4L0YIB2": "Materia Icon",
+     "qtkvrS60": "ability_76.png"
+    },
+    {
+     "0HUPxDf1": "884000870",
+     "G4L0YIB2": "Materia Icon",
+     "qtkvrS60": "ability_79.png"
+    }
+   ]
+  },
+  "F_MATERIA_MST": {
+   "key": "H5jBL0Vf",
+   "rows": [
+    {
+     "H5jBL0Vf": "881000145",
+     "G4L0YIB2": "Resolve to Face Chaos (Lasswell)",
+     "cnLF6Cz1": "Resolve to Face Chaos (Lasswell)",
+     "Z0EN6jSh": "2152644",
+     "6m9jvhMF": "1",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1800016150",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "200000",
+     "bz6RS3pI": "20000",
+     "0HUPxDf1": "884000867",
+     "A86KwrGh": "1",
+     "QLfe23bu": "1916",
+     "uR70J6Lr": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "g5bs7Y4j": "0"
+    },
+    {
+     "H5jBL0Vf": "881000159",
+     "G4L0YIB2": "Prayer of the Priestess Who Tamed Omega",
+     "cnLF6Cz1": "Prayer of the Priestess Who Tamed Omega",
+     "Z0EN6jSh": "2152663",
+     "6m9jvhMF": "1",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1800016179",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "200000",
+     "bz6RS3pI": "20000",
+     "0HUPxDf1": "884000870",
+     "A86KwrGh": "1",
+     "QLfe23bu": "1935",
+     "uR70J6Lr": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "g5bs7Y4j": "0"
+    },
+    {
+     "H5jBL0Vf": "1820000482",
+     "G4L0YIB2": "Taboo of Lucis",
+     "cnLF6Cz1": "Taboo of Lucis",
+     "Z0EN6jSh": "2152500",
+     "6m9jvhMF": "1",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1820000413",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "200000",
+     "bz6RS3pI": "20000",
+     "0HUPxDf1": "700000079",
+     "A86KwrGh": "1",
+     "QLfe23bu": "1769",
+     "uR70J6Lr": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "g5bs7Y4j": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1800016150": [
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding.",
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1800016179": [
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%.",
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1820000413": [
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%.",
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%."
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1800016150": [
+    "Resolve to Face Chaos (Lasswell)",
+    "Resolve to Face Chaos (Lasswell)"
+   ],
+   "MST_ABILITY_NAME_1800016179": [
+    "Prayer of the Priestess Who Tamed Omega",
+    "Prayer of the Priestess Who Tamed Omega"
+   ],
+   "MST_ABILITY_NAME_1820000413": [
+    "Taboo of Lucis",
+    "Taboo of Lucis"
+   ]
+  },
+  "F_TEXT_MATERIA_EXPLAIN_LONG": {
+   "MST_MATERIA_LONGDESCRIPTION_881000145": [
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding.",
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding."
+   ],
+   "MST_MATERIA_LONGDESCRIPTION_881000159": [
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%.",
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%."
+   ],
+   "MST_MATERIA_LONGDESCRIPTION_1820000482": [
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%.",
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%."
+   ]
+  },
+  "F_TEXT_MATERIA_EXPLAIN_SHORT": {
+   "MST_MATERIA_SHORTDESCRIPTION_881000145": [
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding.",
+    "Boost physical and magic damage against dragons and fairies by 100%.<br>Boost equipment ATK by 100% when single wielding."
+   ],
+   "MST_MATERIA_SHORTDESCRIPTION_881000159": [
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%.",
+    "Boost ATK and MAG by 50%.<br>Boost physical and magic damage against aquatic enemies and machines by 100%."
+   ],
+   "MST_MATERIA_SHORTDESCRIPTION_1820000482": [
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%.",
+    "Boost ATK by 80% and physical and magic damage against humans, fairies, insects, and undead by 75%."
+   ]
+  },
+  "F_TEXT_MATERIA_NAME": {
+   "MST_MATERIA_NAME_881000145": [
+    "Resolve to Face Chaos (Lasswell)",
+    "Resolve to Face Chaos (Lasswell)"
+   ],
+   "MST_MATERIA_NAME_881000159": [
+    "Prayer of the Priestess Who Tamed Omega",
+    "Prayer of the Priestess Who Tamed Omega"
+   ],
+   "MST_MATERIA_NAME_1820000482": [
+    "Taboo of Lucis",
+    "Taboo of Lucis"
+   ]
+  }
+ },
+ "_note": "2026-12-05: all three are unit-unrestricted normal-slot materia (EX flag 0), taken as is. Icons ability_76/79 are in the served item1_common pack."
+}

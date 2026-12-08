@@ -207,6 +207,9 @@ PIPELINE: tuple = (
     # Event currency on every clear (event_currency.py): the battle drops Global's exchange events paid.
     Step("pay_event_currency", lambda c: __import__("event_currency").pay(c.spec, c.mid, c.plaintext),
          "state", "State.player.inventory", "an exchange event's currency, paid on each clear and listed"),
+    # Series Event points (event_points.py, local change 2026-11-28): points per clear, ladder rewards credited.
+    Step("pay_event_points", lambda c: __import__("event_points").pay(c.spec, c.mid, c.plaintext),
+         "state", "State.player.inventory", "a Series Event's points, and the point targets they reach"),
     # A quest's own clear Gil (mission_gil.py): the phone only counts its monsters' Gil.
     Step("pay_mission_gil", lambda c: __import__("mission_gil").pay(c.spec, c.mid, c.plaintext),
          "state", "State.player.currencies", "the quest's clear Gil, paid on each clear and shown"),
@@ -291,6 +294,8 @@ PIPELINE: tuple = (
          "(chest_backpay.py)"),
     Step("deliver_story_recipes", lambda c: __import__("story_recipes").deliver(c.spec, c.reply_id),
          "state", "State.player.mailbox", "story recipes cleared quests never paid, by mail (story_recipes.py)"),
+    Step("mail_clash_fortuna", lambda c: __import__("exvius_fortuna").mail_ended(c.spec, c.reply_id),
+         "state", "State.player.mailbox", "uncollected Fortuna picks of a Clash season whose run ended (exvius_fortuna.py)"),
     Step("deliver_replay_mails", lambda c: __import__("replay_mails").deliver(c.spec, c.reply_id),
          "state", "State.player.mailbox", "Global's dated all-player mails, once history reaches them (replay_mails.py)"),
     Step("serve_login_bonus", lambda c: serve_login_bonus(c.spec, c.reply_id),
@@ -330,6 +335,17 @@ PIPELINE: tuple = (
     # is replace-on-read, so a partial list is a destructive list.
     Step("serve_survival", lambda c: serve_survival(c.spec, c.reply_id),
          "spec", "NsC8t4Qr/65cMLkuQ/0xkoNP8U", "the Survival event row + its gate tile (authored)"),
+    # CLASH OF WILLS TILE (2026-12-01, experiment): the stock tap opens the Clash screen only when
+    # TfaEventInfo's dungeon id equals the tile's dungeon, and only `L6XRZb0z` sets it (tfa_gate.py).
+    # On the Vortex reply only; `EXVIUS_TFA_GATE=0` turns it off.
+    Step("serve_tfa_gate", lambda c: __import__("tfa_gate").serve(c.spec, c.reply_id, State),
+         "spec", "L6XRZb0z", "this week's Clash of Wills event row, so its tile opens"),
+    # DARK VISIONS TILE (2026-12-01): same cause, `ParadeEventInfoList` must hold the area's row (gXrD1h58).
+    Step("serve_parade_gate", lambda c: __import__("tfa_gate").serve_parade(c.spec, c.reply_id, State),
+         "spec", "gXrD1h58", "this week's Dark Visions info row on the Vortex reply, so its tile opens (tfa_gate.py)"),
+    # WORLD OF VISIONS TILE (2026-12-01): the active event's RmEventInfo row (Q4kJKh8b); one at a time (wov.py).
+    Step("serve_rm_gate", lambda c: __import__("tfa_gate").serve_rm(c.spec, c.reply_id, State),
+         "spec", "Q4kJKh8b", "the active World of Visions event's info row on the Vortex reply (wov.py)"),
     # The quest PROGRESS store (2026-09-26): score the action this request reports, then project every
     # quest's progress into this reply. It must run AFTER the builders that create the rows (so panel quest
     # and sp challenge exist) and BEFORE apply_to_reply (which projects the player groups). `plaintext` is
@@ -386,6 +402,18 @@ PIPELINE: tuple = (
     Step("serve_event_gate", lambda c: serve_event_gate(c.spec, c.reply_id),
          "spec", EVENT_GATE_TAG,
          "one gate row per EVENT_GATE_AREAS area: area/dungeon/mission derived, window/tab/art authored"),
+    # CLASH OF WILLS REWARDS (2026-12-01): schedule this week's type-52 reward banner so the Rewards WebView
+    # has a URL. AFTER serve_event_gate, which rebuilds jBL5XNf6 (Raid reward schedules); this appends.
+    Step("serve_tfa_boss_art", lambda c: __import__("tfa_gate").serve_boss_art(c.spec, c.reply_id, State), "spec", "0xkoNP8U", "each Clash of Wills area's boss picture as its top-screen background (tfa_gate.py)"),
+    Step("serve_ranked_week_end", lambda c: __import__("tfa_gate").serve_week_end(c.spec, c.reply_id, State), "spec", "0xkoNP8U", "this week's Clash of Wills / Dark Visions tiles end at the rotation's next change (tfa_gate.py)"),
+    Step("serve_tfa_reward_banner", lambda c: __import__("tfa_gate").serve_banner(c.spec, c.reply_id, State),
+         "spec", "jBL5XNf6", "this week's Clash of Wills reward banner schedule (tfa_gate.py)"),
+    # WORLD OF VISIONS CHAINS (2026-12-01): the inactive events' tiles wear chained banners (wov.py). AFTER
+    # serve_event_gate, which writes each tile's art.
+    Step("serve_rm_locks", lambda c: __import__("tfa_gate").serve_rm_locks(c.spec, c.reply_id, State),
+         "spec", "0xkoNP8U", "chained banners on the World of Visions tiles that are not the active event (wov.py)"),
+    Step("serve_parade_reward_banner", lambda c: __import__("tfa_gate").serve_parade_banner(c.spec, c.reply_id, State),
+         "spec", "jBL5XNf6", "a Dark Visions reward banner schedule, so its Rewards button has a URL (tfa_gate.py)"),
     # The EMBLEM EVENT screen (the crest campaign). ONE request, THREE class-typed groups -- the client's
     # response factory dispatches by tag -- plus one state write: opening the screen delivers the crest-0
     # opening tier. Gated on the request id because the groups are the campaign's own whole answer.
@@ -612,8 +640,26 @@ def reply_pipeline(spec, reply_id: str, plaintext: str | None, mid: str | None,
     `validate_pipeline()` enforces at import. The audit that established them is
     `docs/notes/server_code_review_2nd_opinion.md` §C1.
     """
+    import time
     ctx = _Ctx(spec, reply_id, plaintext, mid, spec_key)
+    slow, dirtied = [], []
+
+    def _dirty():
+        return bool(getattr(State.player, "dirty", False) or getattr(State, "state_dirty", False))
     for step in PIPELINE:
+        t0 = time.perf_counter()
+        was = _dirty()
         ctx.spec = step.call(ctx)
+        ms = (time.perf_counter() - t0) * 1000
+        if ms >= SLOW_STEP_MS:
+            slow.append(f"{step.key}={ms:.0f}ms")
+        if not was and _dirty() and step.key != "save_state":
+            dirtied.append(step.key)
+    if slow:
+        print("    slow steps: " + " ".join(slow) + (f" (save made needed by {','.join(dirtied)})" if dirtied else ""),
+              flush=True)
     return ctx.spec
+
+
+SLOW_STEP_MS = 300   # a step slower than this is named in the log, with any step that made a save needed
 _PIPELINE_PROBLEMS = validate_pipeline()

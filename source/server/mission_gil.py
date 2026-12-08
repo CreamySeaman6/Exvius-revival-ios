@@ -12,6 +12,7 @@ table's `B6H34Mea`).
 successful clear (`first_clear._succeeded`), credits the Gil and adds it to the result screen's Gil (`16LQuC5r`).
 EXVIUS_MISSION_GIL=0 turns it off.
 """
+
 from __future__ import annotations
 
 import os
@@ -20,11 +21,17 @@ LEDGER = "exvius_mission_gil"
 
 
 def enabled() -> bool:
-    return os.environ.get("EXVIUS_MISSION_GIL", "1").strip().lower() not in ("0", "off", "false", "no")
+    return os.environ.get("EXVIUS_MISSION_GIL", "1").strip().lower() not in (
+        "0",
+        "off",
+        "false",
+        "no",
+    )
 
 
 def amount(mid) -> int:
     from player_state import _load_ndjson
+
     row = _load_ndjson("F_MISSION_MST.ndjson", "qo3PECw6").get(str(mid)) or {}
     try:
         return max(0, int(row.get("7UR4J2SE") or 0))
@@ -35,14 +42,25 @@ def amount(mid) -> int:
 def pay(spec, mid, plaintext):
     from ffbe_config import RESULT_TAG
     from ffbe_state import State
+
     player = State.player
-    if (not enabled() or player is None or player.mode == "frozen" or not mid or not isinstance(spec, dict)
-            or RESULT_TAG not in spec):
+    if (
+        not enabled()
+        or player is None
+        or player.mode == "frozen"
+        or not mid
+        or not isinstance(spec, dict)
+        or RESULT_TAG not in spec
+    ):
         return spec
     gil = amount(mid)
     if gil <= 0:
         return spec
+    import gil_economy
+
+    gil = gil_economy.earned(gil)
     from first_clear import _succeeded
+
     attempt = player.data.get("exvius_repeat", {}).get("attempt", {})
     if attempt.get("mid") != str(mid):
         attempt = {}
@@ -58,6 +76,7 @@ def pay(spec, mid, plaintext):
     State.state_dirty = True
     print(f"mission-gil: mission {mid} paid {gil} clear gil", flush=True)
     import copy
+
     spec = copy.deepcopy(spec)
     for result in spec.get(RESULT_TAG, []):
         if isinstance(result, dict):

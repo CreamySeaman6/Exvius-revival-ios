@@ -1,0 +1,873 @@
+{
+ "_provenance": "Lasswell NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Lasswell NV",
+ "units": [
+  "100000207",
+  "100000217",
+  "100000227"
+ ],
+ "tables": {
+  "F_ABILITY_EXPLAIN_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "1355000",
+     "T7aEx3Mj": "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge"
+    },
+    {
+     "Ga5V42LZ": "1355010",
+     "T7aEx3Mj": "Use certain abilities 3 times"
+    },
+    {
+     "Ga5V42LZ": "1355020",
+     "T7aEx3Mj": "One enemy: ice physical damage<br>One enemy: ice resistance reduction"
+    },
+    {
+     "Ga5V42LZ": "1355070",
+     "T7aEx3Mj": "All enemies: physical damage"
+    },
+    {
+     "Ga5V42LZ": "1355120",
+     "T7aEx3Mj": "Self: ice elemental damage boost(LB/abilities)<br>Self: ice elemental damage boost(LB/magic)<br>Self: ATK boost<br>Self: Boost certain abilities<br>Self: Boost certain LBs"
+    },
+    {
+     "Ga5V42LZ": "1355130",
+     "T7aEx3Mj": "All enemies: ice physical damage"
+    },
+    {
+     "Ga5V42LZ": "1355140",
+     "T7aEx3Mj": "LB damage boost:50%<br>[When single wielding] equipment ATK boost:50%"
+    },
+    {
+     "Ga5V42LZ": "1355150",
+     "T7aEx3Mj": "Flat ATK boost:2000<br>Boost certain abilities"
+    },
+    {
+     "Ga5V42LZ": "3000194",
+     "T7aEx3Mj": "カテゴリ「氷」or「世界を救いし者たち」の攻防魔精アップ:300%"
+    }
+   ]
+  },
+  "F_EMBLEM_ITEM_MST": {
+   "key": "0w6XzofV",
+   "rows": [
+    {
+     "0w6XzofV": "20210",
+     "G4L0YIB2": "バレンタインジークハルトエンブレム",
+     "T7aEx3Mj": "「バレンタインクエスト（ジーク×イグニシオ）」報酬",
+     "Z0EN6jSh": "440",
+     "0HUPxDf1": "30101044"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "100000217",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "671,40,38,27,33,24",
+     "KCk8u0am": "20:250026600:50",
+     "q4mpoKz2": "At last...<br>I can stand beside you as an equal.",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "100000217",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "516,31,29,21,26,19",
+     "KCk8u0am": "20:250026600:75",
+     "q4mpoKz2": "At last...<br>I can stand beside you as an equal.",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "100000217",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "361,21,21,15,18,13",
+     "KCk8u0am": "20:250026600:100",
+     "q4mpoKz2": "At last...<br>I can stand beside you as an equal.",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "100000217",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250026600:50,20:293000200:4",
+     "MXuR3e9H": "20:250026600:3:1,20:250026600:2:19,20:250026600:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100000206",
+     "t74crqAL": "100000207",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:300005900:1",
+     "9kzo8vjW": "null"
+    },
+    {
+     "3HriTp6B": "100000207",
+     "t74crqAL": "100000217",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250026600:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100000207",
+     "G4L0YIB2": "Lasswell",
+     "cnLF6Cz1": "Lasswell",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000202",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2572",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "2,3,4,30,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1310,3971,900,450",
+     "L0MX7edB": "56,169,150,75",
+     "o7Ynu1XP": "54,163,65,32",
+     "6tyb58Kc": "46,140,65,32",
+     "Y9H6TWnv": "50,151,65,32",
+     "sa8Ewx3H": "41,125,65,32",
+     "hn42BL3Q": "0,30,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,7,0,0",
+     "PR2HIc71": "100000207",
+     "ENwn42DV": "30",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "0",
+     "rZhG3M4b": "0",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3086",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "4:100:3:2",
+     "5A8SmwyC": "2:1000330:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000202",
+     "GPUkhv72": "10000002,20000001,30011001,40000001,40000021,40000022,40000026,40000028,40000031,40000033,40000036",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "5:35:150",
+     "7KYufEd5": "78:150:76:90",
+     "w04FtZqB": "-8:-17",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "0",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    },
+    {
+     "3HriTp6B": "100000217",
+     "G4L0YIB2": "Lasswell",
+     "cnLF6Cz1": "Lasswell",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000202",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2573",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "2,3,4,30,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1704,5163,900,450",
+     "L0MX7edB": "101,305,150,75",
+     "o7Ynu1XP": "97,294,65,32",
+     "6tyb58Kc": "69,210,65,32",
+     "Y9H6TWnv": "85,257,65,32",
+     "sa8Ewx3H": "62,188,65,32",
+     "hn42BL3Q": "0,30,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,7,7,0",
+     "PR2HIc71": "100000217",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "100000217",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3087",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "4:100:3:2",
+     "5A8SmwyC": "2:1000330:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000202",
+     "GPUkhv72": "10000002,20000001,30011001,40000001,40000021,40000015,40000022,40000026,40000028,40000031,40000033,40000036",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "5:35:150",
+     "7KYufEd5": "78:150:76:90",
+     "w04FtZqB": "-8:-17",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000198"
+    },
+    {
+     "3HriTp6B": "100000227",
+     "G4L0YIB2": "Lasswell",
+     "cnLF6Cz1": "Lasswell",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000227",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2573",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "2,3,4,30,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1704,5163,900,450",
+     "L0MX7edB": "101,305,150,75",
+     "o7Ynu1XP": "97,294,65,32",
+     "6tyb58Kc": "69,210,65,32",
+     "Y9H6TWnv": "85,257,65,32",
+     "sa8Ewx3H": "62,188,65,32",
+     "hn42BL3Q": "0,30,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,7,7,0",
+     "PR2HIc71": "100000227",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "100000217",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3088",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "4:100:3:2",
+     "5A8SmwyC": "2:1000330:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000202",
+     "GPUkhv72": "10000002,20000001,30011001,40000001,40000021,40000015,40000022,40000026,40000028,40000031,40000033,40000036",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "5:35:150",
+     "7KYufEd5": "78:150:76:90",
+     "w04FtZqB": "-8:-17",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000198"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "20020",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "102400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205520",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "3",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205500",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "10",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200320",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "13",
+     "i6kc1jN0": "20050",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "19",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200330",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "21",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100070",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "24",
+     "i6kc1jN0": "20090",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "25",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205540",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "36",
+     "i6kc1jN0": "20120",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "38",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "201030",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "42",
+     "i6kc1jN0": "20210",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "54",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100080",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "64",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205550",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "65",
+     "i6kc1jN0": "20240",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "86",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205530",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "100",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "205510",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1355010,108001,108161,108170,201670",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30490",
+     "1Zsh27mS": "108102,108117,108114,108120,108105,108111,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000227",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1355020,1355070,1355120,1355130,1355140,1355150,1355000",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000202",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1355020,1355070,1355120,1355130,1355140,1355150,1355000",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000202",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000202",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "102400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000202",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30490",
+     "1Zsh27mS": "108102,108117,108114,108120,108105,108111,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  },
+  "F_UNIT_SUB_CATEGORY_MST": {
+   "key": "SVT5aU9n",
+   "rows": [
+    {
+     "G4L0YIB2": "剣の道を征く者",
+     "SVT5aU9n": "40000033",
+     "Z0EN6jSh": "10020020",
+     "zF6QIY2r": "20"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_200330": [
+    "Damage and remove some status effects from one enemy",
+    "Damage and remove some status effects from one enemy"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355000": [
+    "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge",
+    "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355010": [
+    "Use certain abilities 3 times",
+    "Use certain abilities 3 times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355020": [
+    "One enemy: ice physical damage<br>One enemy: ice resistance reduction",
+    "One enemy: ice physical damage<br>One enemy: ice resistance reduction"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355070": [
+    "All enemies: physical damage",
+    "All enemies: physical damage"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355120": [
+    "Self: ice elemental damage boost(LB/abilities)<br>Self: ice elemental damage boost(LB/magic)<br>Self: ATK boost<br>Self: Boost certain abilities<br>Self: Boost certain LBs",
+    "Self: ice elemental damage boost(LB/abilities)<br>Self: ice elemental damage boost(LB/magic)<br>Self: ATK boost<br>Self: Boost certain abilities<br>Self: Boost certain LBs"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355130": [
+    "All enemies: ice physical damage",
+    "All enemies: ice physical damage"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355140": [
+    "LB damage boost:50%<br>[When single wielding] equipment ATK boost:50%",
+    "LB damage boost:50%<br>[When single wielding] equipment ATK boost:50%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1355150": [
+    "Flat ATK boost:2000<br>Boost certain abilities",
+    "Flat ATK boost:2000<br>Boost certain abilities"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_3000194": [
+    "Increase ATK, DEF, MAG and SPR by 300% for Ice or The Saviors units",
+    "Increase ATK, DEF, MAG and SPR by 300% for Ice or The Saviors units"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1355000": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1355010": [
+    "Triple Ability",
+    "Triple Ability"
+   ],
+   "MST_ABILITY_NAME_1355020": [
+    "Crystal Snow Mirror",
+    "Crystal Snow Mirror"
+   ],
+   "MST_ABILITY_NAME_1355070": [
+    "Shining Dance",
+    "Shining Dance"
+   ],
+   "MST_ABILITY_NAME_1355120": [
+    "Ice Shard Stance",
+    "Ice Shard Stance"
+   ],
+   "MST_ABILITY_NAME_1355130": [
+    "Ice Split",
+    "Ice Split"
+   ],
+   "MST_ABILITY_NAME_1355140": [
+    "Forged Sword Skills of Raegen",
+    "Forged Sword Skills of Raegen"
+   ],
+   "MST_ABILITY_NAME_1355150": [
+    "Training with Rain",
+    "Training with Rain"
+   ],
+   "MST_ABILITY_NAME_3000194": [
+    "Honest Knight",
+    "Honest Knight"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_100000207": [
+    "Deal hybrid damage to one enemy<br>Deal hybrid damage to one enemy<br>Reduce fire and dark resistance for one enemy<br>Revive all allies<br>Grant an automatic revival effect to all allies",
+    "Deal hybrid damage to one enemy<br>Deal hybrid damage to one enemy<br>Reduce fire and dark resistance for one enemy<br>Revive all allies<br>Grant an automatic revival effect to all allies"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_100000217": [
+    "Deal hybrid damage to one enemy<br>Deal hybrid damage to one enemy<br>Reduce fire and dark resistance for one enemy<br>Revive all allies<br>Grant an automatic revival effect to all allies",
+    "Deal hybrid damage to one enemy<br>Deal hybrid damage to one enemy<br>Reduce fire and dark resistance for one enemy<br>Revive all allies<br>Grant an automatic revival effect to all allies"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_100000227": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_100000207": [
+    "Azure Sky",
+    "Azure Sky"
+   ],
+   "MST_LIMITBURST_NAME_100000217": [
+    "Azure Sky",
+    "Azure Sky"
+   ],
+   "MST_LIMITBURST_NAME_100000227": [
+    "Rain After Clear Sky",
+    "Rain After Clear Sky"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_100000217_1": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ],
+   "MST_NV_CLASS_UP_100000217_2": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ],
+   "MST_NV_CLASS_UP_100000217_3": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_100000207": [
+    "Lasswell",
+    "Lasswell"
+   ],
+   "MST_UNIT_NAME_100000217": [
+    "Lasswell",
+    "Lasswell"
+   ],
+   "MST_UNIT_NAME_100000227": [
+    "Lasswell",
+    "Lasswell"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_100000207": [
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead.",
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead."
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_100000217": [
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead.",
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead."
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_100000227": [
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead.",
+    "We've known each other for a long time now. It would be nice to reminisce, but too much still lies on the road ahead."
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000207": [
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy.",
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000217": [
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy.",
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000227": [
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy.",
+    "Knight of the Gran Shellt Kingdom. Rain was raised together with his father Raegen, and Raegen taught him his skills and took special care of him. Currently, he tends to prioritize Rain's safety in return for the favor, though he seems to have a large dream or aspiration hidden within himself. His beloved katana 'Shiidian' is one of Raegen's legacy."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000207": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000217": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000227": [
+    "At last...<br>I can stand beside you as an equal.",
+    "At last...<br>I can stand beside you as an equal."
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_100000207": [
+    "I can grow even stronger.<br>So this is human potential.",
+    "I can grow even stronger.<br>So this is human potential."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_100000217": [
+    "I can grow even stronger.<br>So this is human potential.",
+    "I can grow even stronger.<br>So this is human potential."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_100000227": [
+    "I can grow even stronger.<br>So this is human potential.",
+    "I can grow even stronger.<br>So this is human potential."
+   ]
+  },
+  "F_TEXT_UNIT_SUB_CATEGORY_NAME": {
+   "MST_UNIT_SUB_CATEGORY_NAME_40000033": [
+    "Those Who Walk the Sword's Path",
+    "Those Who Walk the Sword's Path"
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_300005900": [
+    "Lasswell's Radiant Source",
+    "Lasswell's Radiant Source"
+   ],
+   "MST_ITEM_NAME_250026600": [
+    "Lasswell's Fragment",
+    "Lasswell's Fragment"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_300005900": [
+    "A rainbow colored stone that holds a mysterious power.",
+    "A rainbow colored stone that holds a mysterious power."
+   ],
+   "MST_ITEM_SHORTDESCRIPTION_250026600": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_300005900": [
+    "A colorful crystal imbued with mysterious power. It is a conglomerate of immense energy that has crystallized, constantly emitting a mystical glow. When the right individual touches this stone, it bestows upon them great 'awakening power'.",
+    "A colorful crystal imbued with mysterious power. It is a conglomerate of immense energy that has crystallized, constantly emitting a mystical glow. When the right individual touches this stone, it bestows upon them great 'awakening power'."
+   ],
+   "MST_ITEM_LONGDESCRIPTION_250026600": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ },
+ "_note": "Leader skill ability 3000194 (Honest Knight) explain row and text added 2026-12-01: it is in our F_ABILITY_MST with no F_ABILITY_EXPLAIN_MST row, and tapping the NV unit crashed the app (crash log x1 = the ability id). Name from the fork; description rewritten from the fork's machine translation."
+}

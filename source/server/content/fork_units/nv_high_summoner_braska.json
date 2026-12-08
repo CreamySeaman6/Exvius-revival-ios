@@ -1,0 +1,588 @@
+{
+ "_provenance": "High Summoner Braska NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "High Summoner Braska NV",
+ "units": [
+  "210001117",
+  "210001127"
+ ],
+ "tables": {
+  "F_GLORY_GIMMICK_MST": {
+   "key": "M3JE6vnF",
+   "rows": [
+    {
+     "M3JE6vnF": "108011",
+     "G4L0YIB2": "エンカウント数が増加：小",
+     "H27Vr9UD": "4",
+     "G97fnWwh": "10802",
+     "3vE9pZCR": "19",
+     "xHZj7Va5": "31000411",
+     "4Ny9ztLJ": "0",
+     "7JZ3WX1V": "0"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "210001117",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "712,35,17,25,33,37",
+     "KCk8u0am": "20:250030400:50,20:293000200:2",
+     "q4mpoKz2": "I must grow stronger...<br>If I fall, who will defeat Sin?",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "210001117",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "548,27,13,19,26,28",
+     "KCk8u0am": "20:250030400:75,20:293000200:3",
+     "q4mpoKz2": "I must grow stronger...<br>If I fall, who will defeat Sin?",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "210001117",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "384,19,9,13,18,20",
+     "KCk8u0am": "20:250030400:100,20:293000200:3,20:293000100:1",
+     "q4mpoKz2": "I must grow stronger...<br>If I fall, who will defeat Sin?",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "210001117",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250030400:50,20:293000200:4",
+     "MXuR3e9H": "20:250030400:3:1,20:250030400:2:19,20:250030400:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "210001107",
+     "t74crqAL": "210001117",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250030400:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "210001117",
+     "G4L0YIB2": "High Summoner Braska",
+     "cnLF6Cz1": "High Summoner Braska",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "210001105",
+     "taQ69cIx": "10010",
+     "Z0EN6jSh": "2637",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1809,5481,900,450",
+     "L0MX7edB": "87,265,150,75",
+     "o7Ynu1XP": "43,130,65,32",
+     "6tyb58Kc": "63,191,65,32",
+     "Y9H6TWnv": "84,255,65,32",
+     "sa8Ewx3H": "93,283,65,32",
+     "hn42BL3Q": "0,0,0,30,0,0,0,0",
+     "D9Nb7jgd": "0,0,100,0,0,100,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,0,0",
+     "PR2HIc71": "210001117",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504242302:1:1000:10:30:50",
+     "C74EmZ1I": "21:311008300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "210001117",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3224",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "78:100:3:2",
+     "5A8SmwyC": "12:7000860:1&18:7000860:1&24:7000860:1&29:7000860:1&33:7000860:1&37:5011230:1&42:5011230:1&48:5011230:1&53:5011230:1&57:5011230:1&60:5011230:1&63:5011230:1&67:5011230:1&71:5011230:1&76:5011230:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "210001105",
+     "GPUkhv72": "10000003,20000006,20000005,20000007,30010010,40000014,40000026",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "6,5,7",
+     "b42ICFMc": "3:22:150",
+     "7KYufEd5": "70:46:76:123",
+     "w04FtZqB": "-1:-14",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    },
+    {
+     "3HriTp6B": "210001127",
+     "G4L0YIB2": "High Summoner Braska",
+     "cnLF6Cz1": "High Summoner Braska",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "210001127",
+     "taQ69cIx": "10010",
+     "Z0EN6jSh": "2637",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1809,5481,900,450",
+     "L0MX7edB": "87,265,150,75",
+     "o7Ynu1XP": "43,130,65,32",
+     "6tyb58Kc": "63,191,65,32",
+     "Y9H6TWnv": "84,255,65,32",
+     "sa8Ewx3H": "93,283,65,32",
+     "hn42BL3Q": "0,0,0,30,0,0,0,0",
+     "D9Nb7jgd": "0,0,100,0,0,100,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,0,0",
+     "PR2HIc71": "210001127",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504242302:1:1000:10:30:50",
+     "C74EmZ1I": "21:311008300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "210001117",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3225",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "78:100:3:2",
+     "5A8SmwyC": "12:7000860:1&18:7000860:1&24:7000860:1&29:7000860:1&33:7000860:1&37:5011230:1&42:5011230:1&48:5011230:1&53:5011230:1&57:5011230:1&60:5011230:1&63:5011230:1&67:5011230:1&71:5011230:1&76:5011230:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "210001105",
+     "GPUkhv72": "10000003,20000006,20000005,20000007,30010010,40000014,40000026",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "6,5,7",
+     "b42ICFMc": "3:22:150",
+     "7KYufEd5": "70:46:76:123",
+     "w04FtZqB": "-1:-14",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "10290,10180,10230,10200",
+     "1Zsh27mS": "242363,800590,108011,108160,108151,242360,242361,800589",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "242364,242362",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1413150,1413160,1413170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1413000,1413010,1413060,1413110,1413120,1413130,1413140",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001127",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108170,216060,106170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1413150,1413160,1413170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1413000,1413010,1413060,1413110,1413120,1413130,1413140",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "210001105",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108170,216060,106170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1413000": [
+    "Enable specific abilities to be used 4 times in one turn",
+    "Enable specific abilities to be used 4 times in one turn"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413010": [
+    "All enemies: Deal lightning magic damage<br>All enemies: Reduce lightning resistance<br>Party: Fill evocation gauge",
+    "All enemies: Deal lightning magic damage<br>All enemies: Reduce lightning resistance<br>Party: Fill evocation gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413060": [
+    "evocation gauge Consumption: 1<br>Deal lightning summon damage to all enemies",
+    "evocation gauge Consumption: 1<br>Deal lightning summon damage to all enemies"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413110": [
+    "Self: Lightning damage up (LB/Ability)<br>Self: Lightning damage up (LB/Magic)<br>Boost SPR for self<br>Self: Boost LB damage<br>Self: Boost certain LBs",
+    "Self: Lightning damage up (LB/Ability)<br>Self: Lightning damage up (LB/Magic)<br>Boost SPR for self<br>Self: Boost LB damage<br>Self: Boost certain LBs"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413120": [
+    "Boost ATK, DEF, MAG, and SPR for all allies<br>Boost LB damage for all allies",
+    "Boost ATK, DEF, MAG, and SPR for all allies<br>Boost LB damage for all allies"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413130": [
+    "All allies: Grant an HP barrier",
+    "All allies: Grant an HP barrier"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413140": [
+    "Cure zombie for one ally",
+    "Cure zombie for one ally"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413150": [
+    "Boost esper damage by 100%<br>Boost summon damage by 100%<br>Increase esper ST Reflection Rate: 100%",
+    "Boost esper damage by 100%<br>Boost summon damage by 100%<br>Increase esper ST Reflection Rate: 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413160": [
+    "Boost equipment MAG by 50% when wielding only one weapon<br>Boost equipment SPR by 50% when wielding only one weapon",
+    "Boost equipment MAG by 50% when wielding only one weapon<br>Boost equipment SPR by 50% when wielding only one weapon"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1413170": [
+    "Can use an esper equipped by another party member<br>Create an area effect when summoning Ifrit<br>【When summoning Shiva】Deploy an area effect<br>【When summoning Bahamut】Deploy an area effect",
+    "Can use an esper equipped by another party member<br>Create an area effect when summoning Ifrit<br>【When summoning Shiva】Deploy an area effect<br>【When summoning Bahamut】Deploy an area effect"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1413000": [
+    "Quadruple Ability",
+    "Quadruple Ability"
+   ],
+   "MST_ABILITY_NAME_1413010": [
+    "Holy Thunder",
+    "Holy Thunder"
+   ],
+   "MST_ABILITY_NAME_1413060": [
+    "Aero Spark",
+    "Aero Spark"
+   ],
+   "MST_ABILITY_NAME_1413110": [
+    "I Will Erase Sadness",
+    "I Will Erase Sadness"
+   ],
+   "MST_ABILITY_NAME_1413120": [
+    "Live On at Your Own Will",
+    "Live On at Your Own Will"
+   ],
+   "MST_ABILITY_NAME_1413130": [
+    "Prayer Child's Protection",
+    "Prayer Child's Protection"
+   ],
+   "MST_ABILITY_NAME_1413140": [
+    "Holy Water",
+    "Holy Water"
+   ],
+   "MST_ABILITY_NAME_1413150": [
+    "Summoner's Soul Preparation",
+    "Summoner's Soul Preparation"
+   ],
+   "MST_ABILITY_NAME_1413160": [
+    "From Outcast to Hero",
+    "From Outcast to Hero"
+   ],
+   "MST_ABILITY_NAME_1413170": [
+    "esper Liberation",
+    "esper Liberation"
+   ]
+  },
+  "F_TEXT_GACHA": {
+   "MST_GACHA_EXPLAIN_LONG_800590": [
+    "Summon 1 reward(s). The button shows the cost. See Drop Rates for the reward list.",
+    "Summon 1 reward(s). The button shows the cost. See Drop Rates for the reward list."
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_210001117": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_210001127": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_210001117": [
+    "Thor's Hammer",
+    "Thor's Hammer"
+   ],
+   "MST_LIMITBURST_NAME_210001127": [
+    "True Thor's Hammer",
+    "True Thor's Hammer"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_210001117_1": [
+    "I must grow stronger...<br>If I fall, who will defeat Sin?",
+    "I must grow stronger...<br>If I fall, who will defeat Sin?"
+   ],
+   "MST_NV_CLASS_UP_210001117_2": [
+    "I must grow stronger...<br>If I fall, who will defeat Sin?",
+    "I must grow stronger...<br>If I fall, who will defeat Sin?"
+   ],
+   "MST_NV_CLASS_UP_210001117_3": [
+    "I must grow stronger...<br>If I fall, who will defeat Sin?",
+    "I must grow stronger...<br>If I fall, who will defeat Sin?"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_210001117": [
+    "High Summoner Braska",
+    "High Summoner Braska"
+   ],
+   "MST_UNIT_NAME_210001127": [
+    "High Summoner Braska",
+    "High Summoner Braska"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_210001117": [
+    "Your future is yours to make. Live the way you want to. Whatever way that may be, you have my full support.",
+    "Your future is yours to make. Live the way you want to. Whatever way that may be, you have my full support."
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_210001127": [
+    "Your future is yours to make. Live the way you want to. Whatever way that may be, you have my full support.",
+    "Your future is yours to make. Live the way you want to. Whatever way that may be, you have my full support."
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_210001117": [
+    "A summoner who appears in the tales of a faraway world trapped in a spiral of death. Upon reaching the ruins of Zanarkand at the end of their arduous journey, Braska and his guardians learned that summoning the final aeon at the cost of their own lives was but a temporary measure to stop Sin's rampage. Believing that their sacrifice would spare Spira from more suffering, Braska turned Jecht into a fayth and unleashed the final aeon. He finally managed to defeat Sin, but lost his life in the process.",
+    "A summoner who appears in the tales of a faraway world trapped in a spiral of death. Upon reaching the ruins of Zanarkand at the end of their arduous journey, Braska and his guardians learned that summoning the final aeon at the cost of their own lives was but a temporary measure to stop Sin's rampage. Believing that their sacrifice would spare Spira from more suffering, Braska turned Jecht into a fayth and unleashed the final aeon. He finally managed to defeat Sin, but lost his life in the process."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_210001127": [
+    "A summoner who appears in the tales of a faraway world trapped in a spiral of death. Upon reaching the ruins of Zanarkand at the end of their arduous journey, Braska and his guardians learned that summoning the final aeon at the cost of their own lives was but a temporary measure to stop Sin's rampage. Believing that their sacrifice would spare Spira from more suffering, Braska turned Jecht into a fayth and unleashed the final aeon. He finally managed to defeat Sin, but lost his life in the process.",
+    "A summoner who appears in the tales of a faraway world trapped in a spiral of death. Upon reaching the ruins of Zanarkand at the end of their arduous journey, Braska and his guardians learned that summoning the final aeon at the cost of their own lives was but a temporary measure to stop Sin's rampage. Believing that their sacrifice would spare Spira from more suffering, Braska turned Jecht into a fayth and unleashed the final aeon. He finally managed to defeat Sin, but lost his life in the process."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_210001117": [
+    "I must grow stronger...<br>If I fall, who will defeat Sin?",
+    "I must grow stronger...<br>If I fall, who will defeat Sin?"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_210001127": [
+    "I must grow stronger...<br>If I fall, who will defeat Sin?",
+    "I must grow stronger...<br>If I fall, who will defeat Sin?"
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_210001117": [
+    "Of course, it is a hard journey, but I have no regrets. It is the path I have chosen.",
+    "Of course, it is a hard journey, but I have no regrets. It is the path I have chosen."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_210001127": [
+    "Of course, it is a hard journey, but I have no regrets. It is the path I have chosen.",
+    "Of course, it is a hard journey, but I have no regrets. It is the path I have chosen."
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_210001117": [
+    "I would like you to join us. It will be a dangerous trip. Yet, if we do reach Zanarkand my prayers will be answered, and you will be able to go home, we think.",
+    "I would like you to join us. It will be a dangerous trip. Yet, if we do reach Zanarkand my prayers will be answered, and you will be able to go home, we think."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_210001127": [
+    "I would like you to join us. It will be a dangerous trip. Yet, if we do reach Zanarkand my prayers will be answered, and you will be able to go home, we think.",
+    "I would like you to join us. It will be a dangerous trip. Yet, if we do reach Zanarkand my prayers will be answered, and you will be able to go home, we think."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_250030400": [
+    "High Summoner Braska's Fragment",
+    "High Summoner Braska's Fragment"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_250030400": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_250030400": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ }
+}

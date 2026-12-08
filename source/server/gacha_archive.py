@@ -184,13 +184,24 @@ def _released(banner):
         return None
 
 
+def order_mode() -> str:
+    """EXVIUS_SUMMON_ORDER (2026-11-30): "oldest" (default, the order before this setting) lists each group
+    oldest first, groups Standard, Season 1-4, Collab. "newest" lists the fork-ported banners (`fork_unit`)
+    right after the permanent summons, then Season 4 down to Season 1, Collab (by series) and Standard, each
+    newest first. Only used with EXVIUS_SUMMON_ROTATION=0; the weekly rotation keeps its own order."""
+    import os
+    mode = str(os.environ.get('EXVIUS_SUMMON_ORDER', 'oldest')).strip().lower()
+    return 'newest' if mode in ('newest', 'new', '1', 'on', 'true', 'yes') else 'oldest'
+
+
 def catalogue(banners):
     """Every non-permanent banner belongs to exactly one group; the permanent summons
     appear with every group. Uncertain dates stay under Standard. Collab banners are
     ordered by series, and seasons by release date."""
     families = _standard_families()
+    newest = order_mode() == 'newest'
     members = defaultdict(list)
-    shared = []
+    shared, pinned = [], []
     seen = set()
     aliases = {str(alias) for banner in banners for alias in banner.get('alias_ids', [])
                if str(alias) != str(banner['id'])}
@@ -216,6 +227,9 @@ def catalogue(banners):
         if permanent(banner, families):
             shared.append(bid)
             continue
+        if newest and banner.get('fork_unit'):
+            pinned.append((_released(banner) or date.min, bid))
+            continue
         collab = _collaboration(banner)
         released = _released(banner)
         if collab:
@@ -230,8 +244,20 @@ def catalogue(banners):
     by_id = {str(banner['id']): banner for banner in banners}
     from ffbe_gacha import gacha_type_code
     groups = []
-    for key, label in GROUPS:
-        ordered = [bid for _, _, bid in sorted(members[key], key=lambda row: (row[0], row[1]))]
+    if newest:
+        # Pinned banners are shown with every group, like the permanent summons.
+        shared = shared + [bid for _, bid in sorted(pinned, reverse=True)]
+        order = [GROUPS[i] for i in (4, 3, 2, 1, 5, 0)]    # Season 4..1, Collab, Standard
+    else:
+        order = GROUPS
+    for key, label in order:
+        if newest:
+            # Series A-Z for Collab, then newest first (the bid breaks ties, newest id first).
+            rows = sorted(members[key], key=lambda row: (row[1], int(row[2]) if row[2].isdigit() else 0),
+                          reverse=True)
+            ordered = [bid for _, _, bid in sorted(rows, key=lambda row: row[0])]
+        else:
+            ordered = [bid for _, _, bid in sorted(members[key], key=lambda row: (row[0], row[1]))]
         ids = shared + ordered
         # Open the group on its own lineup: Limited Time when it has limited banners.
         limited = any(by_id[bid].get('tab') == 'limited' or

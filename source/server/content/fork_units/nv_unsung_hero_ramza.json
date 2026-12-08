@@ -1,0 +1,547 @@
+{
+ "_provenance": "Unsung Hero Ramza NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Unsung Hero Ramza NV",
+ "units": [
+  "253001827",
+  "253001837"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360005100",
+     "G4L0YIB2": "Sapphire of the Dreadful Impure King",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_ITEM_EXPLAIN_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360005100",
+     "T7aEx3Mj": "特定のNeo Visionをいっそう高次元の存在に引き上げる宝珠",
+     "VC9F3eJn": "特定のNeo Visionをいっそう高次元の存在に引き上げる、蒼き光をたたえた宝珠。使用することで、そのNeo Visionに大いなる力を与え、さらなる覚醒へと誘える。"
+    }
+   ]
+  },
+  "F_ITEM_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360005100",
+     "G4L0YIB2": "Sapphire of the Dreadful Impure King",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4962",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "360000000",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4962",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,45700,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,53400,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,61100,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,68800,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,76500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,84200,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,91900,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,99600,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,107300,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "253001807",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,35,35,1,4,1@0,-80,0,-80,4,1@0,0,0,0,0,0,115000,0",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,50700,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,58400,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,66100,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,73800,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,81500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,89200,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,96900,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,104600,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,112300,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "253001817",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "2,40,40,1,4,1@0,-80,0,0,4,1@0,0,0,0,0,0,120000,0",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "253001827",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "683,43,86,34,86,33",
+     "KCk8u0am": "20:250024200:50,20:293000100:1",
+     "q4mpoKz2": "I won't again allow the weak to be sacrificed!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "253001827",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "526,33,66,26,66,25",
+     "KCk8u0am": "20:250024200:100,20:293000100:2",
+     "q4mpoKz2": "I won't again allow the weak to be sacrificed!",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1253001807"
+    },
+    {
+     "JPW8Vs40": "253001827",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "368,23,46,18,46,18",
+     "KCk8u0am": "20:250024200:200,20:293000100:2",
+     "q4mpoKz2": "I shall never stop fighting for my beliefs.",
+     "dX6cor8j": "27:253000101:1:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "253001827",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250024200:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250024200:3:1,20:250024200:2:19,20:250024200:1:80"
+    },
+    {
+     "woghJa61": "253001837",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250024200:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250024200:3:1,20:250024200:2:19,20:250024200:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "253001807",
+     "t74crqAL": "253001827",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360005100:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "253001827",
+     "fYhnz5N9": "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I shall never stop fighting for my beliefs.",
+     "BGWpF0i2": "I believe I could prove useful to you. Let us both do our best!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "253001837",
+     "fYhnz5N9": "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I shall never stop fighting for my beliefs.",
+     "BGWpF0i2": "I believe I could prove useful to you. Let us both do our best!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "253001827",
+     "G4L0YIB2": "Unsung Hero Ramza",
+     "cnLF6Cz1": "Unsung Hero Ramza",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "253001807",
+     "taQ69cIx": "11002",
+     "Z0EN6jSh": "2877",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,4,8,9,11,15,30,31,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1824,5527,900,450",
+     "L0MX7edB": "121,366,150,75",
+     "o7Ynu1XP": "142,430,65,32",
+     "6tyb58Kc": "90,273,65,32",
+     "Y9H6TWnv": "142,430,65,32",
+     "sa8Ewx3H": "90,274,65,32",
+     "hn42BL3Q": "0,0,0,0,0,30,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "7,8,9,0",
+     "PR2HIc71": "253001807",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244746:1:1000:10:30:50",
+     "C74EmZ1I": "21:302024200:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "253001827",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3604",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "12:20:3:2-38:20:3:2-73:60:3:2",
+     "5A8SmwyC": "10:1000510:1&36:1000900:1&71:1000070:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "253000105",
+     "GPUkhv72": "10000006,20000001,20000002,30011002,40000019,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1,2",
+     "b42ICFMc": "-2:16:150",
+     "7KYufEd5": "53:51:73:97",
+     "w04FtZqB": "-6:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350011900",
+     "Uv6Rj1b0": "10000187"
+    },
+    {
+     "3HriTp6B": "253001837",
+     "G4L0YIB2": "Unsung Hero Ramza",
+     "cnLF6Cz1": "Unsung Hero Ramza",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "253001817",
+     "taQ69cIx": "11002",
+     "Z0EN6jSh": "2877",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,4,8,9,11,15,30,31,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1908,5783,900,450",
+     "L0MX7edB": "114,346,150,75",
+     "o7Ynu1XP": "142,430,65,32",
+     "6tyb58Kc": "94,285,65,32",
+     "Y9H6TWnv": "67,204,65,32",
+     "sa8Ewx3H": "68,205,65,32",
+     "hn42BL3Q": "0,0,0,0,0,30,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "253001817",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244746:1:1000:10:30:50",
+     "C74EmZ1I": "21:302024200:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "253001827",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3605",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,130:10",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "13:10:3:2-15:10:3:2-42:10:3:2-45:70:3:2",
+     "5A8SmwyC": "11:1000510:1&13:1000510:1&40:1000510:1&43:1000510:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "253000105",
+     "GPUkhv72": "10000006,20000001,30011002,40000019,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "3:26:150",
+     "7KYufEd5": "53:43:70:106",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350011900",
+     "Uv6Rj1b0": "10000187"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "253001817",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "102400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    }
+   ]
+  },
+  "F_UNIT_SUB_CATEGORY_MST": {
+   "key": "SVT5aU9n",
+   "rows": [
+    {
+     "G4L0YIB2": "剣の道を征く者",
+     "SVT5aU9n": "40000033",
+     "Z0EN6jSh": "10020020",
+     "zF6QIY2r": "20"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360005100": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360005100": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360005100": [
+    "Sapphire of the Dreadful Impure King",
+    "Sapphire of the Dreadful Impure King"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_253001827_1": [
+    "I won't again allow the weak to be sacrificed!",
+    "I won't again allow the weak to be sacrificed!"
+   ],
+   "MST_NV_CLASS_UP_253001827_2": [
+    "I won't again allow the weak to be sacrificed!",
+    "I won't again allow the weak to be sacrificed!"
+   ],
+   "MST_NV_CLASS_UP_253001827_3": [
+    "I shall never stop fighting for my beliefs.",
+    "I shall never stop fighting for my beliefs."
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_253001827": [
+    "Unsung Hero Ramza",
+    "Unsung Hero Ramza"
+   ],
+   "MST_UNIT_NAME_253001837": [
+    "Unsung Hero Ramza",
+    "Unsung Hero Ramza"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_253001827": [
+    "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way.",
+    "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_253001837": [
+    "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way.",
+    "A young man who appears in the tales of holy stones known as auracite in the distant world of Ivalice. Ramza believes in fighting for the sake of others, and not for his own ambitions. Although he is branded a heretic by the Church of Glabados, an organization deeply connected to the auracite, he unravels the church's secret plot involving the demons known as the Lucavi. He then sets out to rescue his sister Alma, who has been kidnapped to be used as a host for the resurrection of the High Seraph Ultima, fighting all sorts of ghoulish enemies behind the scenes along the way."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_253001827": [
+    "I shall never stop fighting for my beliefs.",
+    "I shall never stop fighting for my beliefs."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_253001837": [
+    "I shall never stop fighting for my beliefs.",
+    "I shall never stop fighting for my beliefs."
+   ]
+  },
+  "F_TEXT_UNIT_SUB_CATEGORY_NAME": {
+   "MST_UNIT_SUB_CATEGORY_NAME_40000033": [
+    "Those Who Walk the Sword's Path",
+    "Those Who Walk the Sword's Path"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_253001827": [
+    "I believe I could prove useful to you. Let us both do our best!",
+    "I believe I could prove useful to you. Let us both do our best!"
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_253001837": [
+    "I believe I could prove useful to you. Let us both do our best!",
+    "I believe I could prove useful to you. Let us both do our best!"
+   ]
+  }
+ }
+}

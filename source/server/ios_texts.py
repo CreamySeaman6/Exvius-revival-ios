@@ -22,6 +22,7 @@ Colosseum, the "Story" dungeon entry, Clash of Wills / Dark Visions area names),
 long descriptions, and the obtainable items whose English text is missing (ios_text_items.json). Those
 are written only where the shipped table has no usable English text.
 """
+
 from __future__ import annotations
 
 import base64
@@ -60,24 +61,43 @@ TABLES = {
     "F_TEXT_NV_SHOP_PRODUCT_LONG_DES": ("jhDV9jT6", "uaCuMXaq"),
     "F_TEXT_DAILY_QUEST_NAME": ("FBBD8vv6", "BhDl8FWG"),
     "F_TEXT_DAILY_QUEST_DETAIL": ("gCfFcx75", "xpLyjA9A"),
-    "F_TEXT_CHALLENGE_NAME": ("4bQbA2FH", "SFaS7rXZ"),     # restored challenges (reward_overrides.py)
+    "F_TEXT_CHALLENGE_NAME": (
+        "4bQbA2FH",
+        "SFaS7rXZ",
+    ),  # restored challenges (reward_overrides.py)
     # Exchange stores named after the merchant opening them this week (captain_menu.merchants, 2026-11-10).
     "F_TEXT_TOWN_STORE": ("h23JuUGF", "Jovaw62m"),
     "F_TEXT_TOWN_STORE_OWNER_NAME": ("KFL34pbm", "Q9HMWNZG"),
 }
+# Units ported from the fork's newer data (fork_units.py, 2026-11-30): their names, descriptions and skill text.
+import fork_units as _fork_units  # noqa: E402
+
+for _name, _keys in _fork_units.TEXT_KEYS.items():
+    TABLES.setdefault(_name, _keys)
 # Tables whose text follows the replay week: they also take captain_menu's names revision, which only goes up.
 WEEKLY = ("F_TEXT_TOWN_STORE", "F_TEXT_TOWN_STORE_OWNER_NAME")
 # Per reward kind: (name table, prefix), (short table, prefix), (long table, prefix).
 ITEM_TEXT = {
-    "20": (("F_TEXT_ITEM_NAME", "MST_ITEM_NAME_"), ("F_TEXT_ITEM_EXPLAIN_SHORT", "MST_ITEM_SHORTDESCRIPTION_"),
-           ("F_TEXT_ITEM_EXPLAIN_LONG", "MST_ITEM_LONGDESCRIPTION_")),
-    "21": (("F_TEXT_ITEM_EQUIP_NAME", "MST_EQUIP_ITEM_NAME_"), ("F_TEXT_ITEM_EQUIP_SHORT", "MST_EQUIP_ITEM_SHORTDESCRIPTION_"),
-           ("F_TEXT_ITEM_EQUIP_LONG", "MST_EQUIP_ITEM_LONGDESCRIPTION_")),
-    "22": (("F_TEXT_MATERIA_NAME", "MST_MATERIA_NAME_"), ("F_TEXT_MATERIA_EXPLAIN_SHORT", "MST_MATERIA_SHORTDESCRIPTION_"),
-           ("F_TEXT_MATERIA_EXPLAIN_LONG", "MST_MATERIA_LONGDESCRIPTION_")),
-    "23": (("F_TEXT_IMPORTANT_ITEM_NAME", "MST_IMPORTANT_ITEM_NAME_"),
-           ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_SHORT", "MST_IMPORTANT_ITEM_SHORTDESCRIPTION_"),
-           ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_LONG", "MST_IMPORTANT_ITEM_LONGDESCRIPTION_")),
+    "20": (
+        ("F_TEXT_ITEM_NAME", "MST_ITEM_NAME_"),
+        ("F_TEXT_ITEM_EXPLAIN_SHORT", "MST_ITEM_SHORTDESCRIPTION_"),
+        ("F_TEXT_ITEM_EXPLAIN_LONG", "MST_ITEM_LONGDESCRIPTION_"),
+    ),
+    "21": (
+        ("F_TEXT_ITEM_EQUIP_NAME", "MST_EQUIP_ITEM_NAME_"),
+        ("F_TEXT_ITEM_EQUIP_SHORT", "MST_EQUIP_ITEM_SHORTDESCRIPTION_"),
+        ("F_TEXT_ITEM_EQUIP_LONG", "MST_EQUIP_ITEM_LONGDESCRIPTION_"),
+    ),
+    "22": (
+        ("F_TEXT_MATERIA_NAME", "MST_MATERIA_NAME_"),
+        ("F_TEXT_MATERIA_EXPLAIN_SHORT", "MST_MATERIA_SHORTDESCRIPTION_"),
+        ("F_TEXT_MATERIA_EXPLAIN_LONG", "MST_MATERIA_LONGDESCRIPTION_"),
+    ),
+    "23": (
+        ("F_TEXT_IMPORTANT_ITEM_NAME", "MST_IMPORTANT_ITEM_NAME_"),
+        ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_SHORT", "MST_IMPORTANT_ITEM_SHORTDESCRIPTION_"),
+        ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_LONG", "MST_IMPORTANT_ITEM_LONGDESCRIPTION_"),
+    ),
 }
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -117,7 +137,11 @@ TICKET_LONG = " The summon appears on the Summon screen while you hold this tick
 #      Borders' stock; content/event_exchanges.json rebuilt 2026-11-12).
 # 13 = the moogle's line for summons without a text of their own says what the summon does (gacha_explain.py,
 #      2026-11-13); the number must go up so phones fetch the summon text table again.
-GENERATION = 13
+# 14 = 168 more EX-bonus ability names and descriptions added (content/exbonus_text.json, 2026-11-19) --
+#      shared EX-bonus/series abilities granted via F_UNIT_EX_BONUS_MST and F_UNIT_SERIES_LV_ACQUIRE_MST
+#      that had no restored text (e.g. Tifa's "Bane of Humans"/"Burst Force"/"Bane of Machinas",
+#      ids 155260/151340/151760), closing the gap for all 263 currently-granted ability ids.
+GENERATION = 52  # 15: the fork units' text; 16: their Vision Cards; 17: Acting Debut! (FFVIII); 18: United Souls; 19: Legendary Hero Sephiroth NV; 20: Bane of Humans; 21: back to the fork's name, Force of Annihilation·Human; 22: 60 EX-bonus names and 185 descriptions from the fork; 23: Spirit Imparted to Blade; 24: Young Hero Zack NV; 25: 27 more NV forms; 26: NV fragment and awakening item names; 27: Rain, Lasswell and Fina NV leader skill text (2026-12-01); 28: Revolver (FFVIII), hand-built (2026-12-01); 29: Light of Hope Onion Knight, KOG -Revenge of the Lost Nation-, Chosen King's Guide Lunafreya (2026-12-01); 30: Phantom Crystal of Sorrow (KOG), hand-built (2026-12-01); 31: Mythril Ore (FFXV) (Lunafreya), hand-built (2026-12-01); 32: Rain & Lasswell, Onyx Wings Sephiroth, Chosen Future King Noctis, NV Elena/Richt/Hyoh (2026-12-02); 33: NV EX reward card and materia names (2026-12-02); 34: Onyx Wings Sephiroth Boost Skill description (2026-12-03); 35: Boost Skill: Darkness, hand-built (2026-12-03); 36: Rain & Lasswell Boost Skill rebuilt (2026-12-03); 37: Onyx Wings Sephiroth renames, Bugenhagen card text (2026-12-03); 38: Careena (2026-12-03); 39: Origin of Awakening Taivas, Destined Bloodline Lasswell, Blades of Revolution Rhus (2026-12-03); 40: Onion gear and I Wanted to Go with You text (2026-12-03); 41: I Wanted to Go with You card name and descriptions (2026-12-03); 42: Taboo of Lucis, Resolve to Face Chaos (Lasswell), Prayer of the Priestess Who Tamed Omega (2026-12-05); 43: Astralayer Eos text, Square Vanström text (2026-12-05); 44: Boost Skill rebuilt for Taivas/Rhus/Lasswell (2026-12-05); 45: Triple/Quadruple Ability command rows for Taivas/Rhus/Cecil/Fina (2026-12-05); 46: Cecil Boost Skill rebuilt (2026-12-05); 47: Fina Boost Skill MP part (2026-12-05); 48: child ability rows for the ported units (2026-12-05); 49: Fina Boost Skill MP refill rebuilt (2026-12-05); 50: A Shield to Protect Friends Daisy (2026-12-05); 51: Daisy Cover - Physical III/V (2026-12-07); 52: Boost Skill damage rebuilt for Sephiroth and Fina (2026-12-07)
 
 _CACHE: dict = {}
 _JAPANESE = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
@@ -130,7 +154,10 @@ def _shipped(table: str) -> dict[str, str]:
         out = {}
         try:
             import data_paths
-            with open(os.path.join(data_paths.TEXT_DIR, table + ".ndjson"), encoding="utf-8") as fh:
+
+            with open(
+                os.path.join(data_paths.TEXT_DIR, table + ".ndjson"), encoding="utf-8"
+            ) as fh:
                 for line in fh:
                     row = json.loads(line)
                     values = [v for v in row.get("v") or [] if v]
@@ -144,7 +171,12 @@ def _shipped(table: str) -> dict[str, str]:
 def _bad(value, key: str) -> bool:
     """No usable English text: missing, the key itself, a TFA placeholder or Japanese (same test as the
     Android hook in source/exvius/menu_assets.js)."""
-    return not value or value == key or value.startswith("TFA") or bool(_JAPANESE.search(value))
+    return (
+        not value
+        or value == key
+        or value.startswith("TFA")
+        or bool(_JAPANESE.search(value))
+    )
 
 
 def _fill(out: dict, table: str, key: str, text) -> None:
@@ -180,21 +212,40 @@ def additions() -> dict[str, dict[str, tuple[str, bool]]]:
         out["F_TEXT_BUNDLE"]["MST_BUNDLE_DESC_" + bid] = (_clean(name), False)
     for iid, name in TICKET_NAMES.items():
         out["F_TEXT_ITEM_NAME"]["MST_ITEM_NAME_" + iid] = (name, False)
-        out["F_TEXT_ITEM_EXPLAIN_SHORT"]["MST_ITEM_SHORTDESCRIPTION_" + iid] = (TICKET_DESCRIPTIONS[iid], False)
+        out["F_TEXT_ITEM_EXPLAIN_SHORT"]["MST_ITEM_SHORTDESCRIPTION_" + iid] = (
+            TICKET_DESCRIPTIONS[iid],
+            False,
+        )
         out["F_TEXT_ITEM_EXPLAIN_LONG"]["MST_ITEM_LONGDESCRIPTION_" + iid] = (
-            TICKET_DESCRIPTIONS[iid] + TICKET_LONG, False)
+            TICKET_DESCRIPTIONS[iid] + TICKET_LONG,
+            False,
+        )
     _hook_texts(out)
     _daily_quests(out)
-    try:                     # the challenges restored from the wiki (2026-11-10)
+    try:  # the challenges restored from the wiki (2026-11-10)
         import reward_overrides
+
         for row in reward_overrides.added_challenges():
-            out["F_TEXT_CHALLENGE_NAME"]["MST_CHALLENGE_NAME_" + str(row["V36ygRYs"])] = (_clean(row["name"]), False)
+            out["F_TEXT_CHALLENGE_NAME"][
+                "MST_CHALLENGE_NAME_" + str(row["V36ygRYs"])
+            ] = (_clean(row["name"]), False)
     except Exception as exc:  # noqa: BLE001 -- the other texts still go out
         print(f"[ios-texts] restored challenge names skipped ({exc})", flush=True)
     _reachable_items(out)
     _shop_products(out)
+    try:  # units ported from the fork (fork_units.py): replace ours, which lack the record or have it unfinished
+        for name, records in _fork_units.texts().items():
+            if name not in out:
+                continue
+            for key, values in records.items():
+                text = next((v for v in values or [] if v), "")
+                if text:
+                    out[name][key] = (_clean(text), True)
+    except Exception as exc:  # noqa: BLE001 -- the other texts still go out
+        print(f"[ios-texts] fork unit text skipped ({exc})", flush=True)
     try:
         from ffbe_gacha import all_banners, missing_gacha_names
+
         banners = all_banners()
         for gid, name in missing_gacha_names(banners).items():
             out["F_TEXT_GACHA"]["MST_GACHA_NAME_" + gid] = (_clean(name), True)
@@ -202,10 +253,17 @@ def additions() -> dict[str, dict[str, tuple[str, bool]]]:
         # own texts are never replaced (`False`). What is filled in says what the summon does (gacha_explain.py);
         # until 2026-11-13 it was one generic line for every banner, "Summon 1 reward(s). The button shows ...".
         import gacha_explain
+
         for b in banners:
             gid = str(b["id"])
-            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_LONG_" + gid] = (_clean(gacha_explain.long_text(b)), False)
-            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_SHORT_" + gid] = (_clean(gacha_explain.short_text(b)), False)
+            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_LONG_" + gid] = (
+                _clean(gacha_explain.long_text(b)),
+                False,
+            )
+            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_SHORT_" + gid] = (
+                _clean(gacha_explain.short_text(b)),
+                False,
+            )
     except Exception as exc:  # noqa: BLE001 -- bundles and tickets still get their names
         print(f"[ios-texts] banner names skipped ({exc})", flush=True)
     _CACHE["additions"] = out
@@ -217,12 +275,19 @@ def _daily_quests(out: dict) -> None:
     the quest id and ignores the reply's text columns; the list row shows the description."""
     try:
         import daily_custom
+
         if not daily_custom.enabled():
             return
         for quest in daily_custom.quests():
             qid = str(quest["id"])
-            out["F_TEXT_DAILY_QUEST_NAME"]["MST_DAILY_QUEST_NAME_" + qid] = (_clean(quest["name"]), True)
-            out["F_TEXT_DAILY_QUEST_DETAIL"]["MST_DAILY_QUEST_DETAIL_" + qid] = (_clean(quest["detail"]), True)
+            out["F_TEXT_DAILY_QUEST_NAME"]["MST_DAILY_QUEST_NAME_" + qid] = (
+                _clean(quest["name"]),
+                True,
+            )
+            out["F_TEXT_DAILY_QUEST_DETAIL"]["MST_DAILY_QUEST_DETAIL_" + qid] = (
+                _clean(quest["detail"]),
+                True,
+            )
     except Exception as exc:  # noqa: BLE001 -- the other texts still go out
         print(f"[ios-texts] daily quest texts skipped ({exc})", flush=True)
 
@@ -243,28 +308,62 @@ def _hook_texts(out: dict) -> None:
         if not isinstance(row, dict):
             continue
         _fill(out, "F_TEXT_ABILITY_NAME", "MST_ABILITY_NAME_" + aid, row.get("name"))
-        for prefix in ("MST_ABILITY_SHORTDESCRIPTION_", "MST_ABILITY_EXPLAIN_SHORT_", "MST_ABILITY_LONGDESCRIPTION_"):
-            _fill(out, "F_TEXT_ABILITY_EXPLAIN_SHORT", prefix + aid, row.get("description"))
+        for prefix in (
+            "MST_ABILITY_SHORTDESCRIPTION_",
+            "MST_ABILITY_EXPLAIN_SHORT_",
+            "MST_ABILITY_LONGDESCRIPTION_",
+        ):
+            _fill(
+                out,
+                "F_TEXT_ABILITY_EXPLAIN_SHORT",
+                prefix + aid,
+                row.get("description"),
+            )
     # Abilities of units restored with hand-written English (Kira) that the restore missed (2026-11-12).
-    for aid, row in ((_load("content/restored_unit_text.json") or {}).get("abilities") or {}).items():
+    for aid, row in (
+        (_load("content/restored_unit_text.json") or {}).get("abilities") or {}
+    ).items():
         _fill(out, "F_TEXT_ABILITY_NAME", "MST_ABILITY_NAME_" + aid, row.get("name"))
-        _fill(out, "F_TEXT_ABILITY_EXPLAIN_SHORT", "MST_ABILITY_SHORTDESCRIPTION_" + aid, row.get("description"))
+        _fill(
+            out,
+            "F_TEXT_ABILITY_EXPLAIN_SHORT",
+            "MST_ABILITY_SHORTDESCRIPTION_" + aid,
+            row.get("description"),
+        )
     # Monster and monster-skill names of the reconstructed battles and the Colosseum.
     battle = _load("battle_names.json") or {}
     colosseum = _load("colosseum_names.json") or {}
     for mid, name in {**colosseum, **(battle.get("monster") or {})}.items():
         _fill(out, "F_TEXT_MONSTER_NAME", "MST_MONSTER_NAME_" + str(mid), name)
     for sid, name in (battle.get("skill") or {}).items():
-        _fill(out, "F_TEXT_MONSTER_SKILL_NAME", "MST_MONSTER_SKILL_NAME_" + str(sid), name)
+        _fill(
+            out, "F_TEXT_MONSTER_SKILL_NAME", "MST_MONSTER_SKILL_NAME_" + str(sid), name
+        )
     # The story's own dungeon list entry, and the two native event modes' area names.
     _fill(out, "F_TEXT_DUNGEON_NAME", "MST_DUNGEONS_NAME_99999", "Story")
+    try:  # World of Visions maps' story stages (e.g. 94309): the game has no English name for them
+        from exvius_actions_modes import _mst, _rm_story
+
+        missions = _mst("F_MISSION_MST.ndjson", "qo3PECw6")
+        for mid in _rm_story():
+            _fill(out, "F_TEXT_DUNGEON_NAME", "MST_DUNGEONS_NAME_" + str(missions[mid]["U9iHsau3"]), "Story")
+    except Exception as exc:  # noqa: BLE001 -- the rest still applies
+        print(f"[ios-texts] story stage names skipped ({exc})", flush=True)
     try:
         from event_archive import events
+
         for row in events():
             mode = row.get("native_mode")
             label = {"tfa": "Clash of Wills", "parade": "Dark Visions"}.get(mode)
+            # World of Visions events share Dark Visions' mission type, so they come out as "parade" too; they
+            # keep their own names (until 2026-12-02 their map header read "Dark Visions").
+            if "world of visions" in str(row.get("kind") or "").lower():
+                label = None
             if label:
-                out["F_TEXT_AREA_NAME"]["MST_AREA_NAME_" + str(row["area"])] = (label, True)
+                out["F_TEXT_AREA_NAME"]["MST_AREA_NAME_" + str(row["area"])] = (
+                    label,
+                    True,
+                )
     except Exception as exc:  # noqa: BLE001 -- the rest still applies
         print(f"[ios-texts] event mode names skipped ({exc})", flush=True)
 
@@ -323,7 +422,11 @@ def reward_text(raw: str) -> str:
 
 def out_names() -> dict:
     """Names this module adds for items the shipped tables don't name (ios_text_items.json)."""
-    return {ref: name for ref, name in (_load("ios_text_items.json").get("items") or {}).items() if name}
+    return {
+        ref: name
+        for ref, name in (_load("ios_text_items.json").get("items") or {}).items()
+        if name
+    }
 
 
 def _shop_products(out: dict) -> None:
@@ -334,6 +437,7 @@ def _shop_products(out: dict) -> None:
     product after its rewards."""
     try:
         from exvius_shop_catalogue import _catalogue
+
         _, products, _ = _catalogue(None)
     except Exception as exc:  # noqa: BLE001 -- the other additions still apply
         print(f"[ios-texts] shop product names skipped ({exc})", flush=True)
@@ -342,10 +446,17 @@ def _shop_products(out: dict) -> None:
         pid, text = str(row["jPV7Xc4N"]), reward_text(row.get("P4puB2ch"))
         if not text:
             continue
-        out["F_TEXT_NV_SHOP_PRODUCT_NAME"]["MST_NVSHOP_PRODUCT_NAME_" + pid] = (_clean(text), True)
-        out["F_TEXT_NV_SHOP_PRODUCT_SHORT_DES"]["MST_NVSHOP_PRODUCT_SHORT_DES_" + pid] = (_clean(text), True)
+        out["F_TEXT_NV_SHOP_PRODUCT_NAME"]["MST_NVSHOP_PRODUCT_NAME_" + pid] = (
+            _clean(text),
+            True,
+        )
+        out["F_TEXT_NV_SHOP_PRODUCT_SHORT_DES"][
+            "MST_NVSHOP_PRODUCT_SHORT_DES_" + pid
+        ] = (_clean(text), True)
         out["F_TEXT_NV_SHOP_PRODUCT_LONG_DES"]["MST_NVSHOP_PRODUCT_LONG_DES_" + pid] = (
-            _clean("Exchange for " + text + "."), True)
+            _clean("Exchange for " + text + "."),
+            True,
+        )
 
 
 def bump() -> int:
@@ -353,7 +464,9 @@ def bump() -> int:
     if not enabled():
         return 0
     if "bump" not in _CACHE:
-        blob = json.dumps(additions(), sort_keys=True, ensure_ascii=False).encode("utf-8")
+        blob = json.dumps(additions(), sort_keys=True, ensure_ascii=False).encode(
+            "utf-8"
+        )
         _CACHE["bump"] = 1000 * GENERATION + zlib.crc32(blob) % 1000
     return _CACHE["bump"]
 
@@ -364,6 +477,7 @@ def _weekly(name: str) -> tuple[int, dict]:
         return 0, {}
     try:
         import captain_menu
+
         return captain_menu.names_rev(), captain_menu.store_texts().get(name, {})
     except Exception:  # noqa: BLE001
         return 0, {}
@@ -379,6 +493,7 @@ def index_bump() -> int:
 def _ecb(key_text: str, decrypt: bool, data: bytes) -> bytes:
     from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
     from ffbe_crypto import key16
+
     cipher = Cipher(algorithms.AES(key16(key_text)), modes.ECB())
     op = cipher.decryptor() if decrypt else cipher.encryptor()
     return op.update(data) + op.finalize()
@@ -391,7 +506,9 @@ def _pad(data: bytes, layers: int) -> bytes:
     return data
 
 
-def patch_text(raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]) -> tuple[bytes, int]:
+def patch_text(
+    raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]
+) -> tuple[bytes, int]:
     """A text table with `entries` applied. Returns (bytes with LF line endings, records added or changed)."""
     out, seen, changed = [], set(), 0
     columns, shape_layers = None, None
@@ -401,8 +518,12 @@ def patch_text(raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]) 
             continue
         plain = _ecb(key_text, True, base64.b64decode(line))
         layers = 0
-        while plain and 1 <= plain[-1] <= 16 and plain[-plain[-1]:] == bytes([plain[-1]]) * plain[-1]:
-            plain = plain[:-plain[-1]]
+        while (
+            plain
+            and 1 <= plain[-1] <= 16
+            and plain[-plain[-1] :] == bytes([plain[-1]]) * plain[-1]
+        ):
+            plain = plain[: -plain[-1]]
             layers += 1
         records = plain.decode("utf-8").split("\n")
         touched = False
@@ -415,18 +536,29 @@ def patch_text(raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]) 
             seen.add(fields[0])
             entry = entries.get(fields[0])
             if entry and entry[1] and any(value != entry[0] for value in fields[1:]):
-                records[i] = "^".join([fields[0]] + [entry[0]] * (len(fields) - 1)) + record[len(record.rstrip("\r")):]
+                records[i] = (
+                    "^".join([fields[0]] + [entry[0]] * (len(fields) - 1))
+                    + record[len(record.rstrip("\r")) :]
+                )
                 touched = True
                 changed += 1
         if touched:
-            line = base64.b64encode(_ecb(key_text, False, _pad("\n".join(records).encode("utf-8"), layers))).decode("ascii")
+            line = base64.b64encode(
+                _ecb(key_text, False, _pad("\n".join(records).encode("utf-8"), layers))
+            ).decode("ascii")
         out.append(line)
     if columns is None:
         raise ValueError("no text records found")
     missing = [key for key in sorted(entries) if key not in seen]
     if missing:
-        plain = "".join("^".join([key] + [entries[key][0]] * columns) + "\n" for key in missing).encode("utf-8")
-        out.append(base64.b64encode(_ecb(key_text, False, _pad(plain, shape_layers))).decode("ascii"))
+        plain = "".join(
+            "^".join([key] + [entries[key][0]] * columns) + "\n" for key in missing
+        ).encode("utf-8")
+        out.append(
+            base64.b64encode(_ecb(key_text, False, _pad(plain, shape_layers))).decode(
+                "ascii"
+            )
+        )
         changed += len(missing)
     return ("\n".join(out) + "\n").encode("ascii"), changed
 
@@ -436,12 +568,18 @@ def _index_source(*roots):
         if root:
             hits = glob.glob(os.path.join(root, "mst", f"Ver*_{INDEX[1]}.dat"))
             if hits:
-                return max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)))
+                return max(
+                    hits,
+                    key=lambda p: int(
+                        re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
+                    ),
+                )
     return None
 
 
 def _index_rows(raw: bytes):
     from ffbe_crypto import cbc_decrypt, key16
+
     for line in raw.decode("ascii").splitlines():
         line = line.strip()
         if not line:
@@ -456,8 +594,11 @@ def _base_versions(*roots) -> dict[str, int]:
     src = _index_source(*roots)
     if not src:
         return {}
-    return {row["a4hXTIm0"]: int(row["00zAYGYS"]) for _, row, _ in _index_rows(open(src, "rb").read())
-            if row.get("a4hXTIm0") in TABLES and str(row.get("00zAYGYS", "")).isdigit()}
+    return {
+        row["a4hXTIm0"]: int(row["00zAYGYS"])
+        for _, row, _ in _index_rows(open(src, "rb").read())
+        if row.get("a4hXTIm0") in TABLES and str(row.get("00zAYGYS", "")).isdigit()
+    }
 
 
 def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
@@ -471,9 +612,13 @@ def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
         return None
     token, key_text = TABLES[name]
     for root in roots:
-        path = os.path.join(root or "", "localized_texts", "en", f"Ver{base}_{token}.dat")
+        path = os.path.join(
+            root or "", "localized_texts", "en", f"Ver{base}_{token}.dat"
+        )
         if root and os.path.isfile(path):
-            data, changed = patch_text(open(path, "rb").read(), key_text, {**additions()[name], **weekly})
+            data, changed = patch_text(
+                open(path, "rb").read(), key_text, {**additions()[name], **weekly}
+            )
             _CACHE[cache_key] = (data, changed, base + bump() + rev)
             return _CACHE[cache_key]
     return None
@@ -481,6 +626,7 @@ def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
 
 def patched_index(raw: bytes, *roots) -> tuple[bytes, list[str]]:
     from ffbe_crypto import cbc_encrypt, key16
+
     out, done = [], []
     for line, row, double in _index_rows(raw):
         name = row.get("a4hXTIm0")
@@ -488,10 +634,20 @@ def patched_index(raw: bytes, *roots) -> tuple[bytes, list[str]]:
             patched = patched_table(name, *roots)
             if patched:
                 data, _, version = patched
-                row.update({"00zAYGYS": str(version), "zptmZGqa": hashlib.md5(data).hexdigest(),
-                            "MLOSu5E0": str(len(data))})
-                line = cbc_encrypt(key16(INDEX[2]), json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
-                                   double_pad=double)
+                row.update(
+                    {
+                        "00zAYGYS": str(version),
+                        "zptmZGqa": hashlib.md5(data).hexdigest(),
+                        "MLOSu5E0": str(len(data)),
+                    }
+                )
+                line = cbc_encrypt(
+                    key16(INDEX[2]),
+                    json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode(
+                        "utf-8"
+                    ),
+                    double_pad=double,
+                )
                 done.append(name)
         out.append(line)
     return ("\n".join(out) + "\n").encode("ascii"), done
@@ -517,7 +673,10 @@ def serve(rel: str, *roots) -> tuple[bytes | None, str | None]:
             if not src:
                 return None, None
             data, done = patched_index(open(src, "rb").read(), *roots)
-            return data, f"{os.path.basename(src)}, text version(s) raised for {', '.join(done) or 'nothing'}"
+            return (
+                data,
+                f"{os.path.basename(src)}, text version(s) raised for {', '.join(done) or 'nothing'}",
+            )
         m = _TEXT_PATH.search(rel)
         name = next(n for n, (token, _) in TABLES.items() if token == m.group(3))
         patched = patched_table(name, *roots)

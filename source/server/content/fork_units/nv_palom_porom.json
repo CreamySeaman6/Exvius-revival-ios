@@ -1,0 +1,785 @@
+{
+ "_provenance": "Palom & Porom NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Palom & Porom NV",
+ "units": [
+  "204002617",
+  "204002627"
+ ],
+ "tables": {
+  "F_ABILITY_EXPLAIN_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "3000360",
+     "T7aEx3Mj": "カテゴリ「FFIV」or「守りし者たち」の攻魔アップ:200%"
+    }
+   ]
+  },
+  "F_ABILITY_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "3000360",
+     "G4L0YIB2": "FFIV/Guardians: Triumphant Song II",
+     "52KBR9qV": "1",
+     "Z0EN6jSh": "3000360",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1001",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200,0,200,0,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000137",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    }
+   ]
+  },
+  "F_EMBLEM_ITEM_MST": {
+   "key": "0w6XzofV",
+   "rows": [
+    {
+     "0w6XzofV": "20210",
+     "G4L0YIB2": "バレンタインジークハルトエンブレム",
+     "T7aEx3Mj": "「バレンタインクエスト（ジーク×イグニシオ）」報酬",
+     "Z0EN6jSh": "440",
+     "0HUPxDf1": "30101044"
+    }
+   ]
+  },
+  "F_LEADER_SKILL_MST": {
+   "key": "Uv6Rj1b0",
+   "rows": [
+    {
+     "Uv6Rj1b0": "10000364",
+     "SVT5aU9n": "30010004:40000026",
+     "Ga5V42LZ": "3000360"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "204002617",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "668,49,19,19,39,36",
+     "KCk8u0am": "20:250024000:50,20:293000200:2",
+     "q4mpoKz2": "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "204002617",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "514,38,15,15,30,27",
+     "KCk8u0am": "20:250024000:75,20:293000200:3",
+     "q4mpoKz2": "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "204002617",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "360,26,10,10,21,19",
+     "KCk8u0am": "20:250024000:100,20:293000200:3,20:293000100:1",
+     "q4mpoKz2": "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "204002617",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250024000:50,20:293000200:4",
+     "MXuR3e9H": "20:250024000:3:1,20:250024000:2:19,20:250024000:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "204002607",
+     "t74crqAL": "204002617",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250024000:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "204002617",
+     "G4L0YIB2": "Palom & Porom",
+     "cnLF6Cz1": "Palom & Porom",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "0",
+     "a9qg8vnP": "5",
+     "woghJa61": "204002605",
+     "taQ69cIx": "10004",
+     "Z0EN6jSh": "2550",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,5,6,7,15,40,41,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1695,5137,900,450",
+     "L0MX7edB": "124,375,150,75",
+     "o7Ynu1XP": "48,146,65,32",
+     "6tyb58Kc": "48,145,65,32",
+     "Y9H6TWnv": "98,296,65,32",
+     "sa8Ewx3H": "90,272,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,8,0,0",
+     "PR2HIc71": "204002617",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504232112:1:1000:10:30:50",
+     "C74EmZ1I": "21:408005300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "204002617",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3043",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "36:25:3:2-54:25:3:2-70:25:3:2-100:25:3:2",
+     "5A8SmwyC": "34:1000720:1&52:1000720:1&68:1000720:1&98:1000720:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "204002605",
+     "GPUkhv72": "10000001,20000002,30010004,40000023,40000026,40000032",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "-8:22:150",
+     "7KYufEd5": "56:88:94:93",
+     "w04FtZqB": "-31:-6",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000364"
+    },
+    {
+     "3HriTp6B": "204002627",
+     "G4L0YIB2": "Palom & Porom",
+     "cnLF6Cz1": "Palom & Porom",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "0",
+     "a9qg8vnP": "5",
+     "woghJa61": "204002627",
+     "taQ69cIx": "10004",
+     "Z0EN6jSh": "2550",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,5,6,7,15,40,41,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1695,5137,900,450",
+     "L0MX7edB": "124,375,150,75",
+     "o7Ynu1XP": "48,146,65,32",
+     "6tyb58Kc": "48,145,65,32",
+     "Y9H6TWnv": "98,296,65,32",
+     "sa8Ewx3H": "90,272,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,8,0,0",
+     "PR2HIc71": "204002627",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504232112:1:1000:10:30:50",
+     "C74EmZ1I": "21:408005300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "204002617",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3044",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "36:25:3:2-54:25:3:2-70:25:3:2-100:25:3:2",
+     "5A8SmwyC": "34:1000720:1&52:1000720:1&68:1000720:1&98:1000720:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "204002605",
+     "GPUkhv72": "10000001,20000002,30010004,40000023,40000026,40000032",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "-8:22:150",
+     "7KYufEd5": "56:88:94:93",
+     "w04FtZqB": "-31:-6",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000364"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232150,800209,800210",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "104400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "14",
+     "i6kc1jN0": "10160",
+     "1Zsh27mS": "232140",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "32",
+     "i6kc1jN0": "20200,20210,20220",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "60",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232141",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "80",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232151",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200160,232152",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "12",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232142",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "80",
+     "i6kc1jN0": "10180",
+     "1Zsh27mS": "232143",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "100",
+     "i6kc1jN0": "20390,20400",
+     "1Zsh27mS": "232144,232145,232153",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232154",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "105",
+     "i6kc1jN0": "10210,20350,20430",
+     "1Zsh27mS": "232146,232147",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "110",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232148,232149,232155",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "115",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100050",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "120",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "232156",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1318030,1318040,1318050,1318100",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1318000,1318010,1318020",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,230765,108170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108126,108117,108114,108135,108105,108132,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002627",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "20080,20090,20100",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "20080,20090,20100",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "104400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1318030,1318040,1318050,1318100",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1318000,1318010,1318020",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,230765,108170",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "204002605",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108126,108117,108114,108135,108105,108132,150300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1318000": [
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge",
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318010": [
+    "【Chain】<br>Specific abilities: 3 times",
+    "【Chain】<br>Specific abilities: 3 times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318020": [
+    "[Usable once every 5 turns]<br>Increases Fire, Ice, Lightning damage<br>+Increases MAG<br>+Increases specific LB's power<br>Store: Grants stored magic power",
+    "[Usable once every 5 turns]<br>Increases Fire, Ice, Lightning damage<br>+Increases MAG<br>+Increases specific LB's power<br>Store: Grants stored magic power"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318030": [
+    "MAG Up: 30%<br>[When Using Both Hands]<br>equipment MAG Up: 100%",
+    "MAG Up: 30%<br>[When Using Both Hands]<br>equipment MAG Up: 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318040": [
+    "Boost LB damage by 100%",
+    "Boost LB damage by 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318050": [
+    "Boost the potency of specific abilities",
+    "Boost the potency of specific abilities"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1318100": [
+    "Boost MP by 10%",
+    "Boost MP by 10%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_3000360": [
+    "Attack and Magic Up: 200% for skills in category 'FFIV' or 'The Guardians'",
+    "Attack and Magic Up: 200% for skills in category 'FFIV' or 'The Guardians'"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_3000360": [
+    "FFIV/Guardians: Triumphant Song II",
+    "FFIV/Guardians: Triumphant Song II"
+   ],
+   "MST_ABILITY_NAME_1318000": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1318010": [
+    "T Twin Magic",
+    "T Twin Magic"
+   ],
+   "MST_ABILITY_NAME_1318020": [
+    "Twin Resonance",
+    "Twin Resonance"
+   ],
+   "MST_ABILITY_NAME_1318030": [
+    "Natural Magic Sense",
+    "Natural Magic Sense"
+   ],
+   "MST_ABILITY_NAME_1318040": [
+    "Connected Twins",
+    "Connected Twins"
+   ],
+   "MST_ABILITY_NAME_1318050": [
+    "Naughty Brother",
+    "Naughty Brother"
+   ],
+   "MST_ABILITY_NAME_1318100": [
+    "Elder Sister of the Watcher",
+    "Elder Sister of the Watcher"
+   ]
+  },
+  "F_TEXT_GACHA": {
+   "MST_GACHA_EXPLAIN_LONG_800210": [
+    "Summon 1 reward(s). The button shows the cost. See Drop Rates for the reward list.",
+    "Summon 1 reward(s). The button shows the cost. See Drop Rates for the reward list."
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_204002617": [
+    "Deal partial unmitigated fire, ice, and lightning magic damage to all enemies",
+    "Deal partial unmitigated fire, ice, and lightning magic damage to all enemies"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_204002627": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_204002617": [
+    "Elemental Gemini",
+    "Elemental Gemini"
+   ],
+   "MST_LIMITBURST_NAME_204002627": [
+    "True Elemental Gemini",
+    "True Elemental Gemini"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_204002617_1": [
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!"
+   ],
+   "MST_NV_CLASS_UP_204002617_2": [
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!"
+   ],
+   "MST_NV_CLASS_UP_204002617_3": [
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_204002617": [
+    "Palom & Porom",
+    "Palom & Porom"
+   ],
+   "MST_UNIT_NAME_204002627": [
+    "Palom & Porom",
+    "Palom & Porom"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_204002617": [
+    "It was almost like we'd gained another sibling. I'm so happy!<br>We're gonna protect you guys!",
+    "It was almost like we'd gained another sibling. I'm so happy!<br>We're gonna protect you guys!"
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_204002627": [
+    "It was almost like we'd gained another sibling. I'm so happy!<br>We're gonna protect you guys!",
+    "It was almost like we'd gained another sibling. I'm so happy!<br>We're gonna protect you guys!"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_204002617": [
+    "Twin mages who appear in the tales of a blue planet watched over by two moons. The mischievous younger brother, Palom, is constantly chided by his reliable older sister, Porom. Although they are young, Palom has a gift for black magic while Porom has one for white magic, and the two train together under the Elder of Mysidia. The Elder then orders them to travel with Cecil in order to keep an eye on him. At first they were apprehensive about Cecil, but after getting to know him, they soon begin to love him like an older brother.",
+    "Twin mages who appear in the tales of a blue planet watched over by two moons. The mischievous younger brother, Palom, is constantly chided by his reliable older sister, Porom. Although they are young, Palom has a gift for black magic while Porom has one for white magic, and the two train together under the Elder of Mysidia. The Elder then orders them to travel with Cecil in order to keep an eye on him. At first they were apprehensive about Cecil, but after getting to know him, they soon begin to love him like an older brother."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_204002627": [
+    "Twin mages who appear in the tales of a blue planet watched over by two moons. The mischievous younger brother, Palom, is constantly chided by his reliable older sister, Porom. Although they are young, Palom has a gift for black magic while Porom has one for white magic, and the two train together under the Elder of Mysidia. The Elder then orders them to travel with Cecil in order to keep an eye on him. At first they were apprehensive about Cecil, but after getting to know him, they soon begin to love him like an older brother.",
+    "Twin mages who appear in the tales of a blue planet watched over by two moons. The mischievous younger brother, Palom, is constantly chided by his reliable older sister, Porom. Although they are young, Palom has a gift for black magic while Porom has one for white magic, and the two train together under the Elder of Mysidia. The Elder then orders them to travel with Cecil in order to keep an eye on him. At first they were apprehensive about Cecil, but after getting to know him, they soon begin to love him like an older brother."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_204002617": [
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_204002627": [
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!",
+    "Only natural for a future sage!<br>Thwack!<br>Stop fooling around. We're leaving!"
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_204002617": [
+    "Geez. Why are adults so pigheaded?<br>You don't understand because you're still a kid! Now hush!",
+    "Geez. Why are adults so pigheaded?<br>You don't understand because you're still a kid! Now hush!"
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_204002627": [
+    "Geez. Why are adults so pigheaded?<br>You don't understand because you're still a kid! Now hush!",
+    "Geez. Why are adults so pigheaded?<br>You don't understand because you're still a kid! Now hush!"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_204002617": [
+    "I'm the great Palom, magical prodigy of Mysidia!<br>Please, forgive my brother's lack of manners. I'm Porom, his twin sister.",
+    "I'm the great Palom, magical prodigy of Mysidia!<br>Please, forgive my brother's lack of manners. I'm Porom, his twin sister."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_204002627": [
+    "I'm the great Palom, magical prodigy of Mysidia!<br>Please, forgive my brother's lack of manners. I'm Porom, his twin sister.",
+    "I'm the great Palom, magical prodigy of Mysidia!<br>Please, forgive my brother's lack of manners. I'm Porom, his twin sister."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_250024000": [
+    "Palom&Priam Fragment",
+    "Palom&Priam Fragment"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_250024000": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_250024000": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ }
+}

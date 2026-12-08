@@ -1,0 +1,410 @@
+{
+ "_provenance": "Sorceress's Knight Squall NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Sorceress's Knight Squall NV",
+ "units": [
+  "208002527",
+  "208002537"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360000400",
+     "G4L0YIB2": "閃耀の烈しき力の蒼珠",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,30500,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,31000,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,31500,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,32000,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,32500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,33000,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,33500,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,34000,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,34500,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "208002507",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,40,40,1,4,1@0,80,0,0,4,1@200,0,0,0,4,1,0@150,4,1,0@0,0,0,0,0,0,35000,0",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,40500,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,41000,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,41500,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,42000,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,42500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,43000,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,43500,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,44000,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,44500,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "208002517",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0,45000,0",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "208002537",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250018000:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250018000:3:1,20:250018000:2:19,20:250018000:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "208002507",
+     "t74crqAL": "208002527",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360000400:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "208002527",
+     "G4L0YIB2": "Sorceress's Knight Squall",
+     "cnLF6Cz1": "Sorceress's Knight Squall",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "208002507",
+     "taQ69cIx": "10008",
+     "Z0EN6jSh": "2636",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "2,3,14,15,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1951,5913,900,450",
+     "L0MX7edB": "119,361,150,75",
+     "o7Ynu1XP": "119,360,65,32",
+     "6tyb58Kc": "69,208,65,32",
+     "Y9H6TWnv": "74,225,65,32",
+     "sa8Ewx3H": "82,249,65,32",
+     "hn42BL3Q": "30,30,30,30,30,30,30,30",
+     "D9Nb7jgd": "0,100,0,0,100,0,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "6,8,9,0",
+     "PR2HIc71": "208002507",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244280:1:1000:10:30:50",
+     "C74EmZ1I": "21:303013800:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "208002527",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3216",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,80:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "10:100:3:2",
+     "5A8SmwyC": "4:1000350:1&4:5000562:1&8:5000562:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "208000105",
+     "GPUkhv72": "10000007,20000001,30010008,40000026,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-5:29:150",
+     "7KYufEd5": "53:67:70:111",
+     "w04FtZqB": "-3:-19",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000112"
+    },
+    {
+     "3HriTp6B": "208002537",
+     "G4L0YIB2": "Sorceress's Knight Squall",
+     "cnLF6Cz1": "Sorceress's Knight Squall",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "208002517",
+     "taQ69cIx": "10008",
+     "Z0EN6jSh": "2636",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "2,3,14,15,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1852,5613,900,450",
+     "L0MX7edB": "125,378,150,75",
+     "o7Ynu1XP": "119,360,65,32",
+     "6tyb58Kc": "62,189,65,32",
+     "Y9H6TWnv": "90,274,65,32",
+     "sa8Ewx3H": "87,263,65,32",
+     "hn42BL3Q": "30,30,30,30,30,30,30,30",
+     "D9Nb7jgd": "0,100,0,0,100,0,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "6,8,9,0",
+     "PR2HIc71": "208002517",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244280:1:1000:10:30:50",
+     "C74EmZ1I": "21:303013800:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "208002527",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3217",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,80:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "32:30:3:2-52:70:3:2",
+     "5A8SmwyC": "15:1000350:1&19:5000562:1&26:5000562:1&30:5000562:1&40:1000350:1&44:5000562:1&51:5000562:1&55:5000562:1&58:5000562:1",
+     "DjNRx0d6": "6",
+     "p7esQ2y3": "208000105",
+     "GPUkhv72": "10000007,20000001,30010008,40000026,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-2:29:150",
+     "7KYufEd5": "60:96:70:112",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000112"
+    }
+   ]
+  },
+  "F_UNIT_SUB_CATEGORY_MST": {
+   "key": "SVT5aU9n",
+   "rows": [
+    {
+     "G4L0YIB2": "剣の道を征く者",
+     "SVT5aU9n": "40000033",
+     "Z0EN6jSh": "10020020",
+     "zF6QIY2r": "20"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360000400": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360000400": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360000400": [
+    "Shining Brave Force IV Crystal",
+    "Shining Brave Force IV Crystal"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_208002527": [
+    "Sorceress's Knight Squall",
+    "Sorceress's Knight Squall"
+   ],
+   "MST_UNIT_NAME_208002537": [
+    "Sorceress's Knight Squall",
+    "Sorceress's Knight Squall"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_208002527": [
+    "A young man from another world where sorceresses pass their power down through the ages. Squall's antisocial personality doesn't prevent his raw charm from winning over others, nor does it prevent him from becoming a leadership figure for his classmates when a great conflict comes to Balamb Garden. Although he is determined to save those precious to him from the clutches of an evil sorceress, he eventually learns the identity of his true enemy, choosing to risk his life in battle to thwart her plans.",
+    "A young man from another world where sorceresses pass their power down through the ages. Squall's antisocial personality doesn't prevent his raw charm from winning over others, nor does it prevent him from becoming a leadership figure for his classmates when a great conflict comes to Balamb Garden. Although he is determined to save those precious to him from the clutches of an evil sorceress, he eventually learns the identity of his true enemy, choosing to risk his life in battle to thwart her plans."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_208002537": [
+    "A young man from another world where sorceresses pass their power down through the ages. Squall's antisocial personality doesn't prevent his raw charm from winning over others, nor does it prevent him from becoming a leadership figure for his classmates when a great conflict comes to Balamb Garden. Although he is determined to save those precious to him from the clutches of an evil sorceress, he eventually learns the identity of his true enemy, choosing to risk his life in battle to thwart her plans.",
+    "A young man from another world where sorceresses pass their power down through the ages. Squall's antisocial personality doesn't prevent his raw charm from winning over others, nor does it prevent him from becoming a leadership figure for his classmates when a great conflict comes to Balamb Garden. Although he is determined to save those precious to him from the clutches of an evil sorceress, he eventually learns the identity of his true enemy, choosing to risk his life in battle to thwart her plans."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_208002527": [
+    "Friend or foe... It all comes down to circumstance. That's how we were raised. It's...nothing special.",
+    "Friend or foe... It all comes down to circumstance. That's how we were raised. It's...nothing special."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_208002537": [
+    "Friend or foe... It all comes down to circumstance. That's how we were raised. It's...nothing special.",
+    "Friend or foe... It all comes down to circumstance. That's how we were raised. It's...nothing special."
+   ]
+  },
+  "F_TEXT_UNIT_SUB_CATEGORY_NAME": {
+   "MST_UNIT_SUB_CATEGORY_NAME_40000033": [
+    "Those Who Walk the Sword's Path",
+    "Those Who Walk the Sword's Path"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_208002527": [
+    "There's no good or bad side. Just 2 sides holding different views.",
+    "There's no good or bad side. Just 2 sides holding different views."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_208002537": [
+    "There's no good or bad side. Just 2 sides holding different views.",
+    "There's no good or bad side. Just 2 sides holding different views."
+   ]
+  }
+ }
+}

@@ -1,0 +1,523 @@
+{
+ "_provenance": "Evoker NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Evoker NV",
+ "units": [
+  "203004527",
+  "203004537"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360001900",
+     "G4L0YIB2": "Sapphire of the Guardian of Dark Power",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_ITEM_EXPLAIN_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360001900",
+     "T7aEx3Mj": "特定のNeo Visionをいっそう高次元の存在に引き上げる宝珠",
+     "VC9F3eJn": "特定のNeo Visionをいっそう高次元の存在に引き上げる、蒼き光をたたえた宝珠。使用することで、そのNeo Visionに大いなる力を与え、さらなる覚醒へと誘える。"
+    }
+   ]
+  },
+  "F_ITEM_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360001900",
+     "G4L0YIB2": "Sapphire of the Guardian of Dark Power",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4438",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "360000000",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4438",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9100,0,100:0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9200,0,100:0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9300,0,100:0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9400,0,100:0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9500,0,100:0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9600,0,100:0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9700,0,100:0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9800,0,100:0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9900,0,100:0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "203004507",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,0,-135,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,10000,0,100:0",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9100,0,100:0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9200,0,100:0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9300,0,100:0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9400,0,100:0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9500,0,100:0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9600,0,100:0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9700,0,100:0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9800,0,100:0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,9900,0,100:0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "203004517",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "5&6,30,30,1,3,1@0,0,0,-135,0,0,0,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,0,10000,0,100:0",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "203004527",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "638,44,35,26,82,37",
+     "KCk8u0am": "20:250023000:50,20:293000100:1",
+     "q4mpoKz2": "Alright!<br>That strengthened me up a bit.",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "203004527",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "491,34,27,20,63,29",
+     "KCk8u0am": "20:250023000:100,20:293000100:2",
+     "q4mpoKz2": "Alright!<br>That strengthened me up a bit.",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1203004507"
+    },
+    {
+     "JPW8Vs40": "203004527",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "344,24,19,14,44,20",
+     "KCk8u0am": "20:250023000:200,20:293000100:2",
+     "q4mpoKz2": "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+     "dX6cor8j": "27:203000301:1:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "203004527",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250023000:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250023000:3:1,20:250023000:2:19,20:250023000:1:80"
+    },
+    {
+     "woghJa61": "203004537",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250023000:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250023000:3:1,20:250023000:2:19,20:250023000:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CHARACTER_MST": {
+   "key": "p7esQ2y3",
+   "rows": [
+    {
+     "p7esQ2y3": "203004507",
+     "G4L0YIB2": "Evoker"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "203004507",
+     "t74crqAL": "203004527",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360001900:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "203004527",
+     "fYhnz5N9": "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+     "BGWpF0i2": "O-o-ouch...<br>I-I fell into a hole in the ground!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "203004537",
+     "fYhnz5N9": "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+     "BGWpF0i2": "O-o-ouch...<br>I-I fell into a hole in the ground!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "203004527",
+     "G4L0YIB2": "Evoker",
+     "cnLF6Cz1": "Evoker",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "203004507",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2710",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "5,6,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1664,5041,900,450",
+     "L0MX7edB": "124,376,150,75",
+     "o7Ynu1XP": "97,295,65,32",
+     "6tyb58Kc": "71,216,65,32",
+     "Y9H6TWnv": "115,347,65,32",
+     "sa8Ewx3H": "103,312,65,32",
+     "hn42BL3Q": "0,0,0,0,30,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,6,0,0",
+     "PR2HIc71": "203004507",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244645:1:1000:10:30:50",
+     "C74EmZ1I": "21:409081300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "203004527",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3360",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,80:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "22:100:2:2",
+     "5A8SmwyC": "20:1000760:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "203004507",
+     "GPUkhv72": "10000005,10000004,20000002,30010003,40000014,40000018,40000023",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "6:18:150",
+     "7KYufEd5": "65:64:70:104",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350008800",
+     "Uv6Rj1b0": "0"
+    },
+    {
+     "3HriTp6B": "203004537",
+     "G4L0YIB2": "Summoner",
+     "cnLF6Cz1": "Summoner",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "203004517",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2710",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "5,6,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1783,5403,900,450",
+     "L0MX7edB": "121,366,150,75",
+     "o7Ynu1XP": "85,259,65,32",
+     "6tyb58Kc": "70,211,65,32",
+     "Y9H6TWnv": "115,347,65,32",
+     "sa8Ewx3H": "104,316,65,32",
+     "hn42BL3Q": "0,0,0,30,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,6,0,0",
+     "PR2HIc71": "203004517",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:504244645:1:1000:10:30:50",
+     "C74EmZ1I": "21:409081300:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "203004527",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3361",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,80:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "94:100:2:2",
+     "5A8SmwyC": "75:1000750:1&78:1000750:1&82:1000750:1&86:1000750:1&90:1000750:1&94:1000750:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "203004507",
+     "GPUkhv72": "10000005,10000004,20000002,30010003,40000014,40000018,40000023",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "2",
+     "b42ICFMc": "9:26:150",
+     "7KYufEd5": "38:34:70:104",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350008800",
+     "Uv6Rj1b0": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360001900": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360001900": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360001900": [
+    "Sapphire of the Guardian of Dark Power",
+    "Sapphire of the Guardian of Dark Power"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_203004527_1": [
+    "Alright!<br>That strengthened me up a bit.",
+    "Alright!<br>That strengthened me up a bit."
+   ],
+   "MST_NV_CLASS_UP_203004527_2": [
+    "Alright!<br>That strengthened me up a bit.",
+    "Alright!<br>That strengthened me up a bit."
+   ],
+   "MST_NV_CLASS_UP_203004527_3": [
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_203004527": [
+    "Evoker",
+    "Evoker"
+   ],
+   "MST_UNIT_NAME_203004537": [
+    "Summoner",
+    "Summoner"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_203004527": [
+    "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness.",
+    "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_203004537": [
+    "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness.",
+    "A young boy hailing from another world where tales are passed down of the Warriors of Light. The Onion Knight is one of four orphans chosen by the Wind Crystal as one of the Warriors of Light destined to save the world. After overcoming the loss of various friends he makes during his journey, he finally defeats Emperor Xande, who sought to rule the world as an immortal being. He also dives into the World of Darkness in order to defeat the Cloud of Darkness, a cruel entity that sought to return the world to a state of nothingness."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_203004527": [
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_203004537": [
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!",
+    "I won't lose to the Void! As long as there's hope, I can continue to light the way!"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_203004527": [
+    "O-o-ouch...<br>I-I fell into a hole in the ground!",
+    "O-o-ouch...<br>I-I fell into a hole in the ground!"
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_203004537": [
+    "O-o-ouch...<br>I-I fell into a hole in the ground!",
+    "O-o-ouch...<br>I-I fell into a hole in the ground!"
+   ]
+  }
+ }
+}

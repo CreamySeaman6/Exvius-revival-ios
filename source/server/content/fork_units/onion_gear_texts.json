@@ -1,0 +1,105 @@
+{
+ "_provenance": "English text written on this install (local change 2026-12-03) for shipped gear and a shipped Vision Card from the user's Onion Knight gear list. Meaning-first translations from the Japanese ability names; descriptions written from each ability's effect data. Served by fork_units.py.",
+ "label": "Onion Knight gear and 'I Wanted to Go with You' text",
+ "units": [],
+ "tables": [],
+ "_note": "Text only; every row is in the shipped data. Vision Card 209000301 (I Wanted to Go with You, FFIX) had no English for its three level abilities: 244471 【VC】ある冒険家の話 (type 1: ATK/DEF +80%), 244472 【VC】イプセンとコリン (type 68: LB damage +100%), 244473 【VC】どうして来たんだ？ (type 89: static ATK/DEF +500). The beta's English (\"VC: Traveler's Tale\", \"VC Ipsen & Colin\", \"Why Are You Here? VC\") was rough; names follow the card's own text (Collyn) and our [VC] style. Five Onion gear abilities (244703 Sword, 244704 Sword II, 244706 Helm II, 244712 Boots II, 244714 Gauntlets II) said only 'Refer to long description for full details', and no ability long descriptions exist; they now state their effects. All five are limited to rule 7903 = units in the FFIII category (F_RULE_MST 1021:0:30010003), which includes Light of Hope Onion Knight. Later the same day: the card itself had no served text either (name, shop, summon, descriptions, music, level-up line), so it showed with no name; added. Name kept as Global's materia name for the same scene (504240422, I Wanted to Go with You); description reworded from the beta's; music name Stolen Eyes (the beta's had escaped <p> tags).",
+ "texts": {
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_244471": [
+    "[VC] An Adventurer's Tale",
+    "[VC] An Adventurer's Tale"
+   ],
+   "MST_ABILITY_NAME_244472": [
+    "[VC] Ipsen and Collyn",
+    "[VC] Ipsen and Collyn"
+   ],
+   "MST_ABILITY_NAME_244473": [
+    "[VC] Why Did You Come?",
+    "[VC] Why Did You Come?"
+   ]
+  },
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_244471": [
+    "Boost ATK and DEF by 80%",
+    "Boost ATK and DEF by 80%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244472": [
+    "Boost LB damage by 100%",
+    "Boost LB damage by 100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244473": [
+    "Boost static ATK and DEF by 500",
+    "Boost static ATK and DEF by 500"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244703": [
+    "[FFIII units] Boost static ATK by 750",
+    "[FFIII units] Boost static ATK by 750"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244704": [
+    "[FFIII units] Boost static ATK by 1500",
+    "[FFIII units] Boost static ATK by 1500"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244706": [
+    "[FFIII units] Boost static ATK by 500, boost HP, DEF, and SPR by 50%, and boost resistance to all elements by 10%",
+    "[FFIII units] Boost static ATK by 500, boost HP, DEF, and SPR by 50%, and boost resistance to all elements by 10%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244712": [
+    "[FFIII units] Boost static ATK and MAG by 500",
+    "[FFIII units] Boost static ATK and MAG by 500"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_244714": [
+    "[FFIII units] Boost static ATK by 500, and boost equipment ATK by 50% when armed with two one-handed weapons",
+    "[FFIII units] Boost static ATK by 500, and boost equipment ATK by 50% when armed with two one-handed weapons"
+   ]
+  },
+  "F_TEXT_VISION_CARD_NAME": {
+   "MST_VISION_CARD_NAME_209000301": [
+    "I Wanted to Go with You",
+    "I Wanted to Go with You"
+   ]
+  },
+  "F_TEXT_VISION_CARD_SHOP": {
+   "MST_VISION_CARD_SHOP_209000301": [
+    "I Wanted to Go with You",
+    "I Wanted to Go with You"
+   ]
+  },
+  "F_TEXT_VISION_CARD_SUMMON": {
+   "MST_VISION_CARD_SUMMON_209000301": [
+    "I Wanted to Go with You",
+    "I Wanted to Go with You"
+   ]
+  },
+  "F_TEXT_VISION_CARD_EXPLAIN_SHORT": {
+   "MST_VISION_CARD_EXPLAIN_SHORT_209000301": [
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn.",
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn."
+   ]
+  },
+  "F_TEXT_VISION_CARD_EXPLAIN_LONG": {
+   "MST_VISION_CARD_EXPLAIN_LONG_209000301": [
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn.",
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn."
+   ]
+  },
+  "F_TEXT_VISION_CARD_DICTIONARY": {
+   "MST_VISION_CARD_DICTIONARY_209000301": [
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn.",
+    "On the dock at Madain Sari, Dagger asks Zidane why he came along with her. He answers with a line from the old tale of the adventurers Ipsen and Collyn."
+   ]
+  },
+  "F_TEXT_VISION_CARD_MIX": {
+   "MST_VISION_CARD_MIX_209000301": [
+    "The vision card has gained experience!",
+    "The vision card has gained experience!"
+   ]
+  },
+  "F_TEXT_VISION_CARD_BGM": {
+   "MST_VISION_CARD_BGM_NAME_209000301": [
+    "Stolen Eyes",
+    "Stolen Eyes"
+   ]
+  }
+ }
+}

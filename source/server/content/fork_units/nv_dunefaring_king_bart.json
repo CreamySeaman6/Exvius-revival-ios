@@ -1,0 +1,531 @@
+{
+ "_provenance": "Dunefaring King Bart NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Dunefaring King Bart NV",
+ "units": [
+  "331001827",
+  "331001837"
+ ],
+ "tables": {
+  "F_ABILITY_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "150000",
+     "G4L0YIB2": "ファイアブースト",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "16442",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@3@3@3",
+     "oPD4yL58": "2@0@0@0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "33@95@149@149",
+     "PI18xnkD": "0@0@0@0",
+     "Ha9G5sCS": "-120,0,0,0,0,0,0,0,1,5@100,0,0,0,0,0,0,0,5,1@0,30&0&0&0&0&0&0&0,1,5,1@1,30&0&0&0&0&0&0&0,1,5,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "0:5028062:2:1:0&0:5028071:1:1:0@0:3000241:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000021",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    }
+   ]
+  },
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360000300",
+     "G4L0YIB2": "強襲する対艦兵器の蒼珠",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,46500,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,58000,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,69500,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,81000,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,92500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,104000,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,115500,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,127000,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,138500,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "331001807",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,-80,3,1@0,0,0,0,0,0,150000,0",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,54500,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,66000,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,77500,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,89000,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,100500,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,112000,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,123500,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,135000,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,146500,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "331001817",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "12,40,40,1,3,1@0,0,0,0,0,0,-130,0,1,3@0,-80,0,0,3,1@0,0,0,0,0,0,158000,0",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "331001827",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "701,46,86,30,25,26",
+     "KCk8u0am": "20:250029500:50,20:293000100:1",
+     "q4mpoKz2": "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "331001827",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "539,35,66,23,19,20",
+     "KCk8u0am": "20:250029500:100,20:293000100:2",
+     "q4mpoKz2": "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1331001807"
+    },
+    {
+     "JPW8Vs40": "331001827",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "378,25,46,16,13,14",
+     "KCk8u0am": "20:250029500:200,20:293000100:2",
+     "q4mpoKz2": "Throne? You can have it!<br>A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+     "dX6cor8j": "27:331000301:1:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "331001827",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250029500:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250029500:3:1,20:250029500:2:19,20:250029500:1:80"
+    },
+    {
+     "woghJa61": "331001837",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250029500:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250029500:3:1,20:250029500:2:19,20:250029500:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "331001807",
+     "t74crqAL": "331001827",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360000300:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "331001827",
+     "fYhnz5N9": "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+     "BGWpF0i2": "Who likes fighting? Like it or not, I fight because I have to. I got my reasons.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "331001837",
+     "fYhnz5N9": "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+     "BGWpF0i2": "Who likes fighting? Like it or not, I fight because I have to. I got my reasons.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "331001827",
+     "G4L0YIB2": "Dunefaring King Bart",
+     "cnLF6Cz1": "Dunefaring King Bart",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "331001807",
+     "taQ69cIx": "20024",
+     "Z0EN6jSh": "2831",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "12,30,40,50,51,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1958,5932,900,450",
+     "L0MX7edB": "128,389,150,75",
+     "o7Ynu1XP": "142,430,65,32",
+     "6tyb58Kc": "84,256,65,32",
+     "Y9H6TWnv": "69,208,65,32",
+     "sa8Ewx3H": "73,222,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,30,0",
+     "D9Nb7jgd": "0,0,100,0,0,100,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "331001807",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:409086800:1:1000:10:30:50",
+     "C74EmZ1I": "21:314004600:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "331001827",
+     "rZhG3M4b": "41",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3548",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "18:10:2:2-22:10:2:2-26:10:2:2-66:10:2:2-69:10:2:2-72:50:2:2",
+     "5A8SmwyC": "18:7000130:1&18:1000730:1&22:1000730:1&26:1000730:1&66:7000130:1&66:1000730:1&69:1000730:1&72:1000730:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000007,20000001,30020001,30011015,40000019,40000023,40000024",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "4:19:150",
+     "7KYufEd5": "55:36:62:110",
+     "w04FtZqB": "-1:-16",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350010100",
+     "Uv6Rj1b0": "10000237"
+    },
+    {
+     "3HriTp6B": "331001837",
+     "G4L0YIB2": "Andvari",
+     "cnLF6Cz1": "Andvari",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "6",
+     "woghJa61": "331001817",
+     "taQ69cIx": "20024",
+     "Z0EN6jSh": "2831",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "12,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "2154,6526,900,450",
+     "L0MX7edB": "141,428,150,75",
+     "o7Ynu1XP": "142,430,65,32",
+     "6tyb58Kc": "93,282,65,32",
+     "Y9H6TWnv": "76,229,65,32",
+     "sa8Ewx3H": "81,245,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,30,0",
+     "D9Nb7jgd": "100,0,0,0,0,0,100,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "331001817",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:409086800:1:1000:10:30:50",
+     "C74EmZ1I": "21:314004600:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "331001827",
+     "rZhG3M4b": "41",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3549",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,20:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "25:10:2:2-30:10:2:2-35:10:2:2-60:10:2:2-65:10:2:2-70:50:2:2",
+     "5A8SmwyC": "25:7000130:1&25:1000940:1&30:1000940:1&35:1000940:1&60:7000130:1&60:1000920:1&65:1000920:1&70:1000920:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000007,20000001,30020001,30011015,40000019,40000023,40000024",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "17:16:150",
+     "7KYufEd5": "55:53:102:160",
+     "w04FtZqB": "-8:-33",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350010100",
+     "Uv6Rj1b0": "10000237"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_150000": [
+    "Reduce fire resistance of all enemies. Imbue caster with fire and increase fire damage of the caster's limit bursts, abilities and magic.",
+    "Reduce fire resistance of all enemies. Imbue caster with fire and increase fire damage of the caster's limit bursts, abilities and magic."
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_150000": [
+    "Fire Boost",
+    "Fire Boost"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360000300": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360000300": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360000300": [
+    "Assault Ship Artillery (Blue Pearl)",
+    "Assault Ship Artillery (Blue Pearl)"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_331001827_1": [
+    "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!",
+    "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!"
+   ],
+   "MST_NV_CLASS_UP_331001827_2": [
+    "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!",
+    "Now that we've got the Yggdrasil II, lemme show you the power of the Bart Missile!"
+   ],
+   "MST_NV_CLASS_UP_331001827_3": [
+    "Throne? You can have it!<br>A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+    "Throne? You can have it!<br>A king's gotta carry the heaviest responsibilities of all! It's a tough racket!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_331001827": [
+    "Dunefaring King Bart",
+    "Dunefaring King Bart"
+   ],
+   "MST_UNIT_NAME_331001837": [
+    "Andvari",
+    "Andvari"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_331001827": [
+    "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm.",
+    "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_331001837": [
+    "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm.",
+    "The captain of the otherworldly sand cruiser, the Yggdrasil. Despite his hot-headed nature, he also boasts a strong sense of sympathy that makes him hard to dislike. The true heir to the Fatima Dynasty, he employs the help of his friends to reclaim his home from the greedy clutches of Shakhan. He adores his cousin Margie, whom he shielded from the lashes of their torturer's whip time and again. His back still bears countless scars acquired while defending her from harm."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_331001827": [
+    "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+    "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_331001837": [
+    "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!",
+    "Throne? You can have it! A king's gotta carry the heaviest responsibilities of all! It's a tough racket!"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_331001827": [
+    "Who likes fighting? Like it or not, I fight because I have to. I got my reasons.",
+    "Who likes fighting? Like it or not, I fight because I have to. I got my reasons."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_331001837": [
+    "Who likes fighting? Like it or not, I fight because I have to. I got my reasons.",
+    "Who likes fighting? Like it or not, I fight because I have to. I got my reasons."
+   ]
+  }
+ }
+}

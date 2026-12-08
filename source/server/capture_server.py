@@ -37,6 +37,7 @@ beside a live server. Granular overrides: `MST_DIR`, `TEXT_DIR`, `ART_ROOT` (new
 `CDN_ROOT`, `CDN_OVERLAY`, `VERSION_TABLE_XML`, `STATE_FILE`, `OUT_REQUESTS`; an explicit env value
 always beats the root-relative path. The single resolver is `server/data_paths.py`.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -53,6 +54,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+
 # --- the data root, bound BEFORE the server modules load ------------------------------------------
 # `--data` must take effect before the first server import: `player_state`/`ffbe_config`/`ffbe_state`
 # bind MST_DIR/CHALLENGE_MST/VERSION_TABLE_XML/STATE_FILE and `SERVE_NV_EX` at import time (see
@@ -64,7 +66,7 @@ def _prescan_data_arg(argv: list[str]) -> str | None:
         if tok == "--data" and i + 1 < len(argv) and not argv[i + 1].startswith("-"):
             return argv[i + 1]
         if tok.startswith("--data="):
-            return tok[len("--data="):]
+            return tok[len("--data=") :]
     return None
 
 
@@ -74,50 +76,77 @@ if _prescan_data:
 if "--maxroster" in sys.argv[1:]:
     os.environ.setdefault("SERVE_NV_EX", "1")
 
-import data_paths   # the data-root contract (`FFBE_DATA` / `--data`); see its docstring
-
-from player_state import (PlayerState, is_map_event, is_town, mission_row, mission_wave_count, COST_KINDS, cost_numeric_kind, max_level, has_brave_shift,
-                          mission_open_switch, switch_position, unit_stats, level_for_exp,
-                          unit_mst, unit_roots_by_rarity, top_named_unit_rows, UNIT_KEY,
-                          story_unlock_bits, STORY_UNLOCK_SETS,
-                          fixed_beast_presets, BEAST_BOARD_ALL, map_ext_unservable_ignores,
-                          vision_card_mst, item_mst, BAG_ITEM_TYPE)
-import season as season_mod
-
-
-# The wire cipher, in the bottom leaf of the module split. `IV`/`CIPHER` live there because the
-# scheme is a property of the WIRE, not of this server; the rest of the split follows the same rule --
-# a thing moves to the module that owns it, not to the module that happens to use it most.
-import ffbe_crypto   # the MODULE for `backend()` (the report below); the names for the hot path
-from ffbe_crypto import IV, CIPHER, key16, cbc_decrypt, cbc_encrypt
-
-# Every constant, in one table. Imported wholesale on purpose: the module holds no behaviour, so a
-# star import cannot hide a call site -- and see its docstring for the dependency that forced it here.
-from ffbe_config import *
-
-# The runtime state. Imported as a MODULE, not by name, because every name in it except `State` is
-# rebound at runtime -- see ffbe_state's docstring. `State` itself never is, so it is taken by name.
-import ffbe_state as st
-from ffbe_state import (State, _note, load_endpoints, endpoint_for, load_state,
-                        reload_replies_if_changed, reload_season_if_changed,
-                        warn_if_source_is_newer)
-
-# The transform modules, for the few names the HTTP layer itself uses. Most of what is left below is
-# the request's I/O -- decrypt, dispatch, record, encrypt -- so it needs almost none of them; the two it
-# does need are `mission_id_from` (per-mission reply selection) and `reply_pipeline` (the chain).
-from ffbe_battle import mission_id_from, per_unit_exp
-from ffbe_gacha import banner_art_index, area_art_index
-from ffbe_pipeline import reply_pipeline, _PIPELINE_PROBLEMS
+import random
 
 # The derived-content path (APP-33): `assemble` reads the tracked index under `server/content/battle/`
 # (or its per-area cache under `out/battle_cache/`) for a mission with no authored `@`-key. The module
 # owns the chain so this server and the authoring CLI share ONE implementation; it imports nothing from
 # the server, and `BATTLE_DERIVE=off` makes it a no-op.
 import battle_content
-from offline_menu import STATE_LOCK, status as offline_status, new_game as offline_new_game, convert_test, convert_test_undo
+import data_paths  # the data-root contract (`FFBE_DATA` / `--data`); see its docstring
+import debug_grant
 
+# The wire cipher, in the bottom leaf of the module split. `IV`/`CIPHER` live there because the
+# scheme is a property of the WIRE, not of this server; the rest of the split follows the same rule --
+# a thing moves to the module that owns it, not to the module that happens to use it most.
+import ffbe_crypto  # the MODULE for `backend()` (the report below); the names for the hot path
 
-import random
+# The runtime state. Imported as a MODULE, not by name, because every name in it except `State` is
+# rebound at runtime -- see ffbe_state's docstring. `State` itself never is, so it is taken by name.
+import ffbe_state as st
+import season as season_mod
+
+# The transform modules, for the few names the HTTP layer itself uses. Most of what is left below is
+# the request's I/O -- decrypt, dispatch, record, encrypt -- so it needs almost none of them; the two it
+# does need are `mission_id_from` (per-mission reply selection) and `reply_pipeline` (the chain).
+from ffbe_battle import mission_id_from, per_unit_exp
+
+# Every constant, in one table. Imported wholesale on purpose: the module holds no behaviour, so a
+# star import cannot hide a call site -- and see its docstring for the dependency that forced it here.
+from ffbe_config import *
+from ffbe_crypto import CIPHER, IV, cbc_decrypt, cbc_encrypt, key16
+from ffbe_gacha import area_art_index, banner_art_index
+from ffbe_pipeline import _PIPELINE_PROBLEMS, reply_pipeline
+from ffbe_state import (
+    State,
+    _note,
+    endpoint_for,
+    load_endpoints,
+    load_state,
+    reload_replies_if_changed,
+    reload_season_if_changed,
+    warn_if_source_is_newer,
+)
+from offline_menu import STATE_LOCK, convert_test, convert_test_undo
+from offline_menu import new_game as offline_new_game
+from offline_menu import status as offline_status
+from player_state import (
+    BAG_ITEM_TYPE,
+    BEAST_BOARD_ALL,
+    COST_KINDS,
+    STORY_UNLOCK_SETS,
+    UNIT_KEY,
+    PlayerState,
+    cost_numeric_kind,
+    fixed_beast_presets,
+    has_brave_shift,
+    is_map_event,
+    is_town,
+    item_mst,
+    level_for_exp,
+    map_ext_unservable_ignores,
+    max_level,
+    mission_open_switch,
+    mission_row,
+    mission_wave_count,
+    story_unlock_bits,
+    switch_position,
+    top_named_unit_rows,
+    unit_mst,
+    unit_roots_by_rarity,
+    unit_stats,
+    vision_card_mst,
+)
 
 # The chain's registry is validated FATAL at import -- but that check now lives in `ffbe_pipeline`, next to
 # the table it validates, and importing the module runs it. This block only reports the result, so the
@@ -125,7 +154,9 @@ import random
 if _PIPELINE_PROBLEMS:
     for _p in _PIPELINE_PROBLEMS:
         print(f"PIPELINE INVALID: {_p}", file=sys.stderr)
-    raise SystemExit(f"reply pipeline registry is invalid: {len(_PIPELINE_PROBLEMS)} problem(s)")
+    raise SystemExit(
+        f"reply pipeline registry is invalid: {len(_PIPELINE_PROBLEMS)} problem(s)"
+    )
 
 
 # The tag whose per-mission keys hold our AUTHORED battle bundles (`<tag>@<mission>`), with the bare tag as
@@ -138,7 +169,9 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "ffbe-lab/0.1"
 
-    def log_message(self, fmt, *args):  # silence the default stderr line; we log structurally
+    def log_message(
+        self, fmt, *args
+    ):  # silence the default stderr line; we log structurally
         pass
 
     def parse_request(self):
@@ -150,15 +183,19 @@ class Handler(BaseHTTPRequestHandler):
         here gives the file handler the same path a well-behaved client sends."""
         raw = getattr(self, "raw_requestline", b"") or b""
         if any(byte >= 0x80 for byte in raw):
-            self.raw_requestline = re.sub(rb"[\x80-\xff]", lambda m: b"%%%02X" % m.group(0)[0], raw)
+            self.raw_requestline = re.sub(
+                rb"[\x80-\xff]", lambda m: b"%%%02X" % m.group(0)[0], raw
+            )
         return super().parse_request()
 
     def send_error(self, code, message=None, explain=None):
         # Refusals made before a handler runs (a request line that doesn't parse, an unknown method, headers too
         # long) used to leave no line at all, so a download failing this way couldn't be seen in the log.
         if code in (400, 408, 414, 431, 501, 505):
-            print(f"HTTP REFUSED {code} {message or ''}  line={getattr(self, 'raw_requestline', b'')[:300]!r}",
-                  flush=True)
+            print(
+                f"HTTP REFUSED {code} {message or ''}  line={getattr(self, 'raw_requestline', b'')[:300]!r}",
+                flush=True,
+            )
         return super().send_error(code, message, explain)
 
     def _handle(self):
@@ -184,7 +221,9 @@ class Handler(BaseHTTPRequestHandler):
         enc_key = ep["encode_key"] if ep else None
         if ciphertext and enc_key:
             try:
-                plaintext = cbc_decrypt(key16(enc_key), ciphertext).decode("utf-8", errors="replace")
+                plaintext = cbc_decrypt(key16(enc_key), ciphertext).decode(
+                    "utf-8", errors="replace"
+                )
             except Exception as exc:  # noqa: BLE001
                 decrypt_error = f"decrypt failed for key {enc_key}: {exc}"
         elif ciphertext and not enc_key:
@@ -222,48 +261,100 @@ class Handler(BaseHTTPRequestHandler):
         # encounter, keyed outside `<reply_id>@<mid>` so the pipeline never treats
         # it as a mission load (no attempt, drops or save change). An id in no
         # known table is still served that way, but logged loudly.
-        menu_resource = battle_content.is_menu_resource_row(mission_row(mid)) if mid else False
-        no_encounter = (spec is None and mid and reply_id == BATTLE_BUNDLE_REPLY_ID
-                        and reply_id in State.replies and (mission_row(mid) is None or menu_resource))
+        menu_resource = (
+            battle_content.is_menu_resource_row(mission_row(mid)) if mid else False
+        )
+        no_encounter = (
+            spec is None
+            and mid
+            and reply_id == BATTLE_BUNDLE_REPLY_ID
+            and reply_id in State.replies
+            and (mission_row(mid) is None or menu_resource)
+        )
         if no_encounter:
-            kind = "menu-resource" if menu_resource else "map-event" if is_map_event(mid) else "town" if is_town(mid) else "unrecognised"
+            kind = (
+                "menu-resource"
+                if menu_resource
+                else "map-event"
+                if is_map_event(mid)
+                else "town"
+                if is_town(mid)
+                else "unrecognised"
+            )
             if kind == "unrecognised":
-                st.NOTES.append(f"LOCAL RESOURCE LOAD FOR UNRECOGNISED ID {mid}: served without an encounter")
-                print(f"WARNING: resource load for unrecognised id {mid} (not a mission, map event or town)",
-                      flush=True)
-            spec = (battle_content.story_mission_bundle(State.replies[reply_id], mission_row(mid)) if menu_resource
-                    else battle_content.story_event_bundle(State.replies[reply_id]))
+                st.NOTES.append(
+                    f"LOCAL RESOURCE LOAD FOR UNRECOGNISED ID {mid}: served without an encounter"
+                )
+                print(
+                    f"WARNING: resource load for unrecognised id {mid} (not a mission, map event or town)",
+                    flush=True,
+                )
+            spec = (
+                battle_content.story_mission_bundle(
+                    State.replies[reply_id], mission_row(mid)
+                )
+                if menu_resource
+                else battle_content.story_event_bundle(State.replies[reply_id])
+            )
             spec_key = f"{reply_id}#{kind}"
         # Explorations load their original map/script resources first. Their
         # wave limit describes field encounters, not an opening battle roster.
         # Keep the mission key so normal entry costs and completion still apply.
-        if (spec is None and mid and reply_id == BATTLE_BUNDLE_REPLY_ID
-                and reply_id in State.replies and (battle_content.resource_kind(mid) == 'exploration'
-                    or str((mission_row(mid) or {}).get('Y4VoF8yu')) == '2')):
+        if (
+            spec is None
+            and mid
+            and reply_id == BATTLE_BUNDLE_REPLY_ID
+            and reply_id in State.replies
+            and (
+                battle_content.resource_kind(mid) == "exploration"
+                or str((mission_row(mid) or {}).get("Y4VoF8yu")) == "2"
+            )
+        ):
             row = mission_row(mid)
             if row is not None:
                 spec = battle_content.field_mission_bundle(State.replies[reply_id], row)
-                spec_key, bundle_source = f"{reply_id}@{mid}", 'exploration'
+                spec_key, bundle_source = f"{reply_id}@{mid}", "exploration"
         # Story-only missions still need their original non-combat phases.
         # Omitting those phases makes the client immediately finish the mission
         # without entering its story scene.
         row = mission_row(mid) if mid else None
-        story_only = (row is not None and not menu_resource
-                      and str(row.get('gQR24kST')) in ('3', '5')
-                      and str(row.get('Y4VoF8yu')) == '1' and mission_wave_count(mid) == 0)
+        story_only = (
+            row is not None
+            and not menu_resource
+            and str(row.get("gQR24kST")) in ("3", "5")
+            and str(row.get("Y4VoF8yu")) == "1"
+            and mission_wave_count(mid) == 0
+        )
         story_phases = battle_content.story_mission_phases(mid) if story_only else []
-        if ((spec is None or story_only) and mid and reply_id == BATTLE_BUNDLE_REPLY_ID
-                and reply_id in State.replies and mission_wave_count(mid) == 0):
+        if (
+            (spec is None or story_only)
+            and mid
+            and reply_id == BATTLE_BUNDLE_REPLY_ID
+            and reply_id in State.replies
+            and mission_wave_count(mid) == 0
+        ):
             if row is not None:
-                spec = dict(spec) if isinstance(spec, dict) else battle_content.field_mission_bundle(State.replies[reply_id], row)
+                spec = (
+                    dict(spec)
+                    if isinstance(spec, dict)
+                    else battle_content.field_mission_bundle(
+                        State.replies[reply_id], row
+                    )
+                )
                 if story_phases:
-                    spec['an6TB4WS'] = story_phases
-                    spec['1IfDqR4n'] = battle_content.story_mission_resources(row)
+                    spec["an6TB4WS"] = story_phases
+                    spec["1IfDqR4n"] = battle_content.story_mission_resources(row)
                 spec_key, bundle_source = f"{reply_id}@{mid}", "story"
-        if (spec is None and mid and reply_id == BATTLE_BUNDLE_REPLY_ID
-                and battle_content.derive_mode() != "off"):
+        if (
+            spec is None
+            and mid
+            and reply_id == BATTLE_BUNDLE_REPLY_ID
+            and battle_content.derive_mode() != "off"
+        ):
             origin: dict = {}
-            derived = battle_content.assemble(mid, authored=State.replies, origin=origin)
+            derived = battle_content.assemble(
+                mid, authored=State.replies, origin=origin
+            )
             if derived is not None:
                 spec = derived
                 # The pipeline's `is_battle_bundle` gate is an EXACT `f"{reply_id}@{mid}"` match and must
@@ -280,21 +371,40 @@ class Handler(BaseHTTPRequestHandler):
         if reply_id == BATTLE_BUNDLE_REPLY_ID and not no_encounter:
             # Some authored bundles carry the mission's resource rows while
             # the client already owns its phases. Preserve that original path.
-            mission_rows = (spec.get("an6TB4WS") or spec.get("1IfDqR4n")) if isinstance(spec, dict) else None
+            mission_rows = (
+                (spec.get("an6TB4WS") or spec.get("1IfDqR4n"))
+                if isinstance(spec, dict)
+                else None
+            )
             if not mid or spec_key != f"{reply_id}@{mid}":
-                missing_battle = f"mission {mid or '(missing ID)'}: no matching local battle bundle"
+                missing_battle = (
+                    f"mission {mid or '(missing ID)'}: no matching local battle bundle"
+                )
             elif not isinstance(mission_rows, list) or not mission_rows:
-                missing_battle = f"mission {mid}: local battle bundle has no mission rows"
-            elif any(not isinstance(row, dict) or str(row.get("qo3PECw6")) != str(mid)
-                     for row in mission_rows):
-                missing_battle = f"mission {mid}: local battle phases belong to another mission"
+                missing_battle = (
+                    f"mission {mid}: local battle bundle has no mission rows"
+                )
+            elif any(
+                not isinstance(row, dict) or str(row.get("qo3PECw6")) != str(mid)
+                for row in mission_rows
+            ):
+                missing_battle = (
+                    f"mission {mid}: local battle phases belong to another mission"
+                )
             else:
                 expected_waves = mission_wave_count(mid)
-                combat_phases = sum(str(row.get("gou39JeI")) == "2" for row in mission_rows)
+                combat_phases = sum(
+                    str(row.get("gou39JeI")) == "2" for row in mission_rows
+                )
                 if expected_waves == 0 and any(
-                        str(row.get("gou39JeI")) == "2" for row in mission_rows):
+                    str(row.get("gou39JeI")) == "2" for row in mission_rows
+                ):
                     missing_battle = f"mission {mid}: combat phases conflict with the original zero-wave mission"
-                elif spec.get("an6TB4WS") and expected_waves is not None and combat_phases < expected_waves:
+                elif (
+                    spec.get("an6TB4WS")
+                    and expected_waves is not None
+                    and combat_phases < expected_waves
+                ):
                     missing_battle = f"mission {mid}: local bundle has fewer combat phases than the original mission"
             if missing_battle:
                 # Neither the placeholder nor a same-ID battle from another
@@ -308,15 +418,26 @@ class Handler(BaseHTTPRequestHandler):
         # REPLY's construction -- dispatch, the hot-reload checks, the record, the envelope -- stays here.
         if missing_battle is None:
             import client_message
-            client_message.clear()   # a message belongs to this request only
-            spec = reply_pipeline(spec, reply_id=reply_id, plaintext=plaintext,
-                                  mid=None if menu_resource else mid, spec_key=spec_key)
+
+            client_message.clear()  # a message belongs to this request only
+            spec = reply_pipeline(
+                spec,
+                reply_id=reply_id,
+                plaintext=plaintext,
+                mid=None if menu_resource else mid,
+                spec_key=spec_key,
+            )
         # Ask a stock client for its own error log, and keep what it uploads (client_reports.py).
         import client_reports
+
         spec = client_reports.handle(spec, reply_id, plaintext)
         # NOTE: `json.dumps(None)` is the 4-char string "null" — an unconfigured endpoint must send NOTHING
         # (an empty body), not the literal null.
-        body_plain = spec if isinstance(spec, str) else (None if spec is None else json.dumps(spec))
+        body_plain = (
+            spec
+            if isinstance(spec, str)
+            else (None if spec is None else json.dumps(spec))
+        )
         b64 = ""
         if enc_key and body_plain is not None:
             # Which secret encrypts the REPLY is an open question: `parse` passes [RequestData vptr+0x28]
@@ -327,40 +448,48 @@ class Handler(BaseHTTPRequestHandler):
                 ktok = reply_id
             elif State.reply_key == "reqid8":
                 ktok = (reply_id or "")[:8]
-            b64 = cbc_encrypt(key16(ktok), body_plain.encode(),
-                              b"\x00" * 16 if State.reply_iv == "zero" else IV,
-                              double_pad=State.double_pad)
+            b64 = cbc_encrypt(
+                key16(ktok),
+                body_plain.encode(),
+                b"\x00" * 16 if State.reply_iv == "zero" else IV,
+                double_pad=State.double_pad,
+            )
         if State.echo_cipher and ciphertext:
             b64 = ciphertext
-        hdr = {k: header.get(k) for k in ("z5hB3P01", "ytHoz4E2", "9K0Pzcpd") if header.get(k)}
+        hdr = {
+            k: header.get(k)
+            for k in ("z5hB3P01", "ytHoz4E2", "9K0Pzcpd")
+            if header.get(k)
+        }
         hdr["dNrSy63V"] = str(int(time.time()))
 
         # Envelope-shape bisect. The echo experiment (different plaintext, SAME envelope) also failed, so the
         # envelope is the common suspect; each mode isolates one structural assumption.
         mode = State.envelope
-        if mode == "obj":                       # the original: t7n6cVWf object, then TEAYk6R1
+        if mode == "obj":  # the original: t7n6cVWf object, then TEAYk6R1
             payload = {"t7n6cVWf": {"qrVcDe48": b64}}
             if not State.omit_header:
                 payload["TEAYk6R1"] = hdr
-        elif mode == "hdr_first":                # same keys, TEAYk6R1 emitted first in the JSON text
+        elif mode == "hdr_first":  # same keys, TEAYk6R1 emitted first in the JSON text
             payload = {}
             if not State.omit_header:
                 payload["TEAYk6R1"] = hdr
             payload["t7n6cVWf"] = {"qrVcDe48": b64}
-        elif mode == "arr":                      # t7n6cVWf as an ARRAY of one object (the group shape)
+        elif mode == "arr":  # t7n6cVWf as an ARRAY of one object (the group shape)
             payload = {"t7n6cVWf": [{"qrVcDe48": b64}]}
             if not State.omit_header:
                 payload["TEAYk6R1"] = hdr
-        elif mode == "noheader":                 # t7n6cVWf only
+        elif mode == "noheader":  # t7n6cVWf only
             payload = {"t7n6cVWf": {"qrVcDe48": b64}}
-        elif mode == "headeronly":               # TEAYk6R1 only
+        elif mode == "headeronly":  # TEAYk6R1 only
             payload = {"TEAYk6R1": hdr}
-        elif mode == "hdr_arr":                  # both as arrays of one object
+        elif mode == "hdr_arr":  # both as arrays of one object
             payload = {"t7n6cVWf": [{"qrVcDe48": b64}], "TEAYk6R1": [hdr]}
         else:
             raise SystemExit(f"unknown ENVELOPE mode {mode!r}")
         # A message the phone shows instead of the result (client_message.py: a refused awakening).
         import client_message
+
         message = client_message.take()
         if message:
             payload["bCf65yoK"] = message
@@ -372,6 +501,7 @@ class Handler(BaseHTTPRequestHandler):
         State.requests += 1
         # The game's own log upload (client_reports.py) can be tens of MB: never copy it into the record.
         import client_reports
+
         log_upload = reply_id == client_reports.STORE_LOG_REQUEST
         rec = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -395,16 +525,24 @@ class Handler(BaseHTTPRequestHandler):
                 "mission": mid,
                 "body_plain_len": len(body_plain) if body_plain else 0,
                 "unavailable_battle": missing_battle,
-                "flags": {"OMIT_HEADER": State.omit_header, "ECHO_CIPHER": State.echo_cipher,
-                          "CLOSE_CONN": State.close_conn, "TLS12": State.tls12, "ENVELOPE": State.envelope,
-                          "REPLY_KEY": State.reply_key, "REPLY_IV": State.reply_iv,
-                          "LAPIS_AWARD": LAPIS_AWARD,
-                          "DOUBLE_PAD": State.double_pad},
+                "flags": {
+                    "OMIT_HEADER": State.omit_header,
+                    "ECHO_CIPHER": State.echo_cipher,
+                    "CLOSE_CONN": State.close_conn,
+                    "TLS12": State.tls12,
+                    "ENVELOPE": State.envelope,
+                    "REPLY_KEY": State.reply_key,
+                    "REPLY_IV": State.reply_iv,
+                    "LAPIS_AWARD": LAPIS_AWARD,
+                    "DOUBLE_PAD": State.double_pad,
+                },
                 "replies_from": os.path.basename(State.replies_path),
             },
         }
         os.makedirs(State.outdir, exist_ok=True)
-        fname = os.path.join(State.outdir, f"{time.strftime('%Y%m%dT%H%M%S')}_{State.requests:04d}.json")
+        fname = os.path.join(
+            State.outdir, f"{time.strftime('%Y%m%dT%H%M%S')}_{State.requests:04d}.json"
+        )
         if bundle_source:
             # Which layer answered a derived battle bundle (index vs cache) -- `from_key` alone cannot say,
             # because a derived bundle keeps the per-mission key for the pipeline gate.
@@ -428,11 +566,17 @@ class Handler(BaseHTTPRequestHandler):
         # the connection error it was mistaken for on 2026-09-26, and cost a triage cycle. Two facts, both
         # printed: was a body served, and which key (if any) selected it.
         replied = "reply:sent" if body_plain else "reply:EMPTY"
-        replied += f" via {spec_key}" if spec_key else " via transform (no responses.json entry)"
-        print(f"{flag}{self.command} {self.path}  class={cls} ({how})  key={enc_key}  "
-              f"reqID={header.get('z5hB3P01')}  mission={mid or '-'}  from={spec_key or '-'}  "
-              f"body={len(raw)}B  {replied}  {took}  -> {os.path.relpath(fname, WORK)}",
-              flush=True)
+        replied += (
+            f" via {spec_key}"
+            if spec_key
+            else " via transform (no responses.json entry)"
+        )
+        print(
+            f"{flag}{self.command} {self.path}  class={cls} ({how})  key={enc_key}  "
+            f"reqID={header.get('z5hB3P01')}  mission={mid or '-'}  from={spec_key or '-'}  "
+            f"body={len(raw)}B  {replied}  {took}  -> {os.path.relpath(fname, WORK)}",
+            flush=True,
+        )
         if plaintext:
             print("    plaintext: " + plaintext[:600].replace("\n", " "), flush=True)
         if decrypt_error:
@@ -455,13 +599,62 @@ class Handler(BaseHTTPRequestHandler):
     # the CDN handler was first added above (it was dead code, and a CDN fetch was logged as an action call).
     def do_POST(self):
         with STATE_LOCK:
-            if self.path == '/__exvius/new-game':
+            if self.path == "/__exvius/new-game":
                 return self._offline_menu(reset=True)
-            if self.path == '/__exvius/convert-test':
+            if self.path == "/__exvius/convert-test":
                 return self._offline_menu(reset=True, action=convert_test)
-            if self.path == '/__exvius/convert-test-undo':
-                return self._offline_menu(reset=True, action=lambda state, path: convert_test_undo(state, path, st.STATE_SLOT))
-            if '/actionSymbol/' in self.path:
+            if self.path == "/__exvius/convert-test-undo":
+                return self._offline_menu(
+                    reset=True,
+                    action=lambda state, path: convert_test_undo(
+                        state, path, st.STATE_SLOT
+                    ),
+                )
+            if self.path == "/__exvius/grant-items":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_items(
+                        state, path, body.get("items")
+                    )
+                )
+            if self.path == "/__exvius/grant-tickets":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_tickets(
+                        state, path, body.get("group_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/grant-gil":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_gil(
+                        state, path, body.get("amount")
+                    )
+                )
+            if self.path == "/__exvius/grant-units":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_units(
+                        state, path, body.get("master_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/grant-vision-card":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_vision_card(
+                        state,
+                        path,
+                        body.get("vc_id"),
+                        body.get("count", 1),
+                        body.get("level", 1),
+                    )
+                )
+            if self.path == "/__exvius/grant-series-points":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_series_points(
+                        state, path, body.get("door_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/flush-mail":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.flush_mail(state, path)
+                )
+            if "/actionSymbol/" in self.path:
                 self._handle()
             else:
                 # Original web pages post device parameters when opening.
@@ -469,7 +662,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._cdn_fetch()
 
     def do_GET(self):
-        if self.path == '/__exvius/status':
+        if self.path == "/__exvius/status":
             with STATE_LOCK:
                 return self._offline_menu()
         self._cdn_fetch()
@@ -477,14 +670,17 @@ class Handler(BaseHTTPRequestHandler):
     def _offline_menu(self, reset=False, action=None):
         code = 200
         try:
-            if self.client_address[0] not in ('127.0.0.1', '::1'):
-                raise PermissionError('Local access only.')
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                raise PermissionError("Local access only.")
             if reset:
-                length = int(self.headers.get('Content-Length', '0'))
-                if length > 128 or self.headers.get_content_type() != 'application/json':
-                    raise ValueError('Expected a small JSON confirmation.')
-                if json.loads(self.rfile.read(length)) != {'confirm': True}:
-                    raise ValueError('New Game requires confirmation.')
+                length = int(self.headers.get("Content-Length", "0"))
+                if (
+                    length > 128
+                    or self.headers.get_content_type() != "application/json"
+                ):
+                    raise ValueError("Expected a small JSON confirmation.")
+                if json.loads(self.rfile.read(length)) != {"confirm": True}:
+                    raise ValueError("New Game requires confirmation.")
                 if action is not None:
                     result = action(State, st.STATE_FILE)
                 else:
@@ -492,12 +688,37 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = offline_status(State, st.STATE_FILE)
         except (ValueError, OSError, PermissionError) as exc:
-            code, result = 400, {'error': str(exc)}
-        data = json.dumps(result).encode('utf-8')
+            code, result = 400, {"error": str(exc)}
+        data = json.dumps(result).encode("utf-8")
         self.send_response(code)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Length', str(len(data)))
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _debug_action(self, action):
+        """Local-access-only ops that take a JSON body and mutate the save in place (debug_grant.py):
+        grant-items / grant-tickets / flush-mail. Same confirmation shape as `_offline_menu(reset=True)`,
+        but the body carries the op's own arguments instead of `{"confirm": true}`."""
+        code = 200
+        try:
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                raise PermissionError("Local access only.")
+            length = int(self.headers.get("Content-Length", "0"))
+            if length > 8192 or self.headers.get_content_type() != "application/json":
+                raise ValueError("Expected a small JSON body.")
+            body = json.loads(self.rfile.read(length)) if length else {}
+            if not isinstance(body, dict) or body.get("confirm") is not True:
+                raise ValueError('This action requires {"confirm": true} in the body.')
+            result = action(State, st.STATE_FILE, body)
+        except (ValueError, OSError, PermissionError) as exc:
+            code, result = 400, {"error": str(exc)}
+        data = json.dumps(result).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
@@ -507,14 +728,19 @@ class Handler(BaseHTTPRequestHandler):
     def _form_field(self, name: str) -> str | None:
         """A field of the request's query string or url-encoded POST body (read once, kept)."""
         from urllib.parse import parse_qs, urlsplit
-        if not hasattr(self, '_form'):
+
+        if not hasattr(self, "_form"):
             fields = parse_qs(urlsplit(self.path).query)
-            if self.command == 'POST':
+            if self.command == "POST":
                 try:
-                    length = min(int(self.headers.get('Content-Length') or 0), 65536)
-                    body = self.rfile.read(length).decode('utf-8', 'replace') if length > 0 else ''
+                    length = min(int(self.headers.get("Content-Length") or 0), 65536)
+                    body = (
+                        self.rfile.read(length).decode("utf-8", "replace")
+                        if length > 0
+                        else ""
+                    )
                 except (ValueError, OSError):
-                    body = ''
+                    body = ""
                 for key, values in parse_qs(body).items():
                     fields.setdefault(key, []).extend(values)
             self._form = fields
@@ -540,79 +766,135 @@ class Handler(BaseHTTPRequestHandler):
         # this POST's body now, even for pages that ignore it. Before 2026-11-07 the first Drop Rates tap's
         # fields were reused for the next tap on the same connection (both showed banner 800140), and the
         # unread body broke the request after that.
-        self.__dict__.pop('_form', None)
-        if self.command == 'POST':
-            self._form_field('')
-        if self.command == 'POST' or path.endswith(('.php', '.html', '/')):
+        self.__dict__.pop("_form", None)
+        if self.command == "POST":
+            self._form_field("")
+        if self.command == "POST" or path.endswith((".php", ".html", "/")):
             # Every web page the phone opens (not game files): the Drop Rates tap left no trace when it went to
             # an address nothing here answered (2026-11-07), so log the host and path of each one.
-            print(f"WEB-PAGE {self.command} {self.headers.get('Host')!r} {self.path[:300]!r}", flush=True)
-        raid_page = re.fullmatch(r'/exvius/raid-rewards/(\d+)\.html', path)
-        rates_page = re.fullmatch(r'/exvius/gacha-rates/(\d+)\.html', path)
-        if rates_page is None and path.endswith('/statics/probability/sg_summons_list.php'):
+            # The form fields too (names, values cut to 24 characters), 2026-11-22: whether a page request says
+            # which raid it is for (Rewards pages showed the wrong raid's page).
+            form = {
+                key: [str(v)[:24] for v in values][:3]
+                for key, values in (getattr(self, "_form", None) or {}).items()
+            }
+            print(
+                f"WEB-PAGE {self.command} {self.headers.get('Host')!r} {self.path[:300]!r} form={form}",
+                flush=True,
+            )
+        raid_page = re.fullmatch(r"/exvius/raid-rewards/(\d+|current)\.html", path)
+        rates_page = re.fullmatch(r"/exvius/gacha-rates/(\d+)\.html", path)
+        if rates_page is None and path.endswith(
+            "/statics/probability/sg_summons_list.php"
+        ):
             # The stock iPhone app's Drop Rates button: F_URL_MST GACHA_RATE_URL, with the banner posted as
             # `gacha_id` (sgGachaDropRateWebScene::setParameter). Same page as the Android hook's URL.
-            rates_page = re.fullmatch(r'(\d+)', self._form_field('gacha_id') or '') or re.fullmatch(r'()', '')
-            print(f"DROP-RATES {self.command} query={self.path.partition('?')[2]!r} "
-                  f"type={self.headers.get('Content-Type')!r} length={self.headers.get('Content-Length')!r} "
-                  f"fields={sorted(getattr(self, '_form', {}))} -> "
-                  f"{'banner ' + rates_page.group(1) if rates_page.group(1) else 'no banner named: summon list'}",
-                  flush=True)
-        parade_page = path == '/exvius/parade-rewards.html'
-        equip_page = path == '/exvius/equipment-enhancement.html'
-        notice_page = re.fullmatch(r'/exvius/notices/(\d+)\.html', path)
-        notice_art = re.fullmatch(r'/exvius/notice-art/unit/(\d+)\.png', path)
+            rates_page = re.fullmatch(
+                r"(\d+)", self._form_field("gacha_id") or ""
+            ) or re.fullmatch(r"()", "")
+            print(
+                f"DROP-RATES {self.command} query={self.path.partition('?')[2]!r} "
+                f"type={self.headers.get('Content-Type')!r} length={self.headers.get('Content-Length')!r} "
+                f"fields={sorted(getattr(self, '_form', {}))} -> "
+                f"{'banner ' + rates_page.group(1) if rates_page.group(1) else 'no banner named: summon list'}",
+                flush=True,
+            )
+        parade_page = path == "/exvius/parade-rewards.html" or __import__("tfa_gate").is_parade_rewards_url(
+            path, self.path.partition("?")[2]
+        )
+        parade_howto = __import__("tfa_gate").is_parade_howto_url(path)
+        equip_page = path == "/exvius/equipment-enhancement.html"
+        notice_page = re.fullmatch(r"/exvius/notices/(\d+)\.html", path)
+        notice_art = re.fullmatch(r"/exvius/notice-art/unit/(\d+)\.png", path)
         if notice_art:
             # The unit's picture from the game's own unit packs (unit_art.py), not the wiki.
             from unit_art import picture
+
             image = picture(notice_art.group(1))
             if image is None:
-                self.send_error(404, 'No picture for this unit')
+                self.send_error(404, "No picture for this unit")
                 return
             self.send_response(200)
-            self.send_header('Content-Type', 'image/png')
-            self.send_header('Cache-Control', 'max-age=604800')
-            self.send_header('Content-Length', str(len(image)))
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "max-age=604800")
+            self.send_header("Content-Length", str(len(image)))
             self.end_headers()
-            if self.command != 'HEAD':
+            if self.command != "HEAD":
                 self.wfile.write(image)
             return
-        clash_page = path in ('/exvius/clash-rewards.html', '/exvius/clash-ranking.html')
-        if raid_page or rates_page or parade_page or clash_page or equip_page or notice_page:
+        clash_page = path in (
+            "/exvius/clash-rewards.html",
+            "/exvius/clash-ranking.html",
+        ) or __import__("tfa_gate").is_clash_rewards_url(path, self.path.partition("?")[2])
+        if (
+            raid_page
+            or rates_page
+            or parade_page
+            or parade_howto
+            or clash_page
+            or equip_page
+            or notice_page
+        ):
             with STATE_LOCK:
                 if notice_page:
                     from replay_notices import page as notice_html
+
                     html = notice_html(notice_page.group(1))
                 elif raid_page:
                     from exvius_raid_progress import personal_rewards_page
-                    html = personal_rewards_page(State.player, raid_page.group(1))
+
+                    from exvius_raid_progress import current_raid_id
+
+                    which = raid_page.group(1)
+                    if which == "current":
+                        which = current_raid_id(State.player)
+                    html = personal_rewards_page(State.player, which) if which else None
                 elif equip_page:
                     from exvius_actions_modes import equip_grow_notice_page
+
                     html = equip_grow_notice_page()
+                elif parade_howto:
+                    from exvius_actions_modes import parade_howto_page
+
+                    html = parade_howto_page(State.player)
                 elif parade_page:
                     from exvius_actions_modes import parade_rewards_page
+
                     html = parade_rewards_page(State.player)
                 elif clash_page:
-                    from urllib.parse import urlsplit, parse_qs
-                    from exvius_fortuna import rewards_page, claim_selected
-                    token = parse_qs(urlsplit(self.path).query).get('claim', [''])[0]
-                    if token and self.command != 'HEAD' and claim_selected(State.player, token):
+                    from urllib.parse import parse_qs, urlsplit
+
+                    from exvius_fortuna import claim_selected, rewards_page
+
+                    token = parse_qs(urlsplit(self.path).query).get("claim", [""])[0]
+                    if (
+                        token
+                        and self.command != "HEAD"
+                        and claim_selected(State.player, token)
+                    ):
                         st.save_state()
-                    html = rewards_page(State.player, path.endswith('clash-ranking.html'))
+                    html = rewards_page(
+                        State.player, path.endswith("clash-ranking.html")
+                    )
                 else:
-                    from gacha_rates import page, index_page
+                    from gacha_rates import index_page, page
+
                     # No banner named (the request lost its posted gacha_id): this week's summons, each linked.
-                    html = page(rates_page.group(1)) if rates_page.group(1) else index_page()
+                    html = (
+                        page(rates_page.group(1))
+                        if rates_page.group(1)
+                        else index_page()
+                    )
             if html is None:
-                self.send_error(404, 'Local content unavailable')
+                self.send_error(404, "Local content unavailable")
                 return
-            data = html.encode('utf-8')
+            data = html.encode("utf-8")
             self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8')
-            self.send_header('Cache-Control', 'no-store')
-            self.send_header('Content-Length', str(len(data)))
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            if self.command != 'HEAD':
+            if self.command != "HEAD":
                 self.wfile.write(data)
             return
         # The client's fetch path mirrors its own on-disk layout under `files/`:
@@ -621,34 +903,47 @@ class Handler(BaseHTTPRequestHandler):
         #   /en/sd/area/Ver<N>_x.cpk           -> files/en/sd/area/...
         # So serve the whole `files/` tree rather than a single subdirectory, and keep the
         # same-token fallback for the version-prefixed MST names only.
-        rel = urllib.parse.unquote(path.lstrip("/"))     # the client percent-encodes spaces etc. in art names
+        rel = urllib.parse.unquote(
+            path.lstrip("/")
+        )  # the client percent-encodes spaces etc. in art names
         # P_GS_BANNER_PATH puts banner art under `/banner/`, while the files themselves sit at the root of
         # the client's own tree. The Android build strips this prefix in LocalGameBridge.localFile; a stock
         # client (the iPhone app) sends it over the network, so strip it here too.
         if rel.startswith("banner/"):
-            rel = rel[len("banner/"):].lstrip("/")
+            rel = rel[len("banner/") :].lstrip("/")
         # Historical replay home banners: HomeBanner_<id>.png is that week's event art (replay_notices.py).
-        replay_banner = re.fullmatch(r"en/sd/static_banner/marquee/HomeBanner_(\d+)\.png", rel)
+        replay_banner = re.fullmatch(
+            r"en/sd/static_banner/marquee/HomeBanner_(\d+)\.png", rel
+        )
         if replay_banner:
             from replay_notices import marquee_file
+
             rel = marquee_file(replay_banner.group(1)) or rel
         # Summon detail art asked for under its padded name (banner_fit.fit_name): serve the real file, padded.
         # Under its `-full1` name (friend summons' screen has a 640x392 frame): fitted to that frame instead.
         import art_pack
         import banner_fit
+
         # The summon art pack holds list and detail images under the exact names the phone asks for, already
         # cut or fitted (art_pack.py): sent as they are, before anything is looked up or made.
         packed = art_pack.literal(rel)
         fit_plain = banner_fit.is_plain(rel)
-        fit_strip = banner_fit.is_strip(rel)       # a list image asked for as `x-strip1.png`: the strip cut from x
+        fit_strip = banner_fit.is_strip(
+            rel
+        )  # a list image asked for as `x-strip1.png`: the strip cut from x
         rel = banner_fit.real_rel(rel)
         # EXVIUS_TABLE_VERSION_OFFSET advertises every table at <real version + offset> (see
         # ffbe_battle.serve_version_table); the client then asks for that inflated name. Map it back.
         from ffbe_battle import table_version_offset
+
         offset = table_version_offset()
         inflated = re.search(r"(^|/)Ver(\d+)_([^/]+)$", rel) if offset else None
         if inflated and int(inflated.group(2)) >= offset:
-            rel = rel[:inflated.start(2)] + str(int(inflated.group(2)) - offset) + rel[inflated.end(2):]
+            rel = (
+                rel[: inflated.start(2)]
+                + str(int(inflated.group(2)) - offset)
+                + rel[inflated.end(2) :]
+            )
         data = None
         how = None
         if packed:
@@ -657,6 +952,7 @@ class Handler(BaseHTTPRequestHandler):
         # Tables the iPhone server serves patched: the resource table (the battle's packs moved into the first
         # download) and the two resource version tables (new sound file versions). See ios_tables.py.
         import ios_tables
+
         if ios_tables.wants(rel):
             data, how = ios_tables.serve(rel, State.cdn_overlay, State.cdn_root)
         # --- authored web content -------------------------------------------------
@@ -664,7 +960,7 @@ class Handler(BaseHTTPRequestHandler):
         # `GET //en/content/userpolicysin/index_a.html`. Those pages are NOT in the shipped tree (the real
         # client downloaded them from a CDN that no longer exists), so we serve an authored stand-in.
         # AUTHORED content, not recovered data -- COVERAGE_LEDGER.md §5.
-        if rel.endswith(".html") and re.search(r'(^|/)content/userpolicys?in/', rel):
+        if rel.endswith(".html") and re.search(r"(^|/)content/userpolicys?in/", rel):
             page = os.path.join(HERE, "webcontent", "userpolicy.html")
             if os.path.isfile(page):
                 data, how = open(page, "rb").read(), "authored html stand-in"
@@ -681,7 +977,9 @@ class Handler(BaseHTTPRequestHandler):
                 with open(exact, "rb") as content:
                     data = content.read()
                 how = "exact"
-            elif rel.startswith("en/sd/static_banner/marquee/") and os.path.isfile(marquee):
+            elif rel.startswith("en/sd/static_banner/marquee/") and os.path.isfile(
+                marquee
+            ):
                 # Home marquee art lives in `homeMarquee/` (the mapping LocalGameBridge.localFile also uses).
                 with open(marquee, "rb") as content:
                     data = content.read()
@@ -692,7 +990,9 @@ class Handler(BaseHTTPRequestHandler):
                 m = re.search(r"Ver\d+_([^/]+)\.dat$", rel)
                 if m:
                     sub = os.path.dirname(rel)
-                    hits = sorted(glob.glob(os.path.join(root, sub, f"Ver*_{m.group(1)}.dat")))
+                    hits = sorted(
+                        glob.glob(os.path.join(root, sub, f"Ver*_{m.group(1)}.dat"))
+                    )
                     if len(hits) == 1:
                         data = open(hits[0], "rb").read()
                         how = "token-match " + os.path.basename(hits[0])
@@ -706,11 +1006,23 @@ class Handler(BaseHTTPRequestHandler):
         if data is None and overlay and "/ios/" in "/" + rel and ".." not in rel:
             m = re.search(r"Ver\d+_([^/]+)$", rel)
             if m:
-                hits = glob.glob(os.path.join(overlay, os.path.dirname(rel), f"Ver*_{glob.escape(m.group(1))}"))
-                best = max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)),
-                           default=None)
+                hits = glob.glob(
+                    os.path.join(
+                        overlay, os.path.dirname(rel), f"Ver*_{glob.escape(m.group(1))}"
+                    )
+                )
+                best = max(
+                    hits,
+                    key=lambda p: int(
+                        re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
+                    ),
+                    default=None,
+                )
                 if best:
-                    data, how = open(best, "rb").read(), "overlay iOS file " + os.path.basename(best)
+                    data, how = (
+                        open(best, "rb").read(),
+                        "overlay iOS file " + os.path.basename(best),
+                    )
         if data is None and root and "/ios/" in "/" + rel and ".." not in rel:
             twin = ("/" + rel).replace("/ios/", "/android/", 1).lstrip("/")
             exact = os.path.join(root, twin)
@@ -719,15 +1031,30 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 m = re.search(r"Ver\d+_([^/]+)$", twin)
                 if m:
-                    hits = glob.glob(os.path.join(root, os.path.dirname(twin), f"Ver*_{glob.escape(m.group(1))}"))
-                    best = max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)),
-                               default=None)
+                    hits = glob.glob(
+                        os.path.join(
+                            root,
+                            os.path.dirname(twin),
+                            f"Ver*_{glob.escape(m.group(1))}",
+                        )
+                    )
+                    best = max(
+                        hits,
+                        key=lambda p: int(
+                            re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
+                        ),
+                        default=None,
+                    )
                     if best:
-                        data, how = open(best, "rb").read(), "android twin " + os.path.basename(best)
+                        data, how = (
+                            open(best, "rb").read(),
+                            "android twin " + os.path.basename(best),
+                        )
             # The iPhone plays the Android banks as noise. Remove their HCA cipher and re-flag HCA-MX waveforms as
             # plain HCA (EXVIUS_IOS_HCA_PLAIN, EXVIUS_IOS_HCA). See sound_compat.py.
             if data is not None and rel.endswith((".acb", ".awb")):
                 import sound_compat
+
                 data, note = sound_compat.apply_ios(data)
                 if note:
                     how += ", " + note
@@ -736,10 +1063,18 @@ class Handler(BaseHTTPRequestHandler):
         # AREA art request (the gate/list tile art family, e.g. the spd_bn_list_* files under
         # area/Ver<N>_*/) never reached it and 404ed, leaving a tile that drew its frame with nothing in it
         # (operator report 2026-10-12). Both families are indexed; the verdict line says which answered.
-        if data is None and rel and ".." not in rel \
-                and os.path.splitext(rel)[1].lower() in (".png", ".jpg", ".jpeg") \
-                and ("banner" in rel.lower() or "area" in rel.lower()):
-            hit = banner_art_index().get(os.path.basename(rel)) if "banner" in rel.lower() else None
+        if (
+            data is None
+            and rel
+            and ".." not in rel
+            and os.path.splitext(rel)[1].lower() in (".png", ".jpg", ".jpeg")
+            and ("banner" in rel.lower() or "area" in rel.lower())
+        ):
+            hit = (
+                banner_art_index().get(os.path.basename(rel))
+                if "banner" in rel.lower()
+                else None
+            )
             how_art = "banner-art basename"
             if hit is None:
                 hit = area_art_index().get(os.path.basename(rel))
@@ -751,6 +1086,7 @@ class Handler(BaseHTTPRequestHandler):
         # and sent the game to the title asking to re-download all data. Answer with a drawn stand-in instead.
         if data is None and rel and ".." not in rel:
             import summon_art
+
             drawn = summon_art.fallback(rel)
             if drawn:
                 data, how = drawn
@@ -758,8 +1094,12 @@ class Handler(BaseHTTPRequestHandler):
         # base64 decoder skips the CR, but the iPhone client's does not, and reports LOAD_ERROR_DECODE_FAILED
         # (F_ABILITY_EXPLAIN_MST Ver404, F_LOCALIZED_TEXT_MST Ver710, from its own uploaded log, 2026-11-05).
         # The shipped tables use LF; serve every table that way when EXVIUS_TABLE_LF=1.
-        if (data is not None and os.environ.get("EXVIUS_TABLE_LF") == "1" and rel.endswith(".dat")
-                and b"\r\n" in data):
+        if (
+            data is not None
+            and os.environ.get("EXVIUS_TABLE_LF") == "1"
+            and rel.endswith(".dat")
+            and b"\r\n" in data
+        ):
             data = data.replace(b"\r\n", b"\n")
             how = f"{how}, CRLF->LF"
         if data is not None and rel and not packed:
@@ -770,13 +1110,23 @@ class Handler(BaseHTTPRequestHandler):
             if fit_note:
                 how = f"{how}, {fit_note}"
         n = len(data) if data is not None else 0
-        verdict = f"200 {n} B ({how})" if data is not None else f"404 ({how or 'not in the CDN root'})"
-        print(f"CDN  {self.command} {self.path}  host={self.headers.get('Host')}  "
-              f"ua={self.headers.get('User-Agent')}  -> {verdict}", flush=True)
+        verdict = (
+            f"200 {n} B ({how})"
+            if data is not None
+            else f"404 ({how or 'not in the CDN root'})"
+        )
+        print(
+            f"CDN  {self.command} {self.path}  host={self.headers.get('Host')}  "
+            f"ua={self.headers.get('User-Agent')}  -> {verdict}",
+            flush=True,
+        )
         if "w5JFGPh3" in self.path:
             # The Convert screens' table (F_SACRIFICE_MST). One line per request, whatever version it names and
             # whatever we answer, so a phone test settles whether the phone asks for it (2026-11-12).
-            print(f"CONVERT-TABLE request {self.command} {self.path} -> {verdict}", flush=True)
+            print(
+                f"CONVERT-TABLE request {self.command} {self.path} -> {verdict}",
+                flush=True,
+            )
         try:
             if data is None:
                 self.send_response(404)
@@ -842,7 +1192,11 @@ def _stale_servers() -> list:
     """Pids of `capture_server.py` processes other than this one -- noted, never blocking: they write
     `out/state.json`, never a slot, and the next run kills them when it claims :443."""
     me = str(os.getpid())
-    return [pid for pid, cmd in _proc_cmdlines().items() if pid != me and "capture_server.py" in cmd]
+    return [
+        pid
+        for pid, cmd in _proc_cmdlines().items()
+        if pid != me and "capture_server.py" in cmd
+    ]
 
 
 def _seed_allowed(args) -> bool:
@@ -853,19 +1207,27 @@ def _seed_allowed(args) -> bool:
     only noted (it writes `out/state.json`, never a slot).
     """
     slot = _target_slot(st.STATE_FILE)
-    blocking = [pid for pid, run_slot, autosaves in _live_runs()
-                if autosaves and slot and run_slot == slot]
+    blocking = [
+        pid
+        for pid, run_slot, autosaves in _live_runs()
+        if autosaves and slot and run_slot == slot
+    ]
     if blocking and not args.force_seed:
-        print(f"grant: REFUSING to seed -- a run on the same slot '{slot}' is live (pids "
-              f"{', '.join(blocking)}); its end-of-run autosave will replace this seed.\n"
-              f"       End it first (./harness/ffbe_run.sh --stop), or re-run with --force-seed.",
-              file=sys.stderr)
+        print(
+            f"grant: REFUSING to seed -- a run on the same slot '{slot}' is live (pids "
+            f"{', '.join(blocking)}); its end-of-run autosave will replace this seed.\n"
+            f"       End it first (./harness/ffbe_run.sh --stop), or re-run with --force-seed.",
+            file=sys.stderr,
+        )
         return False
     stale = _stale_servers()
     if stale:
-        print(f"grant: note: a capture_server.py is still up from a finished run (pids "
-              f"{', '.join(stale)}) -- it writes out/state.json, never this slot, and the next run "
-              f"kills it when it claims :443.", file=sys.stderr)
+        print(
+            f"grant: note: a capture_server.py is still up from a finished run (pids "
+            f"{', '.join(stale)}) -- it writes out/state.json, never this slot, and the next run "
+            f"kills it when it claims :443.",
+            file=sys.stderr,
+        )
     return True
 
 
@@ -879,11 +1241,15 @@ def _seed_max_test_roster(args) -> int:
     """
     rows = top_named_unit_rows(args.unit_rarity)
     if not rows:
-        print("grant: no named F_UNIT_MST series -- is the unit-name text table readable?",
-              file=sys.stderr)
+        print(
+            "grant: no named F_UNIT_MST series -- is the unit-name text table readable?",
+            file=sys.stderr,
+        )
         return 2
     for row in rows:
-        State.player.grant_unit(str(row.get(UNIT_KEY)), granted_rarity=row.get("9fW0TePj"))
+        State.player.grant_unit(
+            str(row.get(UNIT_KEY)), granted_rarity=row.get("9fW0TePj")
+        )
     # Max EVERY row, not just the granted ones: the default state's starters (and any row a slot
     # already carries) must not be the lone level-1 unit in a max test state.
     lvl = int(args.unit_level or 0)
@@ -893,15 +1259,21 @@ def _seed_max_test_roster(args) -> int:
         else:
             State.player.max_unit(u["instance_id"])
     if lvl > 0:
-        print(f"grant: --unit-level {lvl} pinned every roster row at level {lvl}", flush=True)
+        print(
+            f"grant: --unit-level {lvl} pinned every roster row at level {lvl}",
+            flush=True,
+        )
     if int(args.nv_ex or 0) > 0:
         n = 0
         for u in State.player.data["roster"]:
             if has_brave_shift(u["master_id"]):
                 u["nv_ex_level"] = int(args.nv_ex)
                 n += 1
-        print(f"grant: --nv-ex {args.nv_ex} set on {n} Brave-Shift unit(s) "
-              f"(served only with SERVE_NV_EX=1)", flush=True)
+        print(
+            f"grant: --nv-ex {args.nv_ex} set on {n} Brave-Shift unit(s) "
+            f"(served only with SERVE_NV_EX=1)",
+            flush=True,
+        )
     State.player.save(st.STATE_FILE, force=True)
     roster = State.player.data["roster"]
     caps: dict = {}
@@ -913,11 +1285,16 @@ def _seed_max_test_roster(args) -> int:
         # DELIBERATELY below its cap there.
         if lvl == 0 and cap and int(u.get("level") or 0) != cap:
             short.append(str(u["instance_id"]))
-    print(f"grant: ALL -- {len(rows)} named unit series -> roster {len(roster)}; "
-          f"caps {dict(sorted(caps.items()))}", flush=True)
+    print(
+        f"grant: ALL -- {len(rows)} named unit series -> roster {len(roster)}; "
+        f"caps {dict(sorted(caps.items()))}",
+        flush=True,
+    )
     if short:
-        print(f"grant: WARNING {len(short)} row(s) not at their cap: {','.join(short[:5])}",
-              file=sys.stderr)
+        print(
+            f"grant: WARNING {len(short)} row(s) not at their cap: {','.join(short[:5])}",
+            file=sys.stderr,
+        )
     return 0
 
 
@@ -928,111 +1305,203 @@ def main(argv=None, *, in_process=False) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bind", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=443)
-    ap.add_argument("--no-tls", action="store_true", help="plain HTTP (self-test / port 8443)")
-    ap.add_argument("--selftest", action="store_true",
-                    help="run the pure-function checks (the party-exp split) and exit")
-    ap.add_argument("--data", default=None, metavar="DIR",
-                    help="data root (also FFBE_DATA env; --data wins). Layout: mst_decoded/, "
-                         "text_decoded/, client/files/, client/shared_prefs/gamedata.xml, cpk_extract/, "
-                         "overlay/, certs/, state/. Unset = the checkout-relative defaults, unchanged")
-    ap.add_argument("--print-paths", action="store_true",
-                    help="resolve the data-root contract, print one key=value line per path, and exit 0 "
-                         "(binds no port; loads or writes no state)")
+    ap.add_argument(
+        "--no-tls", action="store_true", help="plain HTTP (self-test / port 8443)"
+    )
+    ap.add_argument(
+        "--selftest",
+        action="store_true",
+        help="run the pure-function checks (the party-exp split) and exit",
+    )
+    ap.add_argument(
+        "--data",
+        default=None,
+        metavar="DIR",
+        help="data root (also FFBE_DATA env; --data wins). Layout: mst_decoded/, "
+        "text_decoded/, client/files/, client/shared_prefs/gamedata.xml, cpk_extract/, "
+        "overlay/, certs/, state/. Unset = the checkout-relative defaults, unchanged",
+    )
+    ap.add_argument(
+        "--print-paths",
+        action="store_true",
+        help="resolve the data-root contract, print one key=value line per path, and exit 0 "
+        "(binds no port; loads or writes no state)",
+    )
     _modes = ap.add_mutually_exclusive_group()
-    _modes.add_argument("--campaign", action="store_true",
-                        help="shorthand for --state campaign (the normal save)")
-    _modes.add_argument("--maxroster", action="store_true",
-                        help="shorthand for --state maxroster; if that slot does not exist, seed it the "
-                             "same way `--grant-unit all --nv-ex 1` does, then serve. Sets "
-                             "SERVE_NV_EX=1 unless the env already sets it")
+    _modes.add_argument(
+        "--campaign",
+        action="store_true",
+        help="shorthand for --state campaign (the normal save)",
+    )
+    _modes.add_argument(
+        "--maxroster",
+        action="store_true",
+        help="shorthand for --state maxroster; if that slot does not exist, seed it the "
+        "same way `--grant-unit all --nv-ex 1` does, then serve. Sets "
+        "SERVE_NV_EX=1 unless the env already sets it",
+    )
     ap.add_argument("--cert", default=os.path.join(data_paths.CERT_DIR, "leaf.pem"))
     ap.add_argument("--key", default=os.path.join(data_paths.CERT_DIR, "leaf.key"))
     ap.add_argument("--endpoints", default=data_paths.ENDPOINTS_FILE)
-    ap.add_argument("--replies", default=os.environ.get("REPLIES", os.path.join(HERE, "responses.json")),
-                    help="decrypted reply bodies keyed by requestID (or URL token, or _default)")
-    ap.add_argument("--state-file", default=None,
-                    help="explicit path for the server's own state (also STATE_FILE env); `--wipe` deletes it")
-    ap.add_argument("--state", default=None,
-                    help="named slot to load: out/state/<name>.json (schema §1.1)")
-    ap.add_argument("--state-mode", default=os.environ.get("STATE_MODE", "live"),
-                    choices=["live", "ephemeral", "frozen"],
-                    help="what a mutation does: live writes back, ephemeral is run-local, frozen refuses")
-    ap.add_argument("--state-save", default=None,
-                    help="snapshot the loaded player to out/state/<name>.json and exit (the CLIENT half is the "
-                         "harness's job -- schema §1.5)")
-    ap.add_argument("--overlay", default=None,
-                    help="JSON file of dotted-path overrides, e.g. {\"rank.nrg\": 7}")
-    ap.add_argument("--set", action="append", default=[], metavar="PATH=VALUE",
-                    help="one in-memory override, repeatable (e.g. --set rank.nrg=0)")
-    ap.add_argument("--wipe", action="store_true",
-                    help="delete the persisted state and exit -- the whole reset, so a test run can always "
-                         "get back to a fresh account")
-    ap.add_argument("--grant-unit", default=None, metavar="MASTER_ID|Nstar|all",
-                    help="DEV/TEST: grant --grant-count copies of a unit into the state and exit. An explicit "
-                         "F_UNIT_MST id, `<N>star` to pick a RANDOM base-rarity-N unit from the shipped "
-                         "roots (e.g. `3star` = fusion fodder), or `all` for the MAX TEST STATE: one copy "
-                         "of every NAMED unit series at its highest named rarity, then every roster row "
-                         "driven to its level cap (--grant-count stays 1). A state-editing CLI action like "
-                         "--wipe: it writes the state file and exits, so seeding never needs a hand-edited "
-                         "JSON")
-    ap.add_argument("--force-seed", action="store_true",
-                    help="seed even while another capture_server.py runs (that run's end-of-run snapshot will "
-                         "overwrite the seed -- only for servers that will NOT autosave)")
-    ap.add_argument("--unit-level", type=int, default=0, metavar="N",
-                    help="with --grant-unit all: pin every granted roster row at level N instead of its cap "
-                         "(0 = cap, the default). `--unit-level 1` is the LOW roster — same base-side sweep, "
-                         "every unit owned at level 1 — for screens/tests that need a low-level unit")
-    ap.add_argument("--unit-rarity", default=None, metavar="N",
-                    help="with --grant-unit all: pick each family's row AT rarity N instead of its top tier "
-                         "(families without one are skipped). Each rarity tier carries its OWN Limit Burst — "
-                         "`--unit-rarity 3 --unit-level 1` builds a low-rarity/low-level roster, e.g. 3* "
-                         "Exdeath's Black Hole LB")
-    ap.add_argument("--nv-ex", type=int, default=0, metavar="N",
-                    help="with --grant-unit all: set `nv_ex_level` = N on every unit that OWNS a Brave-Shift "
-                         "form (`has_brave_shift`: its `F_UNIT_MST` row carries a real `JPW8Vs40`). 0 (default) "
-                         "leaves the state as granted. Served only when the server runs with SERVE_NV_EX=1 -- "
-                         "the token is off by default so the golden gate is untouched")
-    ap.add_argument("--grant-vc", default=None, metavar="VC_ID",
-                    help="DEV/TEST: give the player one OWNED vision card (an F_VISION_CARD_MST id) and make "
-                         "it the HOME ornament (`vision_cards` + `profile.decorate_home_vc_id`), then exit. "
-                         "Same family as --grant-unit: it writes the state file. The row is REQUIRED before "
-                         "the HOME ornament group (the `♪` BGM title plate and the note button) can build, "
-                         "because the client resolves it through the OWNED list -- APP-15, "
-                         "docs/notes/home_ornament_vc_bgm.md")
-    ap.add_argument("--grant-vc-key", default=None,
-                    help="the UserVisionCardInfo key string for --grant-vc (default: the VC id itself)")
-    ap.add_argument("--grant-item", default=None, metavar="ITEM_ID[,ITEM_ID...]",
-                    help="DEV/TEST: add --grant-count copies of each F_ITEM_MST id to the type-20 BAG (the "
-                         "`0dNXQa3R` UserItemInfoResponse's `inventory.items`), then exit. Same family as "
-                         "--grant-vc: it writes the state file, so seeding never needs a hand-edited JSON. "
-                         "Every id is validated against the shipped F_ITEM_MST first -- an id that is not in "
-                         "that table renders as a nameless, iconless bag row. e.g. "
-                         "101000100,101000200 (Potion, Hi-Potion)")
-    ap.add_argument("--grant-count", type=int, default=1, help="copies to grant (default 1)")
-    ap.add_argument("--season", default=os.environ.get("SEASON", ""),
-                    help="pick an authored season (server/seasons.json): sets the gacha campaign, the HOME "
-                         "merqbE18 badge row and in-memory switches. `off`/unset = no season")
-    ap.add_argument("--list-seasons", action="store_true",
-                    help="print the authored season keys and exit")
+    ap.add_argument(
+        "--replies",
+        default=os.environ.get("REPLIES", os.path.join(HERE, "responses.json")),
+        help="decrypted reply bodies keyed by requestID (or URL token, or _default)",
+    )
+    ap.add_argument(
+        "--state-file",
+        default=None,
+        help="explicit path for the server's own state (also STATE_FILE env); `--wipe` deletes it",
+    )
+    ap.add_argument(
+        "--state",
+        default=None,
+        help="named slot to load: out/state/<name>.json (schema §1.1)",
+    )
+    ap.add_argument(
+        "--state-mode",
+        default=os.environ.get("STATE_MODE", "live"),
+        choices=["live", "ephemeral", "frozen"],
+        help="what a mutation does: live writes back, ephemeral is run-local, frozen refuses",
+    )
+    ap.add_argument(
+        "--state-save",
+        default=None,
+        help="snapshot the loaded player to out/state/<name>.json and exit (the CLIENT half is the "
+        "harness's job -- schema §1.5)",
+    )
+    ap.add_argument(
+        "--overlay",
+        default=None,
+        help='JSON file of dotted-path overrides, e.g. {"rank.nrg": 7}',
+    )
+    ap.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="PATH=VALUE",
+        help="one in-memory override, repeatable (e.g. --set rank.nrg=0)",
+    )
+    ap.add_argument(
+        "--wipe",
+        action="store_true",
+        help="delete the persisted state and exit -- the whole reset, so a test run can always "
+        "get back to a fresh account",
+    )
+    ap.add_argument(
+        "--grant-unit",
+        default=None,
+        metavar="MASTER_ID|Nstar|all",
+        help="DEV/TEST: grant --grant-count copies of a unit into the state and exit. An explicit "
+        "F_UNIT_MST id, `<N>star` to pick a RANDOM base-rarity-N unit from the shipped "
+        "roots (e.g. `3star` = fusion fodder), or `all` for the MAX TEST STATE: one copy "
+        "of every NAMED unit series at its highest named rarity, then every roster row "
+        "driven to its level cap (--grant-count stays 1). A state-editing CLI action like "
+        "--wipe: it writes the state file and exits, so seeding never needs a hand-edited "
+        "JSON",
+    )
+    ap.add_argument(
+        "--force-seed",
+        action="store_true",
+        help="seed even while another capture_server.py runs (that run's end-of-run snapshot will "
+        "overwrite the seed -- only for servers that will NOT autosave)",
+    )
+    ap.add_argument(
+        "--unit-level",
+        type=int,
+        default=0,
+        metavar="N",
+        help="with --grant-unit all: pin every granted roster row at level N instead of its cap "
+        "(0 = cap, the default). `--unit-level 1` is the LOW roster — same base-side sweep, "
+        "every unit owned at level 1 — for screens/tests that need a low-level unit",
+    )
+    ap.add_argument(
+        "--unit-rarity",
+        default=None,
+        metavar="N",
+        help="with --grant-unit all: pick each family's row AT rarity N instead of its top tier "
+        "(families without one are skipped). Each rarity tier carries its OWN Limit Burst — "
+        "`--unit-rarity 3 --unit-level 1` builds a low-rarity/low-level roster, e.g. 3* "
+        "Exdeath's Black Hole LB",
+    )
+    ap.add_argument(
+        "--nv-ex",
+        type=int,
+        default=0,
+        metavar="N",
+        help="with --grant-unit all: set `nv_ex_level` = N on every unit that OWNS a Brave-Shift "
+        "form (`has_brave_shift`: its `F_UNIT_MST` row carries a real `JPW8Vs40`). 0 (default) "
+        "leaves the state as granted. Served only when the server runs with SERVE_NV_EX=1 -- "
+        "the token is off by default so the golden gate is untouched",
+    )
+    ap.add_argument(
+        "--grant-vc",
+        default=None,
+        metavar="VC_ID",
+        help="DEV/TEST: give the player one OWNED vision card (an F_VISION_CARD_MST id) and make "
+        "it the HOME ornament (`vision_cards` + `profile.decorate_home_vc_id`), then exit. "
+        "Same family as --grant-unit: it writes the state file. The row is REQUIRED before "
+        "the HOME ornament group (the `♪` BGM title plate and the note button) can build, "
+        "because the client resolves it through the OWNED list -- APP-15, "
+        "docs/notes/home_ornament_vc_bgm.md",
+    )
+    ap.add_argument(
+        "--grant-vc-key",
+        default=None,
+        help="the UserVisionCardInfo key string for --grant-vc (default: the VC id itself)",
+    )
+    ap.add_argument(
+        "--grant-item",
+        default=None,
+        metavar="ITEM_ID[,ITEM_ID...]",
+        help="DEV/TEST: add --grant-count copies of each F_ITEM_MST id to the type-20 BAG (the "
+        "`0dNXQa3R` UserItemInfoResponse's `inventory.items`), then exit. Same family as "
+        "--grant-vc: it writes the state file, so seeding never needs a hand-edited JSON. "
+        "Every id is validated against the shipped F_ITEM_MST first -- an id that is not in "
+        "that table renders as a nameless, iconless bag row. e.g. "
+        "101000100,101000200 (Potion, Hi-Potion)",
+    )
+    ap.add_argument(
+        "--grant-count", type=int, default=1, help="copies to grant (default 1)"
+    )
+    ap.add_argument(
+        "--season",
+        default=os.environ.get("SEASON", ""),
+        help="pick an authored season (server/seasons.json): sets the gacha campaign, the HOME "
+        "merqbE18 badge row and in-memory switches. `off`/unset = no season",
+    )
+    ap.add_argument(
+        "--list-seasons",
+        action="store_true",
+        help="print the authored season keys and exit",
+    )
     # The shipped MST/resource tree. The client asks for `/mst/Ver<N>_<token>.dat`; default to the APK dump's
     # `files/mst`, where the original `<token>.i` and `Ver<N>_<token>.dat` files live.
-    ap.add_argument("--cdn-root", default=data_paths.CDN_ROOT,
+    ap.add_argument(
+        "--cdn-root",
+        default=data_paths.CDN_ROOT,
         help="root served for resource fetches (the client's own `files/` tree; CDN_ROOT env > "
-             "<root>/client/files > the checkout default)")
+        "<root>/client/files > the checkout default)",
+    )
     # OUR authored/patched copies, checked BEFORE --cdn-root so the read-only APK dump is never written to.
     # `cdn_root` is original game data (never modify it); a patched MST belongs here instead. Note the
     # same-token fallback below: without an exact-path hit, a request for `Ver<N>_<token>.dat` would be
     # served the shipped `Ver<M>_<token>.dat` and the patch would silently not apply.
-    ap.add_argument("--cdn-overlay", default=data_paths.CDN_OVERLAY,
+    ap.add_argument(
+        "--cdn-overlay",
+        default=data_paths.CDN_OVERLAY,
         help="our patched resource copies, served before --cdn-root (never the game tree; "
-             "CDN_OVERLAY env > <root>/overlay > out/cdn_overlay)")
+        "CDN_OVERLAY env > <root>/overlay > out/cdn_overlay)",
+    )
     args = ap.parse_args(argv)
 
     # `--campaign`/`--maxroster` ARE `--state campaign|maxroster`; an explicit --state must not disagree.
     if args.campaign or args.maxroster:
         mode_slot = "campaign" if args.campaign else "maxroster"
         if args.state and args.state != mode_slot:
-            ap.error(f"--{mode_slot} means `--state {mode_slot}`, so --state {args.state!r} contradicts it")
+            ap.error(
+                f"--{mode_slot} means `--state {mode_slot}`, so --state {args.state!r} contradicts it"
+            )
         args.state = mode_slot
     if args.print_paths:
         # The GUI's contract: resolve everything, side-effect free. `--state-file` wins, then the slot
@@ -1043,24 +1512,26 @@ def main(argv=None, *, in_process=False) -> int:
             state_file = os.path.join(data_paths.STATE_DIR, f"{args.state}.json")
         else:
             state_file = os.path.abspath(data_paths.STATE_FILE)
-        for key, value in (("engine_version", data_paths.ENGINE_VERSION),
-                           ("contract", data_paths.CONTRACT_VERSION),
-                           # Which AES implementation this engine will use: `cryptography` (the bundle
-                           # ships it; no external binary) or `openssl` (the CLI fallback, which must
-                           # exist or not one request can be answered). The app shows this row.
-                           ("crypto", ffbe_crypto.backend()),
-                           ("endpoints_file", os.path.abspath(args.endpoints)),
-                           ("data_root", data_paths.DATA_ROOT),
-                           ("mst_dir", os.path.abspath(data_paths.MST_DIR)),
-                           ("text_dir", os.path.abspath(data_paths.TEXT_DIR)),
-                           ("cdn_root", os.path.abspath(args.cdn_root)),
-                           ("cdn_overlay", os.path.abspath(args.cdn_overlay)),
-                           ("art_root", os.path.abspath(data_paths.ART_ROOT)),
-                           ("version_table_xml", os.path.abspath(data_paths.VERSION_TABLE_XML)),
-                           ("cert_dir", os.path.dirname(os.path.abspath(args.cert))),
-                           ("state_file", state_file),
-                           ("state_dir", os.path.dirname(state_file)),
-                           ("requests_dir", os.path.abspath(data_paths.REQUESTS_DIR))):
+        for key, value in (
+            ("engine_version", data_paths.ENGINE_VERSION),
+            ("contract", data_paths.CONTRACT_VERSION),
+            # Which AES implementation this engine will use: `cryptography` (the bundle
+            # ships it; no external binary) or `openssl` (the CLI fallback, which must
+            # exist or not one request can be answered). The app shows this row.
+            ("crypto", ffbe_crypto.backend()),
+            ("endpoints_file", os.path.abspath(args.endpoints)),
+            ("data_root", data_paths.DATA_ROOT),
+            ("mst_dir", os.path.abspath(data_paths.MST_DIR)),
+            ("text_dir", os.path.abspath(data_paths.TEXT_DIR)),
+            ("cdn_root", os.path.abspath(args.cdn_root)),
+            ("cdn_overlay", os.path.abspath(args.cdn_overlay)),
+            ("art_root", os.path.abspath(data_paths.ART_ROOT)),
+            ("version_table_xml", os.path.abspath(data_paths.VERSION_TABLE_XML)),
+            ("cert_dir", os.path.dirname(os.path.abspath(args.cert))),
+            ("state_file", state_file),
+            ("state_dir", os.path.dirname(state_file)),
+            ("requests_dir", os.path.abspath(data_paths.REQUESTS_DIR)),
+        ):
             print(f"{key}={value}")
         return 0
 
@@ -1080,7 +1551,9 @@ def main(argv=None, *, in_process=False) -> int:
         if st.SEASON.gacha_campaign and not os.environ.get("GACHA_CAMPAIGN"):
             st.GACHA_CAMPAIGN = st.SEASON.gacha_campaign
         for key in st.SEASON.unknown_badge_keys():
-            _note(f"season {st.SEASON.key}: badge key {key!r} is not a HOME_MAINMENU_* key the tiles read")
+            _note(
+                f"season {st.SEASON.key}: badge key {key!r} is not a HOME_MAINMENU_* key the tiles read"
+            )
         print(f"season: {st.SEASON.summary()}", flush=True)
     else:
         print("season: none -- every lever at its own default", flush=True)
@@ -1113,7 +1586,9 @@ def main(argv=None, *, in_process=False) -> int:
     if args.overlay:
         with open(args.overlay, encoding="utf-8") as fh:
             overlay = json.load(fh)
-        st.STATE_OVERLAY = list(overlay.items()) if isinstance(overlay, dict) else list(overlay)
+        st.STATE_OVERLAY = (
+            list(overlay.items()) if isinstance(overlay, dict) else list(overlay)
+        )
     st.STATE_SETS = [tuple(s.split("=", 1)) for s in args.set]
     if args.wipe:
         # A CHECKPOINT IS NOT A RESET TARGET. `--wipe` is the whole reset, and `out/state/` is full of
@@ -1124,16 +1599,19 @@ def main(argv=None, *, in_process=False) -> int:
         # around the command claimed it was operating on a copy when it was not, so nothing in the
         # transcript would have caught it either. The destructive flag now refuses the one path class
         # where a mistake cannot be undone.
-        if (os.path.dirname(os.path.abspath(st.STATE_FILE))
-                == os.path.abspath(data_paths.STATE_DIR)
-                and os.path.abspath(st.STATE_FILE) != os.path.abspath(data_paths.DEFAULT_STATE_FILE)):
+        if os.path.dirname(os.path.abspath(st.STATE_FILE)) == os.path.abspath(
+            data_paths.STATE_DIR
+        ) and os.path.abspath(st.STATE_FILE) != os.path.abspath(
+            data_paths.DEFAULT_STATE_FILE
+        ):
             raise SystemExit(
                 f"REFUSING TO WIPE: {st.STATE_FILE}\n"
                 f"  That is a NAMED CHECKPOINT SLOT, not the live state. Slots are the rollback path, and\n"
                 f"  their server half is gitignored, so deleting one cannot be undone. To reset the LIVE\n"
                 f"  state, leave --state-file alone (default state file:\n"
                 f"  {data_paths.DEFAULT_STATE_FILE}), or point it at a scratch path. To discard a slot\n"
-                f"  deliberately, delete the file yourself.")
+                f"  deliberately, delete the file yourself."
+            )
         if os.path.exists(st.STATE_FILE):
             os.remove(st.STATE_FILE)
             print(f"state: WIPED {st.STATE_FILE}", flush=True)
@@ -1150,7 +1628,9 @@ def main(argv=None, *, in_process=False) -> int:
         rc = _seed_max_test_roster(args)
         if rc:
             return rc
-        print(f"maxroster: seeded slot {st.STATE_SLOT!r} -> {st.STATE_FILE}", flush=True)
+        print(
+            f"maxroster: seeded slot {st.STATE_SLOT!r} -> {st.STATE_FILE}", flush=True
+        )
     if args.grant_unit:
         # DEV/TEST SEEDING (added 2026-09-24 for the SW-106 bulk-fusion tests). Same family as --wipe and
         # --state-save: a state-editing CLI action that writes the state file and exits, so fodder can be
@@ -1164,22 +1644,29 @@ def main(argv=None, *, in_process=False) -> int:
             if not _seed_allowed(args):
                 return 2
             if int(args.grant_count or 1) != 1:
-                print("grant: --grant-count is meaningless with 'all' (one copy of each unit)",
-                      file=sys.stderr)
+                print(
+                    "grant: --grant-count is meaningless with 'all' (one copy of each unit)",
+                    file=sys.stderr,
+                )
                 return 2
             rc = _seed_max_test_roster(args)
             if rc:
                 return rc
-            print("grant: RESTART THE SERVER -- a running one has the old roster in memory", flush=True)
+            print(
+                "grant: RESTART THE SERVER -- a running one has the old roster in memory",
+                flush=True,
+            )
             return 0
         if not _seed_allowed(args):
             return 2
         if spec.lower().endswith("star"):
-            rarity = spec.lower()[:-len("star")]
+            rarity = spec.lower()[: -len("star")]
             roots = unit_roots_by_rarity().get(rarity) or []
             if not roots:
-                print(f"grant: no base-rarity-{rarity} unit among the shipped F_UNIT_MST roots",
-                      file=sys.stderr)
+                print(
+                    f"grant: no base-rarity-{rarity} unit among the shipped F_UNIT_MST roots",
+                    file=sys.stderr,
+                )
                 return 2
             master_id = random.choice(roots)
         else:
@@ -1189,13 +1676,21 @@ def main(argv=None, *, in_process=False) -> int:
             print(f"grant: {master_id!r} is not an F_UNIT_MST id", file=sys.stderr)
             return 2
         count = max(1, int(args.grant_count))
-        made = [State.player.grant_unit(master_id, granted_rarity=row.get("9fW0TePj"))
-                for _ in range(count)]
+        made = [
+            State.player.grant_unit(master_id, granted_rarity=row.get("9fW0TePj"))
+            for _ in range(count)
+        ]
         State.player.save(st.STATE_FILE, force=True)
         ids = [str(u["instance_id"]) for u in made if u]
-        print(f"grant: {len(ids)} x {master_id} ({row.get('G4L0YIB2')!r}, {row.get('9fW0TePj')}* base) "
-              f"-> roster {len(State.player.data['roster'])}; instances {','.join(ids)}", flush=True)
-        print("grant: RESTART THE SERVER -- a running one has the old roster in memory", flush=True)
+        print(
+            f"grant: {len(ids)} x {master_id} ({row.get('G4L0YIB2')!r}, {row.get('9fW0TePj')}* base) "
+            f"-> roster {len(State.player.data['roster'])}; instances {','.join(ids)}",
+            flush=True,
+        )
+        print(
+            "grant: RESTART THE SERVER -- a running one has the old roster in memory",
+            flush=True,
+        )
         return 0
     if args.grant_vc:
         # Same family as --grant-unit: seed the state and exit, never hand-edit the JSON. Two state edits in
@@ -1204,17 +1699,27 @@ def main(argv=None, *, in_process=False) -> int:
         vc_id = str(args.grant_vc).strip()
         row = vision_card_mst(vc_id)
         if row is None:
-            print(f"grant-vc: {vc_id!r} is not an F_VISION_CARD_MST id", file=sys.stderr)
+            print(
+                f"grant-vc: {vc_id!r} is not an F_VISION_CARD_MST id", file=sys.stderr
+            )
             return 2
         key = str(args.grant_vc_key or vc_id)
         cards = State.player.data.setdefault("vision_cards", [])
-        cards[:] = [c for c in cards if str(c.get("user_vc_id") or c.get("vc_id")) != key]
+        cards[:] = [
+            c for c in cards if str(c.get("user_vc_id") or c.get("vc_id")) != key
+        ]
         cards.append({"user_vc_id": key, "vc_id": vc_id})
         State.player.data.setdefault("profile", {})["decorate_home_vc_id"] = key
         State.player.save(st.STATE_FILE, force=True)
-        print(f"grant-vc: {vc_id} ({row.get('G4L0YIB2')!r}) owned as {key!r}; "
-              f"decorate_home_vc_id={key!r}; vision_cards={len(cards)}", flush=True)
-        print("grant-vc: RESTART THE SERVER -- a running one holds the old state in memory", flush=True)
+        print(
+            f"grant-vc: {vc_id} ({row.get('G4L0YIB2')!r}) owned as {key!r}; "
+            f"decorate_home_vc_id={key!r}; vision_cards={len(cards)}",
+            flush=True,
+        )
+        print(
+            "grant-vc: RESTART THE SERVER -- a running one holds the old state in memory",
+            flush=True,
+        )
         return 0
     if args.grant_item:
         # Same contract as --grant-vc: validate against the SHIPPED table, credit through the canonical
@@ -1225,43 +1730,73 @@ def main(argv=None, *, in_process=False) -> int:
         rows = [(i, item_mst(i)) for i in ids]
         bad = [i for i, r in rows if r is None]
         if bad:
-            print(f"grant-item: {', '.join(repr(b) for b in bad)} is not an F_ITEM_MST id", file=sys.stderr)
+            print(
+                f"grant-item: {', '.join(repr(b) for b in bad)} is not an F_ITEM_MST id",
+                file=sys.stderr,
+            )
             return 2
         count = max(1, int(args.grant_count))
         for item_id, row in rows:
             held = State.player.grant_item(BAG_ITEM_TYPE, int(item_id), count)
-            print(f"grant-item: {count} x {item_id} ({row.get('G4L0YIB2')!r}) -> bag now holds {held} "
-                  f"(type {BAG_ITEM_TYPE})", flush=True)
+            print(
+                f"grant-item: {count} x {item_id} ({row.get('G4L0YIB2')!r}) -> bag now holds {held} "
+                f"(type {BAG_ITEM_TYPE})",
+                flush=True,
+            )
         State.player.save(st.STATE_FILE, force=True)
-        print("grant-item: RESTART THE SERVER -- a running one holds the old inventory in memory", flush=True)
+        print(
+            "grant-item: RESTART THE SERVER -- a running one holds the old inventory in memory",
+            flush=True,
+        )
         return 0
     if args.state_save:
         dst = os.path.join(data_paths.STATE_DIR, f"{args.state_save}.json")
         State.player.data.setdefault("meta", {})["slot"] = args.state_save
         State.player.save(dst, force=True)
-        print(f"state: saved slot {args.state_save!r} -> {os.path.relpath(dst, WORK)} "
-              f"(server half only; the harness captures shared_prefs -- schema §1.5)", flush=True)
+        print(
+            f"state: saved slot {args.state_save!r} -> {os.path.relpath(dst, WORK)} "
+            f"(server half only; the harness captures shared_prefs -- schema §1.5)",
+            flush=True,
+        )
         return 0
     # A season's switch bits are applied IN MEMORY ONLY, after the live-load save (which has already run
     # inside load_state()) and after any --state-save, so a season never accumulates into a checkpoint.
     if st.SEASON is not None:
         season_switches = st.SEASON.switch_sets()
-        added = State.player.add_volatile_switches(season_switches) if season_switches else 0
+        added = (
+            State.player.add_volatile_switches(season_switches)
+            if season_switches
+            else 0
+        )
         if season_switches:
             total = sum(len(v) for v in season_switches.values())
-            print(f"season: forced {total} switch bit(s), {added} newly volatile -- served in memory, "
-                  f"subtracted from every save", flush=True)
+            print(
+                f"season: forced {total} switch bit(s), {added} newly volatile -- served in memory, "
+                f"subtracted from every save",
+                flush=True,
+            )
     if not State.by_reqid:
-        print(f"WARNING: no endpoint table at {args.endpoints} — run harness/build_endpoints.py", file=sys.stderr)
+        print(
+            f"WARNING: no endpoint table at {args.endpoints} — run harness/build_endpoints.py",
+            file=sys.stderr,
+        )
     if os.path.exists(args.replies):
         with open(args.replies, encoding="utf-8") as fh:
-            State.replies = {k: v for k, v in json.load(fh).items() if not k.startswith("_")}
+            State.replies = {
+                k: v for k, v in json.load(fh).items() if not k.startswith("_")
+            }
         State.replies_mtime = os.path.getmtime(args.replies)
-        print(f"replies: {len(State.replies)} keyed entries from {os.path.relpath(args.replies, WORK)}", flush=True)
+        print(
+            f"replies: {len(State.replies)} keyed entries from {os.path.relpath(args.replies, WORK)}",
+            flush=True,
+        )
     # State the switch baseline in the log: it is now a variable, and a run whose log does not say
     # which value was in force cannot be attributed afterwards.
-    print(f"switch base (type {SWITCH_TYPE_MISSION}): "
-          f"{list(SWITCH_BASE_INDICES) if SWITCH_BASE_INDICES else 'NONE - nothing pre-granted'}", flush=True)
+    print(
+        f"switch base (type {SWITCH_TYPE_MISSION}): "
+        f"{list(SWITCH_BASE_INDICES) if SWITCH_BASE_INDICES else 'NONE - nothing pre-granted'}",
+        flush=True,
+    )
 
     if in_process:
         return 0
@@ -1283,6 +1818,7 @@ def main(argv=None, *, in_process=False) -> int:
         HTTP log, since the client aborts after the server's handshake. Logging the handshake -- and the
         TLS alert the peer sends -- names which side objected and why.
         """
+
         tls_ctx = None
 
         def get_request(self):
@@ -1306,65 +1842,113 @@ def main(argv=None, *, in_process=False) -> int:
     # (`ffbe_state.warn_if_source_is_newer`) covers the other half -- a change made AFTER this line was
     # printed is not in this process.
     from ffbe_battle import _forced_table_versions
-    from ffbe_config import (ANNIVERSARY_TICKET, ANNIVERSARY_TICKET_CARRIER,
-                             ANNIVERSARY_TICKET_COUNT, ANNIVERSARY_TICKET_ITEM,
-                             BANNER_CAMPAIGN, DAILY_QUEST_FORCE_COMPLETE, DAILY_QUEST_SET,
-                             DAILY_QUEST_SHOW_COMPLETE,
-                             DAILY_QUEST_TEAM_LV, GACHA_CAMPAIGN, GACHA_ONLY, GACHA_STANDARD_ON,
-                             MARQUEE_FLAG, MARQUEE_WINDOW_DAYS,
-                             MIRROR_DROPS, PANEL_QUEST_DEFAULT_GROUPS, RESULT_ITEM_COLUMNS,
-                             SP_CHALLENGE_DEFAULT_GROUPS, SURVIVAL_AREA, SURVIVAL_ON)
+    from ffbe_config import (
+        ANNIVERSARY_TICKET,
+        ANNIVERSARY_TICKET_CARRIER,
+        ANNIVERSARY_TICKET_COUNT,
+        ANNIVERSARY_TICKET_ITEM,
+        BANNER_CAMPAIGN,
+        DAILY_QUEST_FORCE_COMPLETE,
+        DAILY_QUEST_SET,
+        DAILY_QUEST_SHOW_COMPLETE,
+        DAILY_QUEST_TEAM_LV,
+        GACHA_CAMPAIGN,
+        GACHA_ONLY,
+        GACHA_STANDARD_ON,
+        MARQUEE_FLAG,
+        MARQUEE_WINDOW_DAYS,
+        MIRROR_DROPS,
+        PANEL_QUEST_DEFAULT_GROUPS,
+        RESULT_ITEM_COLUMNS,
+        SP_CHALLENGE_DEFAULT_GROUPS,
+        SURVIVAL_AREA,
+        SURVIVAL_ON,
+    )
+
     forced = _forced_table_versions()
     # EVERY daily-quest A/B in force, on the banner. The pin alone was not enough: a knob that cannot be seen
     # in the startup line is a knob nobody can confirm, and "did my change take?" must be a `grep` rather than
     # an inference (the same rule this whole line exists for).
-    dq = ", ".join(f"{k}={v}" for k, v in (("DAILY_QUEST_SET", DAILY_QUEST_SET),
-                                          ("DAILY_QUEST_SHOW_COMPLETE", DAILY_QUEST_SHOW_COMPLETE),
-                                          ("DAILY_QUEST_FORCE_COMPLETE", DAILY_QUEST_FORCE_COMPLETE),
-                                          ("DAILY_QUEST_TEAM_LV", DAILY_QUEST_TEAM_LV)) if str(v or "").strip()) \
+    dq = (
+        ", ".join(
+            f"{k}={v}"
+            for k, v in (
+                ("DAILY_QUEST_SET", DAILY_QUEST_SET),
+                ("DAILY_QUEST_SHOW_COMPLETE", DAILY_QUEST_SHOW_COMPLETE),
+                ("DAILY_QUEST_FORCE_COMPLETE", DAILY_QUEST_FORCE_COMPLETE),
+                ("DAILY_QUEST_TEAM_LV", DAILY_QUEST_TEAM_LV),
+            )
+            if str(v or "").strip()
+        )
         or "none"
-    print(f"serving: {len(State.by_reqid)} request classes, {len(forced)} forced table fetch(es) "
-          f"[{', '.join(f'{k}={v}' for k, v in sorted(forced.items()))}]"
-          f", panel_quest={getattr(getattr(st, 'SEASON', None), 'panel_quest_groups', None) or '-'}"
-          f", daily_quest A/B: {dq}", flush=True)
+    )
+    print(
+        f"serving: {len(State.by_reqid)} request classes, {len(forced)} forced table fetch(es) "
+        f"[{', '.join(f'{k}={v}' for k, v in sorted(forced.items()))}]"
+        f", panel_quest={getattr(getattr(st, 'SEASON', None), 'panel_quest_groups', None) or '-'}"
+        f", daily_quest A/B: {dq}",
+        flush=True,
+    )
     # ONE greppable line for the AUTHORED FACETS -- the switch each feature's own page in the reply chain
     # reads. `serving:` names the TABLES; this names the FEATURES, so "is my change live?" is a
     # `grep '^features:'` and never an inference (the rule `serving:` exists for, applied to the toggles
     # that are actually flipped mid-session). Values print even at their defaults: a knob absent from the
     # line is a knob nobody can confirm. Add a facet here when a feature grows an enable switch.
-    print("features: " + ", ".join(f"{k}={v}" for k, v in [
-        ("season", getattr(getattr(st, "SEASON", None), "key", None) or "-"),
-        ("gacha_campaign", GACHA_CAMPAIGN or "-"),
-        # The marquee is TWO knobs on one surface (which era, and whether the client will draw it at all),
-        # so both print: a run that serves rows with the flag off shows nothing and looks like a client bug.
-        ("banner_campaign", BANNER_CAMPAIGN or "table-default"),
-        ("marquee_flag", MARQUEE_FLAG),
-        ("marquee_window_days", MARQUEE_WINDOW_DAYS),
-        # The anniversary ticket, on the same rule: a knob that cannot be seen in the startup line is a
-        # knob nobody can confirm -- and the failure mode is invisible, because a mail that is not
-        # delivered looks exactly like a client that did not refresh. This line is how you tell the two.
-        ("anniversary_ticket", f"{ANNIVERSARY_TICKET_ITEM}x{ANNIVERSARY_TICKET_COUNT}"
-         if ANNIVERSARY_TICKET else "off"),
-        ("anniv_carrier", ANNIVERSARY_TICKET_CARRIER.replace(",", "+")),
-        ("gacha_standard", "1" if GACHA_STANDARD_ON else "0"),
-        ("gacha_only", GACHA_ONLY or "-"),
-        ("story_unlock", os.environ.get("STORY_UNLOCK") or "-"),
-        ("beast_seed", os.environ.get("BEAST_SEED") or "-"),
-        ("panel_quest", ",".join(map(str, PANEL_QUEST_DEFAULT_GROUPS))),
-        ("sp_challenge", ",".join(map(str, SP_CHALLENGE_DEFAULT_GROUPS))),
-        ("daily_quest_set", DAILY_QUEST_SET or "-"),
-        # The banner is the operator's "is my change live?" line, so it must name the FAMILY, not the
-        # single-area default. It said `area 1006` while six different areas were being served.
-        ("survival", (f"areas {','.join(SURVIVAL_AREAS)}" if len(SURVIVAL_AREAS) > 1
-                      else f"area {SURVIVAL_AREAS[0]}") if SURVIVAL_ON else "off"),
-        ("mirror_drops", "1" if MIRROR_DROPS else "0"),
-        ("result_item_columns", "1" if RESULT_ITEM_COLUMNS else "0"),
-        # The derived-content switch: a golden run pins `off`, and a run that derives must be able to say
-        # whether the reply came from the cache or a fresh derivation (APP-33).
-        ("battle_derive", battle_content.derive_mode()),
-    ]), flush=True)
-    print(f"listening on {args.bind}:{args.port} ({'http' if args.no_tls else 'https'}); "
-          f"{len(State.by_reqid)} request classes; log -> {os.path.relpath(State.outdir, WORK)}", flush=True)
+    print(
+        "features: "
+        + ", ".join(
+            f"{k}={v}"
+            for k, v in [
+                ("season", getattr(getattr(st, "SEASON", None), "key", None) or "-"),
+                ("gacha_campaign", GACHA_CAMPAIGN or "-"),
+                # The marquee is TWO knobs on one surface (which era, and whether the client will draw it at all),
+                # so both print: a run that serves rows with the flag off shows nothing and looks like a client bug.
+                ("banner_campaign", BANNER_CAMPAIGN or "table-default"),
+                ("marquee_flag", MARQUEE_FLAG),
+                ("marquee_window_days", MARQUEE_WINDOW_DAYS),
+                # The anniversary ticket, on the same rule: a knob that cannot be seen in the startup line is a
+                # knob nobody can confirm -- and the failure mode is invisible, because a mail that is not
+                # delivered looks exactly like a client that did not refresh. This line is how you tell the two.
+                (
+                    "anniversary_ticket",
+                    f"{ANNIVERSARY_TICKET_ITEM}x{ANNIVERSARY_TICKET_COUNT}"
+                    if ANNIVERSARY_TICKET
+                    else "off",
+                ),
+                ("anniv_carrier", ANNIVERSARY_TICKET_CARRIER.replace(",", "+")),
+                ("gacha_standard", "1" if GACHA_STANDARD_ON else "0"),
+                ("gacha_only", GACHA_ONLY or "-"),
+                ("story_unlock", os.environ.get("STORY_UNLOCK") or "-"),
+                ("beast_seed", os.environ.get("BEAST_SEED") or "-"),
+                ("panel_quest", ",".join(map(str, PANEL_QUEST_DEFAULT_GROUPS))),
+                ("sp_challenge", ",".join(map(str, SP_CHALLENGE_DEFAULT_GROUPS))),
+                ("daily_quest_set", DAILY_QUEST_SET or "-"),
+                # The banner is the operator's "is my change live?" line, so it must name the FAMILY, not the
+                # single-area default. It said `area 1006` while six different areas were being served.
+                (
+                    "survival",
+                    (
+                        f"areas {','.join(SURVIVAL_AREAS)}"
+                        if len(SURVIVAL_AREAS) > 1
+                        else f"area {SURVIVAL_AREAS[0]}"
+                    )
+                    if SURVIVAL_ON
+                    else "off",
+                ),
+                ("mirror_drops", "1" if MIRROR_DROPS else "0"),
+                ("result_item_columns", "1" if RESULT_ITEM_COLUMNS else "0"),
+                # The derived-content switch: a golden run pins `off`, and a run that derives must be able to say
+                # whether the reply came from the cache or a fresh derivation (APP-33).
+                ("battle_derive", battle_content.derive_mode()),
+            ]
+        ),
+        flush=True,
+    )
+    print(
+        f"listening on {args.bind}:{args.port} ({'http' if args.no_tls else 'https'}); "
+        f"{len(State.by_reqid)} request classes; log -> {os.path.relpath(State.outdir, WORK)}",
+        flush=True,
+    )
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
@@ -1381,24 +1965,40 @@ def _selftest() -> int:
     and rounding UP. Both are pinned.
     """
     import copy as _copy
-    st.State = State   # rebinding the module attribute, not the name
-    rc = 0
-    base = {"party": {"active_deck": 0, "decks": [
-        {"id": 0, "members": [{"instance_id": f"i{i}"} for i in range(5)]}]},
-        "roster": [{"master_id": "100000315", "instance_id": f"i{i}", "level": 1, "exp": 0}
-                   for i in range(5)]}
 
-    class _P:                                   # minimal stand-in: the split only reads the deck
-        def __init__(self, d): self.data = d
+    st.State = State  # rebinding the module attribute, not the name
+    rc = 0
+    base = {
+        "party": {
+            "active_deck": 0,
+            "decks": [
+                {"id": 0, "members": [{"instance_id": f"i{i}"} for i in range(5)]}
+            ],
+        },
+        "roster": [
+            {"master_id": "100000315", "instance_id": f"i{i}", "level": 1, "exp": 0}
+            for i in range(5)
+        ],
+    }
+
+    class _P:  # minimal stand-in: the split only reads the deck
+        def __init__(self, d):
+            self.data = d
+
         def party_instance_ids(self):
-            d = self.data["party"]; deck = d["decks"][int(d["active_deck"])]
-            return [str(m["instance_id"]) for m in deck["members"] if m.get("instance_id")]
+            d = self.data["party"]
+            deck = d["decks"][int(d["active_deck"])]
+            return [
+                str(m["instance_id"]) for m in deck["members"] if m.get("instance_id")
+            ]
 
     State.player = _P(_copy.deepcopy(base))
     per, n, rem = per_unit_exp(197094)
     ok = (per, n, rem) == (39418, 5, 4)
     rc += 0 if ok else 1
-    print(f"split {'ok  ' if ok else 'FAIL'} 197094 over 5 -> {per} each, remainder {rem} (want 39418,5,4)")
+    print(
+        f"split {'ok  ' if ok else 'FAIL'} 197094 over 5 -> {per} each, remainder {rem} (want 39418,5,4)"
+    )
 
     # a member at max level STILL takes a share, so the divisor does not shrink
     for u in State.player.data["roster"][:2]:
@@ -1406,23 +2006,33 @@ def _selftest() -> int:
     per2, n2, _ = per_unit_exp(197094)
     ok = (per2, n2) == (39418, 5)
     rc += 0 if ok else 1
-    print(f"split {'ok  ' if ok else 'FAIL'} 2 members at max level -> divisor still {n2} "
-          f"(per {per2}); shrinking it would pay {197094 // 3}")
+    print(
+        f"split {'ok  ' if ok else 'FAIL'} 2 members at max level -> divisor still {n2} "
+        f"(per {per2}); shrinking it would pay {197094 // 3}"
+    )
 
     # exact division has no remainder, and a 1-member party is its own divisor (no ZeroDivisionError)
     State.player = _P(_copy.deepcopy(base))
     ok = per_unit_exp(100)[:2] == (20, 5)
     rc += 0 if ok else 1
-    print(f"split {'ok  ' if ok else 'FAIL'} 100 over 5 -> {per_unit_exp(100)[:2]} (want (20,5))")
-    solo = _copy.deepcopy(base); solo["party"]["decks"][0]["members"] = [{"instance_id": "i0"}]
+    print(
+        f"split {'ok  ' if ok else 'FAIL'} 100 over 5 -> {per_unit_exp(100)[:2]} (want (20,5))"
+    )
+    solo = _copy.deepcopy(base)
+    solo["party"]["decks"][0]["members"] = [{"instance_id": "i0"}]
     State.player = _P(solo)
     ok = per_unit_exp(777) == (777, 1, 0)
     rc += 0 if ok else 1
-    print(f"split {'ok  ' if ok else 'FAIL'} solo party 777 -> {per_unit_exp(777)} (want (777,1,0))")
-    State.player = _P(_copy.deepcopy(base)); State.player.data["party"]["decks"][0]["members"] = []
+    print(
+        f"split {'ok  ' if ok else 'FAIL'} solo party 777 -> {per_unit_exp(777)} (want (777,1,0))"
+    )
+    State.player = _P(_copy.deepcopy(base))
+    State.player.data["party"]["decks"][0]["members"] = []
     ok = per_unit_exp(50) == (50, 1, 0)
     rc += 0 if ok else 1
-    print(f"split {'ok  ' if ok else 'FAIL'} empty deck 50 -> {per_unit_exp(50)} (want (50,1,0), no ZeroDivision)")
+    print(
+        f"split {'ok  ' if ok else 'FAIL'} empty deck 50 -> {per_unit_exp(50)} (want (50,1,0), no ZeroDivision)"
+    )
 
     if rc:
         print(f"SELFTEST FAIL: {rc} split case(s)")

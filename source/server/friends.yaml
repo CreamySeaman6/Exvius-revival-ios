@@ -20,6 +20,8 @@
 #                   DERIVED at serve time, so there are no numbers here to keep in sync.
 #     level         the level the friend lends it at (>= 1).
 #     lb_level      limit-burst level (0 = none). lb_exp likewise.
+#     nv_ex_level   optional NV EX awakening, 0-3 (NV+1..+3). Only NV units have it; adds the
+#                   F_NV_EX_CLASS_UP_MST stat bonuses. Added 2026-11-22.
 #     esper         OPTIONAL esper id to lend. Worked out 2026-10-15 from the class's own handler
 #                   (0x1975344): the wire value is a comma CSV of NINE ints - id,rarity,lv,hp,mp,atk,
 #                   def,int,mnd - read with NO size check, so it must be exactly that shape. The six
@@ -66,6 +68,37 @@ friends:
       lb_exp: 0
       equipment: ["302000100", "404000200"]   # two pieces, so the pair format is visible too
       vision_card: "100000101"   # the ornament card's id: F_VISION_CARD_MST row, maxLv 10
+
+  - display_name: "EstherMain"
+    friend_id: 900000003
+    rank: 250
+    emblem_id: 0
+    unit:
+      master_id: 401016707      # Blade Breaker Esther - 7-star, maxLv 120 (confirmed live, OPERATOR_NOTES.md §8.7)
+      level: 120                # her own cap (aU3o2D4t); confirmed live, not guessed
+      lb_level: 40               # her own LB cap (ENwn42DV); confirmed live, not guessed
+      lb_exp: 0
+      esper: 1                   # Siren; same confirmed-drawing esper as Medevalchuck's
+      equipment: ["302000100", "404000200", "406000100", "409000100", "409031800", "409081600"]
+        # all six slots filled with ids already confirmed real: the first four from Medevalchuck/
+        # Hiruwara above, the last two Onion Boots (base + max tier, OPERATOR_NOTES.md §8.7)
+
+  - display_name: "CloudMain"
+    friend_id: 900000004        # any unused number
+    rank: 250
+    emblem_id: 0
+    unit:
+      master_id: 207003107      # Cloud Strife, NV form (has the NV EX rows), maxLv 120
+      level: 120
+      nv_ex_level: 3            # NV+3
+      lb_level: 40              # his LB cap
+      lb_exp: 0
+      esper: 15                 # Bahamut
+      esper_rarity: 3           # his top rarity
+      esper_level: 60           # the cap at rarity 3
+      abilities: ["243979", "918728", "918150", "239011"]
+      equipment: ["303011300", "", "1100000714", "405024500", "409051600", "409051700"]
+      vision_card: "401007001"  # Turning Point; ignored until the server serves the missing reply
 
 # Copy this to add another friend.
 #  - display_name: "Their Name"

@@ -9,28 +9,36 @@ them is the user-state one.
 
 Extracted 2026-09-26 from `capture_server.py` (docs/SERVER_REFACTOR_PLAN.md, Phase 3, last seam).
 """
-from __future__ import annotations
-from exvius_events import load_policy, apply_availability
-from data_paths import DATA_ROOT
 
-import copy, hashlib, json, os, time
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import time
 from functools import lru_cache
 
-from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
-import ffbe_state as st           # the REBOUND runtime state; see ffbe_state's docstring
-from ffbe_state import State, _note
-from player_state import STORAGE_CURRENCY, unit_stats, BAG_ITEM_TYPE, item_mst
-# The MST loader, for the Survival FAMILY resolver. Imported by name because it is the one loader that
-# preserves FILE ORDER, and "first row" is exactly what `getFirstMissionSubType` means -- re-reading the
-# ndjson here would risk a second, differently-ordered copy of the same table.
-from player_state import _load_ndjson as _load_mst_rows  # noqa: PLC0415
-from data_paths import MST_DIR, TEXT_DIR   # the data-root contract; see data_paths.py
+import ffbe_state as st  # the REBOUND runtime state; see ffbe_state's docstring
+from data_paths import (  # the data-root contract; see data_paths.py
+    DATA_ROOT,
+    MST_DIR,
+    TEXT_DIR,
+)
+from exvius_events import apply_availability, load_policy
 
 # The only cross-module import in the split, and one-way on purpose: the switch container is
 # about a cleared mission and the level string is about the party that just fought, so both
 # belong to the battle axis even though the reply carrying them is the user-state one.
 from ffbe_battle import _lv_half, _switch_container
+from ffbe_config import *  # noqa: F401,F403 -- constants; the table has no behaviour
+from ffbe_state import State, _note
+from player_state import BAG_ITEM_TYPE, STORAGE_CURRENCY, item_mst, unit_stats
 
+# The MST loader, for the Survival FAMILY resolver. Imported by name because it is the one loader that
+# preserves FILE ORDER, and "first row" is exactly what `getFirstMissionSubType` means -- re-reading the
+# ndjson here would risk a second, differently-ordered copy of the same table.
+from player_state import _load_ndjson as _load_mst_rows  # noqa: PLC0415
 
 _GLOBAL_BUNDLES = []
 
@@ -39,173 +47,228 @@ def _bundle_on_offer(bundle) -> bool:
     """A dated bundle (`from`/`until`, YYYY-MM-DD Global dates, e.g. each Hill of Fortune run) is sold in the
     replay weeks whose slice of history overlaps those dates; without the replay, only one with no `until`
     (2026-11-07). Undated bundles are always sold."""
-    start, until = bundle.get('from'), bundle.get('until')
+    start, until = bundle.get("from"), bundle.get("until")
     if not start and not until:
         return True
     try:
         import replay
+
         win = replay.window() if replay.enabled() else None
     except Exception:  # noqa: BLE001 -- no replay: treat as off
         win = None
-    if not win or win.get('finished'):
+    if not win or win.get("finished"):
         return not until
-    return (not start or start < win['to'].isoformat()) and (not until or until >= win['from'].isoformat())
+    return (not start or start < win["to"].isoformat()) and (
+        not until or until >= win["from"].isoformat()
+    )
 
 
 def _global_bundles():
     """The Global Premium Bundles from global_bundles.json (loaded once)."""
     if not _GLOBAL_BUNDLES:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'global_bundles.json')
-        with open(path, encoding='utf-8') as fh:
-            _GLOBAL_BUNDLES.extend(json.load(fh)['bundles'])
+        path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "global_bundles.json"
+        )
+        with open(path, encoding="utf-8") as fh:
+            _GLOBAL_BUNDLES.extend(json.load(fh)["bundles"])
     return _GLOBAL_BUNDLES
 
 
 def _bundle_bought(bundle_id, limit):
     """Whether a 'once' bundle was ever bought, or a 'daily' one was bought today."""
-    record = (State.player.data.get('bundle_purchases') or {}).get(str(bundle_id)) if State.player else None
+    record = (
+        (State.player.data.get("bundle_purchases") or {}).get(str(bundle_id))
+        if State.player
+        else None
+    )
     if not record or not limit:
         return False
-    return limit == 'once' or record.get('last_day') == time.strftime('%Y-%m-%d')
+    return limit == "once" or record.get("last_day") == time.strftime("%Y-%m-%d")
 
 
 def _record_bundle_purchase(bundle_id):
-    purchases = State.player.data.setdefault('bundle_purchases', {})
-    record = purchases.setdefault(str(bundle_id), {'count': 0})
-    record['count'] = int(record.get('count', 0)) + 1
-    record['last_day'] = time.strftime('%Y-%m-%d')
+    purchases = State.player.data.setdefault("bundle_purchases", {})
+    record = purchases.setdefault(str(bundle_id), {"count": 0})
+    record["count"] = int(record.get("count", 0)) + 1
+    record["last_day"] = time.strftime("%Y-%m-%d")
     State.player.dirty = True
 
 
 def serve_lapis_shop(spec, reply_id, plaintext=None):
     """Use the existing bundle price fields and purchase route for local Lapis."""
-    bundle_tag, item_tag = 'fMohhKK8', 'pcjqhOI8'
-    status_id, purchase_id = 'uLXAMvCT', 'w6Z9a6tD'
+    bundle_tag, item_tag = "fMohhKK8", "pcjqhOI8"
+    status_id, purchase_id = "uLXAMvCT", "w6Z9a6tD"
     # The client never sends BundleStatusRequest when the Bundles screen opens: BundleMst is read from
     # whichever reply carries it, so the login user-info reply delivers the offers too.
-    user_info_id = 'X07iYtp5'
+    user_info_id = "X07iYtp5"
     if not isinstance(spec, dict) and reply_id not in (status_id, purchase_id):
         return spec
-    if reply_id not in (status_id, purchase_id, user_info_id) and bundle_tag not in spec:
+    if (
+        reply_id not in (status_id, purchase_id, user_info_id)
+        and bundle_tag not in spec
+    ):
         return spec
-    from decimal import Decimal, InvalidOperation, ROUND_CEILING
+    from decimal import ROUND_CEILING, Decimal, InvalidOperation
+
     from player_state import _load_ndjson
+
     # Use the recovered base pack's own cash-to-Lapis rate: 120 / 0.99.
-    diamonds = _load_ndjson('F_DIAMOND_MST.ndjson', 'D7FX3MYh')
-    base = diamonds.get('100', {})
-    rate = Decimal(str(base.get('FBjo93gK') or '120')) / Decimal(str(base.get('AOHRcCC2') or '0.99'))
+    diamonds = _load_ndjson("F_DIAMOND_MST.ndjson", "D7FX3MYh")
+    base = diamonds.get("100", {})
+    rate = Decimal(str(base.get("FBjo93gK") or "120")) / Decimal(
+        str(base.get("AOHRcCC2") or "0.99")
+    )
     out = copy.deepcopy(spec) if isinstance(spec, dict) else {}
     if reply_id == user_info_id:
         # The store schedule follows the replay (exvius_actions_shops.store_schedules, 2026-11-10).
         from exvius_actions_shops import store_schedules
-        existing = {str(row.get('Z20mNDvL')): dict(row) for row in out.get('3VS1Bhmf', [])}
-        existing.update({row['Z20mNDvL']: dict(row) for row in store_schedules()})
-        out['3VS1Bhmf'] = list(existing.values())
+
+        existing = {
+            str(row.get("Z20mNDvL")): dict(row) for row in out.get("3VS1Bhmf", [])
+        }
+        existing.update({row["Z20mNDvL"]: dict(row) for row in store_schedules()})
+        out["3VS1Bhmf"] = list(existing.values())
     definitions, items = {}, {}
     for payload in list(State.replies.values()) + [out]:
         if not isinstance(payload, dict):
             continue
         for row in payload.get(bundle_tag, []):
-            definitions[str(row.get('EzXXHtTY'))] = dict(row)
+            definitions[str(row.get("EzXXHtTY"))] = dict(row)
         for row in payload.get(item_tag, []):
-            items[(str(row.get('EzXXHtTY')), str(row.get('4FF0gz8P')))] = dict(row)
+            items[(str(row.get("EzXXHtTY")), str(row.get("4FF0gz8P")))] = dict(row)
     for row in definitions.values():
-        if str(row.get('pRYHbNN5')) == '9999':
+        if str(row.get("pRYHbNN5")) == "9999":
             try:
-                price = Decimal(str(row['AOHRcCC2']))
+                price = Decimal(str(row["AOHRcCC2"]))
                 if not price.is_finite() or price <= 0:
-                    raise ValueError('Invalid cash price')
+                    raise ValueError("Invalid cash price")
             except (KeyError, InvalidOperation, ValueError):
-                raise ValueError('Missing numeric price for cash bundle ' + str(row.get('EzXXHtTY')))
-            row['AOHRcCC2'] = str(int((price * rate).to_integral_value(rounding=ROUND_CEILING)))
-            row['pRYHbNN5'] = '50'
-            row['TzvJwA60'] = ''
+                raise ValueError(
+                    "Missing numeric price for cash bundle " + str(row.get("EzXXHtTY"))
+                )
+            row["AOHRcCC2"] = str(
+                int((price * rate).to_integral_value(rounding=ROUND_CEILING))
+            )
+            row["pRYHbNN5"] = "50"
+            row["TzvJwA60"] = ""
             lapis_reward = 0
             for (bundle_id, _), item in items.items():
-                if bundle_id != str(row.get('EzXXHtTY')):
+                if bundle_id != str(row.get("EzXXHtTY")):
                     continue
-                for entry in str(item.get('jsvoa0I2') or '').split(','):
-                    parts = entry.split(':')
-                    if len(parts) >= 3 and parts[0] == '50':
+                for entry in str(item.get("jsvoa0I2") or "").split(","):
+                    parts = entry.split(":")
+                    if len(parts) >= 3 and parts[0] == "50":
                         lapis_reward += int(parts[2])
-            row['AOHRcCC2'] = str(max(int(row['AOHRcCC2']), lapis_reward))
+            row["AOHRcCC2"] = str(max(int(row["AOHRcCC2"]), lapis_reward))
     # Requested offline friend-point purchase, using the native bundle rows. Field meanings from
     # BundleMstResponse::readParam: VjJQ51uG/m8ivD4NX start/end date text, gzWIBU0I the purchase
     # limit (BundleInfo::canPurchase refuses a limit below 1), fW193id7 the countdown flag.
-    friend_id = '990000001'
+    friend_id = "990000001"
     definitions[friend_id] = {
-        'EzXXHtTY': friend_id, '3GtkuMJ1': '2,000 Friend Points',
-        'yZxOduZT': '0', 'pRYHbNN5': '50', 'AOHRcCC2': '100',
-        'VjJQ51uG': '2016-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59', 'QvqubbO7': '0',
-        'gzWIBU0I': '99999', 'fW193id7': '0', 'TzvJwA60': '',
-        'cSUSxGZA': 'IronChestofAbundanceUpdatedicon.png', 'hJs2B3X5': '',
+        "EzXXHtTY": friend_id,
+        "3GtkuMJ1": "2,000 Friend Points",
+        "yZxOduZT": "0",
+        "pRYHbNN5": "50",
+        "AOHRcCC2": "100",
+        "VjJQ51uG": "2016-01-01 00:00:00",
+        "m8ivD4NX": "2099-12-31 23:59:59",
+        "QvqubbO7": "0",
+        "gzWIBU0I": "99999",
+        "fW193id7": "0",
+        "TzvJwA60": "",
+        "cSUSxGZA": "IronChestofAbundanceUpdatedicon.png",
+        "hJs2B3X5": "",
     }
     items[(friend_id, friend_id)] = {
-        'EzXXHtTY': friend_id, '4FF0gz8P': friend_id,
-        'jsvoa0I2': '51:1:2000', '6tSP4s8J': '0', '52KBR9qV': '0', 'ZwpMzQWR': '0',
+        "EzXXHtTY": friend_id,
+        "4FF0gz8P": friend_id,
+        "jsvoa0I2": "51:1:2000",
+        "6tSP4s8J": "0",
+        "52KBR9qV": "0",
+        "ZwpMzQWR": "0",
     }
     # The Global Premium Bundles (global_bundles.json, from the FFBE wiki). Cash prices use the same
     # rate as above; a bundle past its once/daily limit is left out, so the client stops listing it.
     limits = {}
     for bundle in _global_bundles():
-        bid = str(bundle['id'])
-        limits[bid] = bundle.get('limit')
-        if _bundle_bought(bid, bundle.get('limit')) or not _bundle_on_offer(bundle):
+        bid = str(bundle["id"])
+        limits[bid] = bundle.get("limit")
+        if _bundle_bought(bid, bundle.get("limit")) or not _bundle_on_offer(bundle):
             continue
-        if 'usd' in bundle:
-            cost_type = '50'
-            price = int((Decimal(str(bundle['usd'])) * rate).to_integral_value(rounding=ROUND_CEILING))
-        elif 'gil' in bundle:
-            cost_type, price = '30', int(bundle['gil'])
+        if "usd" in bundle:
+            cost_type = "50"
+            price = int(
+                (Decimal(str(bundle["usd"])) * rate).to_integral_value(
+                    rounding=ROUND_CEILING
+                )
+            )
+        elif "gil" in bundle:
+            cost_type, price = "30", int(bundle["gil"])
         else:
-            cost_type, price = '50', int(bundle['lapis'])
+            cost_type, price = "50", int(bundle["lapis"])
         definitions[bid] = {
             # yZxOduZT is the bundle type: BundleMst::getEarlyBird() takes the first type-1 row for the
             # Shop's Early Bird popup, so only Early Bird is 1 (all 1 put the FP bundle in that popup).
-            'EzXXHtTY': bid, '3GtkuMJ1': bundle['name'], 'yZxOduZT': '1' if bundle['name'] == 'Early Bird Offer' else '0',
-            'pRYHbNN5': cost_type,
-            'AOHRcCC2': str(price), 'VjJQ51uG': '2016-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59',
-            'QvqubbO7': '0', 'gzWIBU0I': '1' if bundle.get('limit') else '99999', 'fW193id7': '0',
-            'TzvJwA60': '',
+            "EzXXHtTY": bid,
+            "3GtkuMJ1": bundle["name"],
+            "yZxOduZT": "1" if bundle["name"] == "Early Bird Offer" else "0",
+            "pRYHbNN5": cost_type,
+            "AOHRcCC2": str(price),
+            "VjJQ51uG": "2016-01-01 00:00:00",
+            "m8ivD4NX": "2099-12-31 23:59:59",
+            "QvqubbO7": "0",
+            "gzWIBU0I": "1" if bundle.get("limit") else "99999",
+            "fW193id7": "0",
+            "TzvJwA60": "",
             # BundleInfo setters, mapped on the phone (2026-10-24): cSUSxGZA -> setBundleIcon (the tile),
             # hJs2B3X5 -> setBannerIcon, 2bBLU6Tw -> setDiscount. The tile loads common_lang/sd/static_banner/
             # bundle/<icon> (200x200), the banner en/sd/static_banner/bundle/<art> (600x120).
-            'cSUSxGZA': bundle.get('icon', bundle.get('art', '')), 'hJs2B3X5': bundle.get('art', ''),
+            "cSUSxGZA": bundle.get("icon", bundle.get("art", "")),
+            "hJs2B3X5": bundle.get("art", ""),
         }
         items[(bid, bid)] = {
-            'EzXXHtTY': bid, '4FF0gz8P': bid, 'jsvoa0I2': ','.join(bundle['contents']),
-            '6tSP4s8J': '0', '52KBR9qV': '0', 'ZwpMzQWR': '0',
+            "EzXXHtTY": bid,
+            "4FF0gz8P": bid,
+            "jsvoa0I2": ",".join(bundle["contents"]),
+            "6tSP4s8J": "0",
+            "52KBR9qV": "0",
+            "ZwpMzQWR": "0",
         }
     if reply_id == purchase_id:
         request = _request_obj(plaintext)
-        rows = request.get('blmGz1EI') or []
-        selected = str(rows[0].get('EzXXHtTY')) if rows and isinstance(rows[0], dict) else ''
+        rows = request.get("blmGz1EI") or []
+        selected = (
+            str(rows[0].get("EzXXHtTY")) if rows and isinstance(rows[0], dict) else ""
+        )
         offer = definitions.get(selected)
-        if offer is None or str(offer.get('pRYHbNN5')) not in ('50', '30'):
-            raise ValueError('Unknown local Lapis offer')
+        if offer is None or str(offer.get("pRYHbNN5")) not in ("50", "30"):
+            raise ValueError("Unknown local Lapis offer")
         from exvius_repeat import parse_rewards
+
         rewards = []
         for (bundle_id, _), row in items.items():
             if bundle_id == selected:
-                rewards.extend(parse_rewards(row.get('jsvoa0I2')))
+                rewards.extend(parse_rewards(row.get("jsvoa0I2")))
         player = State.player
         if not rewards or any(not player._can_credit(row) for row in rewards):
-            raise ValueError('Bundle contents are not supported; no Lapis charged')
-        price = int(offer['AOHRcCC2'])
+            raise ValueError("Bundle contents are not supported; no Lapis charged")
+        price = int(offer["AOHRcCC2"])
         before, dirty = copy.deepcopy(player.data), player.dirty
         try:
-            if str(offer['pRYHbNN5']) == '30':
-                if not player.spend_currency('gil', price):
-                    raise ValueError('Not enough gil')
+            if str(offer["pRYHbNN5"]) == "30":
+                if not player.spend_currency("gil", price):
+                    raise ValueError("Not enough gil")
             elif not player.spend_lapis(price):
-                raise ValueError('Not enough Lapis')
-            player._purchase = True        # bought, not earned: no Lapis multiplier (lapis_economy.py)
+                raise ValueError("Not enough Lapis")
+            player._purchase = (
+                True  # bought, not earned: no Lapis multiplier (lapis_economy.py)
+            )
             try:
                 granted = player._grant_items(rewards)
             finally:
                 player._purchase = False
             if granted != rewards:
-                raise ValueError('Bundle could not be granted')
+                raise ValueError("Bundle could not be granted")
             _record_bundle_purchase(selected)
             if _bundle_bought(selected, limits.get(selected)):
                 definitions.pop(selected, None)
@@ -261,6 +324,8 @@ __all__ = [
 ]
 
 _FAV_INFO_LOGGED: set = set()
+
+
 def serve_diamonds(spec):
     """Attach the top-bar lapis balance wherever the reply refreshes user state.
 
@@ -273,9 +338,15 @@ def serve_diamonds(spec):
     if not any(g in spec for g in USER_STATE_GROUPS):
         return spec
     out = copy.deepcopy(spec)
-    out[DIAMOND_TAG] = [{DIAMOND_FREE: str(State.player.currencies["lapis_free"]),
-                         DIAMOND_PAID: str(State.player.currencies["lapis_paid"])}]
+    out[DIAMOND_TAG] = [
+        {
+            DIAMOND_FREE: str(State.player.currencies["lapis_free"]),
+            DIAMOND_PAID: str(State.player.currencies["lapis_paid"]),
+        }
+    ]
     return out
+
+
 def apply_party_edit(plaintext: str | None) -> None:
     """Record the client's deck edit (`PartyDeckEditRequest` -> `5Eb0Rig6`) in the ONE player state.
 
@@ -307,11 +378,15 @@ def apply_party_edit(plaintext: str | None) -> None:
     if not isinstance(rows, list):
         return
     state = State.player.data
-    settings = req.get('CN92arJK')
-    setting = settings[0] if isinstance(settings, list) and settings and isinstance(settings[0], dict) else {}
-    kind = str(setting.get('xBi3L6yR', '1'))
-    special = {'7': '7', '8': '8', '11': '11', '50': '11'}.get(kind)
-    party = State.player.special_party(special) if special else state['party']
+    settings = req.get("CN92arJK")
+    setting = (
+        settings[0]
+        if isinstance(settings, list) and settings and isinstance(settings[0], dict)
+        else {}
+    )
+    kind = str(setting.get("xBi3L6yR", "1"))
+    special = {"7": "7", "8": "8", "11": "11", "50": "11"}.get(kind)
+    party = State.player.special_party(special) if special else state["party"]
     slots = 6 if special else 5
     known = {str(u.get("instance_id")) for u in state.get("roster") or []}
     decks = {str(d.get("id")): d for d in party.get("decks") or []}
@@ -340,7 +415,12 @@ def apply_party_edit(plaintext: str | None) -> None:
             if not (mtype.isdigit() and order.isdigit()):
                 malformed = True
                 break
-            if int(mtype) < 0 or int(mtype) > 1 or int(order) < 0 or int(order) >= slots:
+            if (
+                int(mtype) < 0
+                or int(mtype) > 1
+                or int(order) < 0
+                or int(order) >= slots
+            ):
                 malformed = True
                 break
             order_i = int(order)
@@ -352,7 +432,9 @@ def apply_party_edit(plaintext: str | None) -> None:
             if iid not in known:
                 row_unknown.append(iid)
                 continue
-            members.append({"member_type": int(mtype), "disp_order": order_i, "instance_id": iid})
+            members.append(
+                {"member_type": int(mtype), "disp_order": order_i, "instance_id": iid}
+            )
         # Never commit a PARTIAL deck: if one selected instance is not owned, applying the remaining
         # members would turn a client-side selection error into silent server data loss. Reject the whole
         # row and let the next full user-state projection put the last coherent deck back on screen.
@@ -362,12 +444,19 @@ def apply_party_edit(plaintext: str | None) -> None:
             continue
         touched = False
         if str(deck.get("id")) == str(party.get("active_deck")):
-            before = ",".join(f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
-                              for m in (deck.get("members") or []))
-            after = ",".join(f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
-                             for m in members)
-            print(f"party: edit active deck {deck.get('id')} before=[{before}] after=[{after}] "
-                  f"changed={str(members != (deck.get('members') or [])).lower()}", flush=True)
+            before = ",".join(
+                f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
+                for m in (deck.get("members") or [])
+            )
+            after = ",".join(
+                f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
+                for m in members
+            )
+            print(
+                f"party: edit active deck {deck.get('id')} before=[{before}] after=[{after}] "
+                f"changed={str(members != (deck.get('members') or [])).lower()}",
+                flush=True,
+            )
         if members != deck.get("members"):
             deck["members"] = members
             touched = True
@@ -385,13 +474,23 @@ def apply_party_edit(plaintext: str | None) -> None:
     active_id = None
     settings = req.get("CN92arJK") if isinstance(req, dict) else None
     if isinstance(settings, list) and settings and isinstance(settings[0], dict):
-        candidate = str(settings[0].get('b61ICxJk' if special == '8' else 'r21y0YzS', ''))
+        candidate = str(
+            settings[0].get("b61ICxJk" if special == "8" else "r21y0YzS", "")
+        )
         if candidate in decks:
             active_id = candidate
+    # The Colosseum / Arena party choices ride the same settings row; they index the MAIN party's decks.
+    if isinstance(settings, list) and settings and isinstance(settings[0], dict):
+        main_ids = {str(d.get("id")) for d in state["party"].get("decks") or []}
+        for field in State.player.MODE_DECK_FIELDS:
+            value = str(settings[0].get(field, "")).strip()
+            if value == "-1" or value in main_ids:
+                if State.player.set_mode_deck(field, int(value)):
+                    changed.append(f"{field}={value}")
     if active_id is not None and active_id != str(party.get("active_deck")):
         if special:
-            party['active_deck'] = int(active_id)
-            if special == '11':
+            party["active_deck"] = int(active_id)
+            if special == "11":
                 State.player.set_active_deck(active_id)
         else:
             State.player.set_active_deck(active_id)
@@ -414,30 +513,51 @@ def apply_party_edit(plaintext: str | None) -> None:
                     bad = True
                     break
                 slot, esper = int(bits[0]), bits[1]
-                if slot >= slots or slot in parsed or (esper != "0" and esper not in owned_beasts):
+                if (
+                    slot >= slots
+                    or slot in parsed
+                    or (esper != "0" and esper not in owned_beasts)
+                ):
                     bad = True
                     break
                 parsed[slot] = esper
             if bad or set(parsed) != set(range(slots)):
-                _note(f"apply_party_edit: beast deck {brow.get('r21y0YzS')} malformed/unowned; ignored")
+                _note(
+                    f"apply_party_edit: beast deck {brow.get('r21y0YzS')} malformed/unowned; ignored"
+                )
                 continue
             if special:
-                party.setdefault('beast_decks', {})[str(brow['r21y0YzS'])] = [int(parsed[n]) for n in range(slots)]
+                party.setdefault("beast_decks", {})[str(brow["r21y0YzS"])] = [
+                    int(parsed[n]) for n in range(slots)
+                ]
             else:
-                previous = State.player.data.get('beast_decks', {}).get(str(brow['r21y0YzS']), [0] * slots)
-                if any(int(esper) and (slot >= len(previous) or int(esper) != int(previous[slot]))
-                       for slot, esper in parsed.items()):
-                    score_quest_action('49')
+                previous = State.player.data.get("beast_decks", {}).get(
+                    str(brow["r21y0YzS"]), [0] * slots
+                )
+                if any(
+                    int(esper)
+                    and (slot >= len(previous) or int(esper) != int(previous[slot]))
+                    for slot, esper in parsed.items()
+                ):
+                    score_quest_action("49")
                 for slot, esper in parsed.items():
                     State.player.link_beast(str(brow.get("r21y0YzS")), slot, int(esper))
             State.player.dirty = True
     if rejected_decks:
-        reason = f"unknown unit id(s) {','.join(dropped)}" if dropped else "malformed/duplicate slot data"
-        _note(f"apply_party_edit: rejected deck row(s) {','.join(rejected_decks)} ({reason}); "
-              "no partial deck was applied")
+        reason = (
+            f"unknown unit id(s) {','.join(dropped)}"
+            if dropped
+            else "malformed/duplicate slot data"
+        )
+        _note(
+            f"apply_party_edit: rejected deck row(s) {','.join(rejected_decks)} ({reason}); "
+            "no partial deck was applied"
+        )
     if changed:
         State.player.dirty = True
         print(f"party: edit applied to {','.join(changed)}", flush=True)
+
+
 def _request_json(plaintext: str | None):
     """Parse the request plaintext as JSON, or None (logging nothing -- callers note their own drops)."""
     if not plaintext:
@@ -447,6 +567,8 @@ def _request_json(plaintext: str | None):
     except Exception:  # noqa: BLE001
         return None
     return req if isinstance(req, dict) else None
+
+
 def _ids_field(node: dict, key: str) -> list:
     """Split a comma-separated id CSV field; absent/empty -> []. The client's own addParam DROPS empty
     strings, so a node that toggled only favourites ON carries no mGuM1Z9e key at all."""
@@ -454,6 +576,8 @@ def _ids_field(node: dict, key: str) -> list:
     if not isinstance(raw, str) or not raw:
         return []
     return [x.strip() for x in raw.split(",") if x.strip()]
+
+
 def serve_unit_favourite(spec, plaintext: str | None):
     """UnitFavoriteRequest (`tBDi10Ay`): record the favourite delta, reply with the SAME lists.
 
@@ -489,6 +613,8 @@ def serve_unit_favourite(spec, plaintext: str | None):
         echo[FAV_CLEAR] = ",".join(off)
     out[FAV_GROUP] = [echo]
     return out
+
+
 def serve_unit_storage(spec, plaintext: str | None):
     """UnitStorageUpdateRequest (`5ik69cuw`): set storage_state on the named roster rows.
 
@@ -519,8 +645,12 @@ def serve_unit_storage(spec, plaintext: str | None):
     if moved:
         print(f"unit: storage state {state} -> {len(moved)} unit(s)", flush=True)
     out = dict(spec) if isinstance(spec, dict) else {}
-    out[STORAGE_GROUP] = []      # readParam reads nothing; an empty node list parses fine (o5sRL2Sa precedent)
+    out[
+        STORAGE_GROUP
+    ] = []  # readParam reads nothing; an empty node list parses fine (o5sRL2Sa precedent)
     return out
+
+
 def _beast_csv(raw) -> list:
     """A piece/item CSV from a beast request: the client's `addParam(string)` DROPS an empty value, so an
     absent key and an empty string are both "none"."""
@@ -564,7 +694,11 @@ def serve_beast_board(spec, plaintext: str | None):
     if rows is None:
         return spec
     out = dict(spec) if isinstance(spec, dict) else {}
-    node = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else None
+    node = (
+        rows[0]
+        if isinstance(rows, list) and rows and isinstance(rows[0], dict)
+        else None
+    )
     if not node:
         _note("beast-board: the group carried no usable node; answering an empty ack")
         return out
@@ -576,19 +710,29 @@ def serve_beast_board(spec, plaintext: str | None):
     except (TypeError, ValueError):
         _note(f"beast-board: unusable EsperId {raw_id!r}; request dropped")
         return out
-    learned, refused = State.player.learn_beast_pieces(esper_id, _beast_csv(node.get(BEAST_BOARD_LEARNED)))
-    opened, refused_u = State.player.unlock_beast_pieces(esper_id, _beast_csv(node.get(BEAST_BOARD_UNLOCKED)))
+    learned, refused = State.player.learn_beast_pieces(
+        esper_id, _beast_csv(node.get(BEAST_BOARD_LEARNED))
+    )
+    opened, refused_u = State.player.unlock_beast_pieces(
+        esper_id, _beast_csv(node.get(BEAST_BOARD_UNLOCKED))
+    )
     for why in refused + refused_u:
         _note(f"beast-board: refused {why}")
     if learned or opened:
-        print(f"beast: board esper {esper_id} learned=[{','.join(learned)}] "
-              f"opened=[{','.join(opened)}]", flush=True)
+        print(
+            f"beast: board esper {esper_id} learned=[{','.join(learned)}] "
+            f"opened=[{','.join(opened)}]",
+            flush=True,
+        )
     else:
         # The empty branch is the one that needs a line (a handler that did nothing must say what it
         # considered, name what was carried) — idiom 47.
-        print(f"beast: board esper {esper_id} applied nothing "
-              f"(learned={len(_beast_csv(node.get(BEAST_BOARD_LEARNED)))} "
-              f"unlocked={len(_beast_csv(node.get(BEAST_BOARD_UNLOCKED)))} carried)", flush=True)
+        print(
+            f"beast: board esper {esper_id} applied nothing "
+            f"(learned={len(_beast_csv(node.get(BEAST_BOARD_LEARNED)))} "
+            f"unlocked={len(_beast_csv(node.get(BEAST_BOARD_UNLOCKED)))} carried)",
+            flush=True,
+        )
     return out
 
 
@@ -610,7 +754,11 @@ def serve_beast_mix(spec, plaintext: str | None):
     if rows is None:
         return spec
     out = dict(spec) if isinstance(spec, dict) else {}
-    node = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else None
+    node = (
+        rows[0]
+        if isinstance(rows, list) and rows and isinstance(rows[0], dict)
+        else None
+    )
     if not node:
         _note("beast-mix: the group carried no usable node; answering an empty ack")
         return out
@@ -628,15 +776,19 @@ def serve_beast_mix(spec, plaintext: str | None):
         return out
     trials_before = set(State.player.switches.get("821", ()))
     result = State.player.mix_beast(esper_id, entries)
-    if result['consumed']:
-        score_quest_action('45')
+    if result["consumed"]:
+        score_quest_action("45")
     for why in result["refused"]:
         _note(f"beast-mix: refused {why}")
-    print(f"beast: mix esper {esper_id} exp+{result['exp']} cp+{result['cp']} -> level {result['level']} "
-          f"(+{result['levels']}) magicite={result['consumed']}", flush=True)
+    print(
+        f"beast: mix esper {esper_id} exp+{result['exp']} cp+{result['cp']} -> level {result['level']} "
+        f"(+{result['levels']}) magicite={result['consumed']}",
+        flush=True,
+    )
     if State.player.switches.get("821", set()) != trials_before:
-        out["8J1R5PXG"] = [{SWITCH_TYPE_FIELD: "821",
-                            SWITCH_BITS_FIELD: _switch_container(out, "821")}]
+        out["8J1R5PXG"] = [
+            {SWITCH_TYPE_FIELD: "821", SWITCH_BITS_FIELD: _switch_container(out, "821")}
+        ]
     return out
 
 
@@ -666,29 +818,43 @@ def serve_unit_sell(spec, plaintext: str | None):
     if unknown:
         _note(f"unit-sell: id(s) not in the roster, skipped: {','.join(unknown)}")
     if sold:
-        print(f"unit: sold {len(sold)} unit(s) for {gil} gil (roster now "
-              f"{len(State.player.data['roster'])})", flush=True)
+        print(
+            f"unit: sold {len(sold)} unit(s) for {gil} gil (roster now "
+            f"{len(State.player.data['roster'])})",
+            flush=True,
+        )
     out = dict(spec) if isinstance(spec, dict) else {}
     out[SELL_GROUP] = []
     return out
-UNIT_EXCHANGE_REQUEST = "3ekgi8bh"      # UnitExchangeRequest (endpoints.json)
+
+
+UNIT_EXCHANGE_REQUEST = "3ekgi8bh"  # UnitExchangeRequest (endpoints.json)
 
 
 def serve_unit_exchange(spec, reply_id, plaintext: str | None):
     """Convert the native enhancement materials to the corresponding point balance."""
-    if reply_id != UNIT_EXCHANGE_REQUEST or State.player is None or State.player.mode == "frozen":
+    if (
+        reply_id != UNIT_EXCHANGE_REQUEST
+        or State.player is None
+        or State.player.mode == "frozen"
+    ):
         return spec
     from exvius_actions_shops import _point_rows, convert_material_units
+
     req = _request_json(plaintext)
     rows = req.get("g6sVon0N") if req else None
-    ids = [str(r.get("og2GHy49")) for r in rows or [] if isinstance(r, dict) and r.get("og2GHy49")]
+    ids = [
+        str(r.get("og2GHy49"))
+        for r in rows or []
+        if isinstance(r, dict) and r.get("og2GHy49")
+    ]
     if not ids:
         return spec
     player = State.player
     materials = convert_material_units(player, set(ids))
     out = dict(spec or {}, z36FApms=_point_rows(), B71MekS8=[])
     if materials:
-        out['3oU9Ktb7'] = [player._team_row()]
+        out["3oU9Ktb7"] = [player._team_row()]
     return out
 
 
@@ -726,7 +892,9 @@ def serve_unit_mix(spec, plaintext: str | None):
     for node in rows:
         node = node if isinstance(node, dict) else {}
         base_id = str(node.get("og2GHy49") or "").strip()
-        materials = [x.strip() for x in str(node.get("WbGYcN17") or "").split(",") if x.strip()]
+        materials = [
+            x.strip() for x in str(node.get("WbGYcN17") or "").split(",") if x.strip()
+        ]
         if base_id and materials:
             pairs.append((base_id, materials))
     if not pairs:
@@ -741,7 +909,9 @@ def serve_unit_mix(spec, plaintext: str | None):
         if State.player.roster_row(base_id) is None:
             problem = f"base {base_id} is not in the roster"
             break
-        mine = {base_id} | {iid for iid in materials if State.player.roster_row(iid) is not None}
+        mine = {base_id} | {
+            iid for iid in materials if State.player.roster_row(iid) is not None
+        }
         if len(mine) < 2:
             problem = f"none of base {base_id}'s materials is in the roster"
         elif mine & used:
@@ -756,38 +926,54 @@ def serve_unit_mix(spec, plaintext: str | None):
     results = []
     for base_id, materials in pairs:
         base = State.player.roster_row(base_id) or {}
-        affinity_before = list(base.get('affinity_points') or ('', ''))
+        affinity_before = list(base.get("affinity_points") or ("", ""))
         res = State.player.mix_units(base_id, materials)
         if not res:
             State.player.data, State.player.dirty = before_all, dirty_all
-            _note(f"unit-mix: refused (base {base_id} or its materials could not be fused, or frozen); "
-                  f"nothing was fused")
+            _note(
+                f"unit-mix: refused (base {base_id} or its materials could not be fused, or frozen); "
+                f"nothing was fused"
+            )
             return out
         results.append((base_id, res, affinity_before))
     mix_rows = []
     for base_id, res, affinity_before in results:
         base = State.player.roster_row(base_id)
-        State.player.record_archive({'TOTAL_UNIT_MIX': 1})
-        if any(int(after or 0) > int(before or 0) for before, after in
-               zip(affinity_before, base.get('affinity_points') or ())):
-            score_quest_action('31')
-        score_daily('unit_fuse')
+        State.player.record_archive({"TOTAL_UNIT_MIX": 1})
+        if any(
+            int(after or 0) > int(before or 0)
+            for before, after in zip(affinity_before, base.get("affinity_points") or ())
+        ):
+            score_quest_action("31")
+        score_daily("unit_fuse")
         lb_level = int(base.get("lb_level", 0) or 0)
         lb_exp = int(base.get("lb_exp", 0) or 0)
         (b_lv, b_ex), (a_lv, a_ex) = res["before"], res["after"]
-        before = _lv_half(b_lv, b_ex, unit_stats(base["master_id"], b_lv), lb_level, lb_exp)
-        after = _lv_half(a_lv, a_ex, unit_stats(base["master_id"], a_lv), lb_level, lb_exp)
-        mix_rows.append({"og2GHy49": base_id,
-                         "WbGYcN17": ",".join(res["materials"]),
-                         "B6H34Mea": str(res["gain"]),          # Exp
-                         "UDMIFB72": str(res["lb_gain"]),       # LbExp
-                         "1dT7ha9H": "1",                        # success type (authored; see docstring)
-                         "7UR4J2SE": "0",                        # gil (authored; no unit-mix gil exists)
-                         "Qic38SuC": f"{base_id}@{before}_{after}",
-                         "E90oBqct": "0"})
+        ex_b, ex_a = res.get("ex_lv", (0, 0))
+        before = _lv_half(
+            b_lv, b_ex, unit_stats(base["master_id"], b_lv), lb_level, lb_exp, ex_lv=ex_b
+        )
+        after = _lv_half(
+            a_lv, a_ex, unit_stats(base["master_id"], a_lv), lb_level, lb_exp, ex_lv=ex_a
+        )
+        mix_rows.append(
+            {
+                "og2GHy49": base_id,
+                "WbGYcN17": ",".join(res["materials"]),
+                "B6H34Mea": str(res["gain"]),  # Exp
+                "UDMIFB72": str(res["lb_gain"]),  # LbExp
+                "1dT7ha9H": "1",  # success type (authored; see docstring)
+                "7UR4J2SE": "0",  # gil (authored; no unit-mix gil exists)
+                "Qic38SuC": f"{base_id}@{before}_{after}",
+                "E90oBqct": "0",
+            }
+        )
         lb_note = f" +{res['lb_gain']} lb" if res["lb_gain"] else ""
-        print(f"unit: MIX {len(res['removed'])} material(s) into {base_id} -> +{res['gain']} exp{lb_note}; "
-              f"level {b_lv} -> {a_lv}, roster {len(State.player.data['roster'])}", flush=True)
+        print(
+            f"unit: MIX {len(res['removed'])} material(s) into {base_id} -> +{res['gain']} exp{lb_note}; "
+            f"level {b_lv} -> {a_lv}, roster {len(State.player.data['roster'])}",
+            flush=True,
+        )
     # One row per base, in the request's order (the phone keeps one result, `UserUnitMixResult`, so the last
     # row is the one the single-fusion screen shows; Bulk Fusion's result window reads the unit list instead).
     out[MIX_GROUP] = mix_rows
@@ -796,6 +982,8 @@ def serve_unit_mix(spec, plaintext: str | None):
     # (`B71MekS8`) is what makes the consumed materials disappear client-side.
     out.update(State.player.groups())
     return out
+
+
 def serve_favourite_info(spec, reply_id: str | None = None):
     """Attach the cumulative favourite list (`UserUnitFavoriteResponse`, tag `F2pYJGt5`) to user-state replies.
 
@@ -815,8 +1003,13 @@ def serve_favourite_info(spec, reply_id: str | None = None):
     out[FAV_INFO_TAG] = [{"og2GHy49": ",".join(ids)}]
     if reply_id and reply_id not in _FAV_INFO_LOGGED:
         _FAV_INFO_LOGGED.add(reply_id)
-        print(f"favourite-info: attached F2pYJGt5 ({len(ids)} id(s)) to {reply_id}", flush=True)
+        print(
+            f"favourite-info: attached F2pYJGt5 ({len(ids)} id(s)) to {reply_id}",
+            flush=True,
+        )
     return out
+
+
 def echo_client_group(spec, plaintext, group: str):
     """Echo the CLIENT's OWN `group` back in the reply instead of a hardcoded copy (SW-36).
 
@@ -839,6 +1032,8 @@ def echo_client_group(spec, plaintext, group: str):
     out = dict(spec)
     out[group] = rows
     return out
+
+
 def serve_switches(spec, reply_id=None):
     """Rewrite every TRACKED switch type's container in this reply from the one tracked state.
 
@@ -863,8 +1058,11 @@ def serve_switches(spec, reply_id=None):
     # The offline event archive is available from Home. Use its original
     # feature switch so the displayed Vortex button and native handler agree.
     from player_state import _load_ndjson, switch_position
-    vortex = _load_ndjson('F_FUNCTION_MST.ndjson', 'G1nfeht7').get('FUNCTION_REEL_DIMENSION', {})
-    unlock = switch_position(vortex.get('juA0Z4m7'))
+
+    vortex = _load_ndjson("F_FUNCTION_MST.ndjson", "G1nfeht7").get(
+        "FUNCTION_REEL_DIMENSION", {}
+    )
+    unlock = switch_position(vortex.get("juA0Z4m7"))
     if unlock:
         State.player.grant_switch(*unlock)
     wanted = {}
@@ -873,31 +1071,45 @@ def serve_switches(spec, reply_id=None):
         if c is not None:
             wanted[stype] = c
     # Only groups that ALREADY carry switch rows may be rewritten or receive a synthesised type.
-    switch_groups = [key for key, rows in spec.items()
-                     if isinstance(rows, list)
-                     and any(isinstance(r, dict) and SWITCH_TYPE_FIELD in r for r in rows)]
-    if not switch_groups and wanted and reply_id in ('75fYdNxq', 'X07iYtp5'):
+    switch_groups = [
+        key
+        for key, rows in spec.items()
+        if isinstance(rows, list)
+        and any(isinstance(r, dict) and SWITCH_TYPE_FIELD in r for r in rows)
+    ]
+    if not switch_groups and wanted and reply_id in ("75fYdNxq", "X07iYtp5"):
         out = dict(spec)
-        out['8J1R5PXG'] = [{SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: bits}
-                            for stype, bits in sorted(wanted.items())]
+        out["8J1R5PXG"] = [
+            {SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: bits}
+            for stype, bits in sorted(wanted.items())
+        ]
         return out
     if not switch_groups and wanted and RESULT_TAG in spec:
-        attempt = State.player.data.get('exvius_repeat', {}).get('attempt', {})
-        if attempt.get('status') == 'completed':
+        attempt = State.player.data.get("exvius_repeat", {}).get("attempt", {})
+        if attempt.get("status") == "completed":
             # MissionEnd must publish the newly earned switches immediately.
             # Otherwise the next difficulty stays locked until a login refresh.
             out = dict(spec)
-            out['8J1R5PXG'] = [{SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: bits}
-                                for stype, bits in sorted(wanted.items())]
+            out["8J1R5PXG"] = [
+                {SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: bits}
+                for stype, bits in sorted(wanted.items())
+            ]
             return out
     if not switch_groups or not wanted:
         return spec
-    present = {str(r.get(SWITCH_TYPE_FIELD)) for key in switch_groups for r in spec[key]
-               if isinstance(r, dict) and SWITCH_TYPE_FIELD in r}
+    present = {
+        str(r.get(SWITCH_TYPE_FIELD))
+        for key in switch_groups
+        for r in spec[key]
+        if isinstance(r, dict) and SWITCH_TYPE_FIELD in r
+    }
     missing = sorted(t for t in wanted if t not in present)
-    needs_rewrite = any(str(row.get(SWITCH_BITS_FIELD)) != wanted[str(row.get(SWITCH_TYPE_FIELD))]
-                        for key in switch_groups for row in spec[key]
-                        if isinstance(row, dict) and str(row.get(SWITCH_TYPE_FIELD)) in wanted)
+    needs_rewrite = any(
+        str(row.get(SWITCH_BITS_FIELD)) != wanted[str(row.get(SWITCH_TYPE_FIELD))]
+        for key in switch_groups
+        for row in spec[key]
+        if isinstance(row, dict) and str(row.get(SWITCH_TYPE_FIELD)) in wanted
+    )
     if not missing and not needs_rewrite:
         return spec
     out = copy.deepcopy(spec)
@@ -906,8 +1118,12 @@ def serve_switches(spec, reply_id=None):
             if isinstance(row, dict) and str(row.get(SWITCH_TYPE_FIELD)) in wanted:
                 row[SWITCH_BITS_FIELD] = wanted[str(row.get(SWITCH_TYPE_FIELD))]
         for stype in missing:
-            out.setdefault(key, []).append({SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: wanted[stype]})
+            out.setdefault(key, []).append(
+                {SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: wanted[stype]}
+            )
     return out
+
+
 def serve_home_badges(spec):
     """Rewrite the `merqbE18` `EventBadgeInfo` value in any reply that carries it with the SEASON's badge set.
 
@@ -919,8 +1135,13 @@ def serve_home_badges(spec):
     badges = st.SEASON.badge_string if st.SEASON is not None else ""
     if not isinstance(spec, dict) or not badges:
         return spec
-    targets = [row for rows in spec.values() if isinstance(rows, list) for row in rows
-               if isinstance(row, dict) and "merqbE18" in row]
+    targets = [
+        row
+        for rows in spec.values()
+        if isinstance(rows, list)
+        for row in rows
+        if isinstance(row, dict) and "merqbE18" in row
+    ]
     if not targets or all(str(row["merqbE18"]) == badges for row in targets):
         return spec
     out = copy.deepcopy(spec)
@@ -931,6 +1152,8 @@ def serve_home_badges(spec):
             if isinstance(row, dict) and "merqbE18" in row:
                 row["merqbE18"] = badges
     return out
+
+
 def _mail_receipt_ids(raw) -> list:
     """`Qe02W7rX` is `mailId:2,mailId:2,…` (docs/notes/mailbox.md §4): take the id before each `:`."""
     ids = []
@@ -939,6 +1162,8 @@ def _mail_receipt_ids(raw) -> list:
         if part:
             ids.append(part.split(":", 1)[0])
     return ids
+
+
 def _request_obj(plaintext):
     """The decrypted request body as a dict. `plaintext` is JSON **text** with a trailing manual-pad byte, so
     `raw_decode` is used rather than a fixed pad `rstrip` (see `mission_id_from` for why that was wrong)."""
@@ -951,7 +1176,11 @@ def _request_obj(plaintext):
         return obj if isinstance(obj, dict) else {}
     except Exception:  # noqa: BLE001
         return {}
+
+
 _LOGIN_CALENDAR: dict = {}
+
+
 def login_calendar() -> dict:
     """`{"YYYY-Mon": {"banner": ..., "days": {"1": {...}}}}`, loaded once."""
     if not _LOGIN_CALENDAR:
@@ -960,6 +1189,8 @@ def login_calendar() -> dict:
             with open(path, encoding="utf-8") as fh:
                 _LOGIN_CALENDAR.update(json.load(fh).get("months") or {})
     return _LOGIN_CALENDAR
+
+
 def _login_bonus_month() -> tuple[str, str]:
     """The month to serve, and why: the SEASON's own month when we hold a table for it, else `LOGIN_MONTH`.
 
@@ -971,8 +1202,13 @@ def _login_bonus_month() -> tuple[str, str]:
     if wanted and wanted in login_calendar():
         return wanted, "season"
     if wanted:
-        return LOGIN_MONTH, f"season {st.SEASON.key!r} selects {wanted}, no table for it"
+        return (
+            LOGIN_MONTH,
+            f"season {st.SEASON.key!r} selects {wanted}, no table for it",
+        )
     return LOGIN_MONTH, "default"
+
+
 def serve_login_bonus(spec, reply_id):
     """Answer `LoginBonusRequest` (`vw9RP3i4`) with the selected month's 28 days, from the player's counter.
 
@@ -993,14 +1229,21 @@ def serve_login_bonus(spec, reply_id):
     entry = login_calendar().get(month) or {}
     days = entry.get("days") or {}
     if not days:
-        _note(f"login bonus: no calendar for {month!r} in login_calendar.json -- reply left as loaded")
+        _note(
+            f"login bonus: no calendar for {month!r} in login_calendar.json -- reply left as loaded"
+        )
         return spec
     today = time.strftime("%Y-%m-%d")
-    bonus = State.player.data.get('login_bonus') or {}
+    bonus = State.player.data.get("login_bonus") or {}
     # Preserve already-issued rewards from saves written before local receipts.
-    if (bonus.get('last_advance') and 'issued_rewards' not in bonus
-            and State.player.mode != 'frozen'):
-        bonus['issued_rewards'] = {str(bonus['last_advance'])[:7]: int(bonus.get('day', 0))}
+    if (
+        bonus.get("last_advance")
+        and "issued_rewards" not in bonus
+        and State.player.mode != "frozen"
+    ):
+        bonus["issued_rewards"] = {
+            str(bonus["last_advance"])[:7]: int(bonus.get("day", 0))
+        }
         State.player.dirty = True
     reached = State.player.advance_login_bonus(month, today, 28)
     month_no = str(_MONTH_NO.get(month.split("-")[-1], 0))
@@ -1009,20 +1252,32 @@ def serve_login_bonus(spec, reply_id):
         item = days.get(str(day))
         if not item:
             continue
-        rows.append({
-            "LcWVnqNz": month_no,                    # loginMonth: only drives the month-change popup
-            "ifYhsWM8": str(day),                    # loginDay: the LAYOUT KEY (`item_frame_off_small_<day>`)
-            "tL6G9egd": str(item["id"]),            # itemID
-            "YWF08vZS": str(item["type"]),          # itemType (storage enum)
-            "5GNDIwPX": str(item["count"]),         # itemQuantity
-            "6tSP4s8J": "1" if day <= reached else "0",
-        })
+        rows.append(
+            {
+                "LcWVnqNz": month_no,  # loginMonth: only drives the month-change popup
+                "ifYhsWM8": str(
+                    day
+                ),  # loginDay: the LAYOUT KEY (`item_frame_off_small_<day>`)
+                "tL6G9egd": str(item["id"]),  # itemID
+                "YWF08vZS": str(item["type"]),  # itemType (storage enum)
+                "5GNDIwPX": str(item["count"]),  # itemQuantity
+                "6tSP4s8J": "1" if day <= reached else "0",
+            }
+        )
     spec = dict(spec)
     spec["f5bA4wFx"] = rows
     spec["DM63p52N"] = [{"lO28ROQ0": LOGIN_BANNER}]
-    _note(f"login bonus: {month} ({why}) day {reached}/28, {len(rows)} rows + banner {LOGIN_BANNER}"
-          + ("" if len(rows) == 28 else f" -- {28 - len(rows)} day(s) have no resolvable reward"))
+    _note(
+        f"login bonus: {month} ({why}) day {reached}/28, {len(rows)} rows + banner {LOGIN_BANNER}"
+        + (
+            ""
+            if len(rows) == 28
+            else f" -- {28 - len(rows)} day(s) have no resolvable reward"
+        )
+    )
     return spec
+
+
 def serve_mail(spec, reply_id, plaintext):
     """The mailbox is server-authoritative.
 
@@ -1066,6 +1321,8 @@ def serve_mail(spec, reply_id, plaintext):
         out.update(State.player.currency_groups())
         return out
     return spec
+
+
 def deliver_login_mail(spec, reply_id):
     """The daily-login award lands in the in-box.
 
@@ -1096,24 +1353,36 @@ def deliver_login_mail(spec, reply_id):
         return spec
     day, it = active
     try:
-        reward = [(int(it.get("YWF08vZS", 0)), int(it.get("tL6G9egd", 0)), int(it.get("5GNDIwPX", 1)))]
+        reward = [
+            (
+                int(it.get("YWF08vZS", 0)),
+                int(it.get("tL6G9egd", 0)),
+                int(it.get("5GNDIwPX", 1)),
+            )
+        ]
     except (TypeError, ValueError):
         return spec
-    bonus = State.player.data.get('login_bonus') or {}
-    today = str(bonus.get('last_advance') or '')
-    if not today or State.player.mode == 'frozen':
+    bonus = State.player.data.get("login_bonus") or {}
+    today = str(bonus.get("last_advance") or "")
+    if not today or State.player.mode == "frozen":
         return spec
     period = today[:7]
-    issued = bonus.setdefault('issued_rewards', {})
+    issued = bonus.setdefault("issued_rewards", {})
     if int(issued.get(period, 0)) >= day:
         return spec
-    mail_id = str(900000000000 + int(period.replace('-', '')) * 100 + day)
-    delivered = State.player.deliver_mail("SG_DAILY_LOGIN_TITLE", reward, mail_id=mail_id,
-                                         message=str(day), daily_login=True)
+    mail_id = str(900000000000 + int(period.replace("-", "")) * 100 + day)
+    delivered = State.player.deliver_mail(
+        "SG_DAILY_LOGIN_TITLE",
+        reward,
+        mail_id=mail_id,
+        message=str(day),
+        daily_login=True,
+    )
     if delivered is not None:
         issued[period] = day
         State.player.dirty = True
     return spec
+
 
 def deliver_anniversary_ticket(spec, reply_id):
     """One 8th-anniversary ticket per calendar day, delivered as an ORDINARY mailbox entry.
@@ -1134,8 +1403,12 @@ def deliver_anniversary_ticket(spec, reply_id):
     `MailDetailScene::setLayoutMessage` reads the field DIRECTLY (`ldr w8,[mail+0x68]; cmp #1; b.ne skip`) with
     no accessor, so a mail without it shows neither the reward list nor the Receive button.
     """
-    if (not ANNIVERSARY_TICKET or reply_id not in ANNIVERSARY_TICKET_CARRIER.split(",")
-            or State.player is None or not isinstance(spec, dict)):
+    if (
+        not ANNIVERSARY_TICKET
+        or reply_id not in ANNIVERSARY_TICKET_CARRIER.split(",")
+        or State.player is None
+        or not isinstance(spec, dict)
+    ):
         return spec
     day = time.strftime("%Y%m%d")
     if not day.isdigit():
@@ -1151,8 +1424,10 @@ def deliver_anniversary_ticket(spec, reply_id):
         [(ANNIVERSARY_TICKET_TYPE, ANNIVERSARY_TICKET_ITEM, ANNIVERSARY_TICKET_COUNT)],
         mail_id=str(910000000000 + int(day)),
         message="A 10+1 summon ticket for the 8th anniversary. Spend it on the 8th Anniversary "
-                "10+1 Ticket Summon.",
-        icon_type=2, attach_type=1)
+        "10+1 Ticket Summon.",
+        icon_type=2,
+        attach_type=1,
+    )
     return spec
 
 
@@ -1166,6 +1441,8 @@ def deliver_anniversary_ticket(spec, reply_id):
 #   * the AUTHORED fresh-account welcome grant (SW-99), the only invented numbers, labelled at their home.
 
 _CATCHUP: dict = {}
+
+
 def catchup_bonus() -> dict:
     """`server/catchup_bonus.json`, loaded once (the same lazy pattern as `login_calendar`)."""
     if not _CATCHUP:
@@ -1175,7 +1452,9 @@ def catchup_bonus() -> dict:
                 with open(path, encoding="utf-8") as fh:
                     _CATCHUP.update(json.load(fh))
             except (OSError, ValueError) as exc:  # noqa: BLE001
-                _note(f"catchup: {path} unreadable ({exc!r}) -- no catch-up schedule served")
+                _note(
+                    f"catchup: {path} unreadable ({exc!r}) -- no catch-up schedule served"
+                )
     return _CATCHUP
 
 
@@ -1193,14 +1472,19 @@ def _catchup_plan() -> dict:
     cid = str(season.sp_campaign_id or "")
     campaign = ((book.get("sp_campaigns") or {}).get("campaigns") or {}).get(cid) or {}
     if cid and not campaign:
-        _note(f"catchup: season {season.key!r} names campaign {cid!r}, which is not in catchup_bonus.json "
-              f"-- ignored (a season selects ids, it does not create them)")
+        _note(
+            f"catchup: season {season.key!r} names campaign {cid!r}, which is not in catchup_bonus.json "
+            f"-- ignored (a season selects ids, it does not create them)"
+        )
         cid = ""
-    return {"ladder": bool(season.login_bonus.get("total_ladder")) and bool(book.get("total_ladder")),
-            "campaign": cid,
-            "days": int(campaign.get("days") or 0),
-            "rewards": campaign.get("rewards") or {},
-            "welcome": dict(season.welcome)}
+    return {
+        "ladder": bool(season.login_bonus.get("total_ladder"))
+        and bool(book.get("total_ladder")),
+        "campaign": cid,
+        "days": int(campaign.get("days") or 0),
+        "rewards": campaign.get("rewards") or {},
+        "welcome": dict(season.welcome),
+    }
 
 
 def _ymd_now() -> tuple[str, str]:
@@ -1214,8 +1498,10 @@ def _ymd_now() -> tuple[str, str]:
     """
     now = time.gmtime()
     end = time.gmtime(time.time() + 365 * 86400)
-    return (f"{now.tm_year:04d}{now.tm_mon:02d}{now.tm_mday:02d}",
-            f"{end.tm_year:04d}{end.tm_mon:02d}{end.tm_mday:02d}")
+    return (
+        f"{now.tm_year:04d}{now.tm_mon:02d}{now.tm_mday:02d}",
+        f"{end.tm_year:04d}{end.tm_mon:02d}{end.tm_mday:02d}",
+    )
 
 
 def _parse_reward(text: str) -> list:
@@ -1304,17 +1590,19 @@ def _quest_index() -> dict:
         return _QUEST_INDEX
     mst = MST_DIR
     titles = {}
-    for name in ('F_TEXT_PANEL_QUEST_NAME.ndjson', 'F_TEXT_SPCHALLENGE.ndjson'):
+    for name in ("F_TEXT_PANEL_QUEST_NAME.ndjson", "F_TEXT_SPCHALLENGE.ndjson"):
         try:
-            with open(os.path.join(TEXT_DIR, name), encoding='utf-8') as source:
+            with open(os.path.join(TEXT_DIR, name), encoding="utf-8") as source:
                 for line in source:
                     text = json.loads(line)
-                    if text.get('v') and '_NAME_' in text.get('key', ''):
-                        titles[text['key']] = text['v'][0]
+                    if text.get("v") and "_NAME_" in text.get("key", ""):
+                        titles[text["key"]] = text["v"][0]
         except OSError:
             pass
-    for family, fn in (("spchallenge", "F_SP_CHALLENGE_MST.ndjson"),
-                       ("panelquest", "F_PANEL_QUEST_MST.ndjson")):
+    for family, fn in (
+        ("spchallenge", "F_SP_CHALLENGE_MST.ndjson"),
+        ("panelquest", "F_PANEL_QUEST_MST.ndjson"),
+    ):
         path = os.path.join(mst, fn)
         if not os.path.isfile(path):
             _note(f"progress: {path} is missing -- no {family} quests can be scored")
@@ -1339,15 +1627,35 @@ def _quest_index() -> dict:
                     mx = int(row.get("oz5Vt6AR", 0) or 0)
                 except (TypeError, ValueError):
                     mx = 0
-                _QUEST_INDEX[qid] = {"family": family, "schedule": str(row.get("zF6QIY2r", "")),
-                                     "cond": cond, "param": param.strip(), "max": mx}
-                if cond in ('24', '25'):
-                    prefix = 'MST_SPCHALLENGE_NAME_' if family == 'spchallenge' else 'MST_PANEL_QUEST_NAME_'
-                    title = str(titles.get(prefix + qid) or row.get('G4L0YIB2') or '').lower()
-                    _QUEST_INDEX[qid]['chain'] = (
-                        'element' if cond == '25' or 'element chain' in title else 'all',
-                        'turn' if any(s in title for s in ('1 turn', 'one turn', '1ターン', '１ターン')) else
-                        'battle' if 'in a quest' in title else 'total')
+                _QUEST_INDEX[qid] = {
+                    "family": family,
+                    "schedule": str(row.get("zF6QIY2r", "")),
+                    "cond": cond,
+                    "param": param.strip(),
+                    "max": mx,
+                }
+                if cond in ("24", "25"):
+                    prefix = (
+                        "MST_SPCHALLENGE_NAME_"
+                        if family == "spchallenge"
+                        else "MST_PANEL_QUEST_NAME_"
+                    )
+                    title = str(
+                        titles.get(prefix + qid) or row.get("G4L0YIB2") or ""
+                    ).lower()
+                    _QUEST_INDEX[qid]["chain"] = (
+                        "element"
+                        if cond == "25" or "element chain" in title
+                        else "all",
+                        "turn"
+                        if any(
+                            s in title
+                            for s in ("1 turn", "one turn", "1ターン", "１ターン")
+                        )
+                        else "battle"
+                        if "in a quest" in title
+                        else "total",
+                    )
     return _QUEST_INDEX
 
 
@@ -1384,7 +1692,9 @@ def _quest_matches(action: str, meta: dict, cleared_mission) -> bool:
         return True
     if not cleared_mission:
         return False
-    return str(cleared_mission) in {p.strip() for p in param.split(PROGRESS_PARAM_LIST_SEP) if p.strip()}
+    return str(cleared_mission) in {
+        p.strip() for p in param.split(PROGRESS_PARAM_LIST_SEP) if p.strip()
+    }
 
 
 def _daily_quests_for_action(action, player) -> list:
@@ -1406,7 +1716,13 @@ def _daily_quests_for_action(action, player) -> list:
         quest = daily_quest_by_id().get(str(qid))
         if not quest or str(quest.get("action") or "") != str(action):
             continue
-        out.append((player.daily_progress_key(qid, day), str(qid), int(quest.get("target") or 0)))
+        out.append(
+            (
+                player.daily_progress_key(qid, day),
+                str(qid),
+                int(quest.get("target") or 0),
+            )
+        )
     return out
 
 
@@ -1438,28 +1754,52 @@ def score_quest_action(code, amount=1, param=None, *, best=False):
     player = State.player
     params = param if isinstance(param, tuple) else (param,)
     for qid, meta in _quest_index().items():
-        if meta['cond'] != str(code) or not any(_quest_matches('', meta, value) for value in params):
+        if meta["cond"] != str(code) or not any(
+            _quest_matches("", meta, value) for value in params
+        ):
             continue
-        key = _progress_key(meta['family'], meta['schedule'], qid)
+        key = _progress_key(meta["family"], meta["schedule"], qid)
         gain = amount - player.progress_value(key) if best else amount
         if gain > 0:
-            player.bump_progress(key, gain, cap=meta['max'] or None, what=f'condition {code} -> {qid}')
+            player.bump_progress(
+                key, gain, cap=meta["max"] or None, what=f"condition {code} -> {qid}"
+            )
 
 
 @lru_cache(maxsize=1)
 def _exploration_missions():
     try:
-        with open(os.path.join(TEXT_DIR, 'F_TEXT_MISSION.ndjson'), encoding='utf-8') as source:
-            return {row['key'].rsplit('_', 1)[-1] for row in map(json.loads, source)
-                    if row.get('v') and str(row['v'][0]).lower().endswith(' - exploration')}
+        with open(
+            os.path.join(TEXT_DIR, "F_TEXT_MISSION.ndjson"), encoding="utf-8"
+        ) as source:
+            return {
+                row["key"].rsplit("_", 1)[-1]
+                for row in map(json.loads, source)
+                if row.get("v") and str(row["v"][0]).lower().endswith(" - exploration")
+            }
     except OSError:
         return set()
 
 
 # Daily-quest actions scored by `score_daily` from their own handlers rather than by a PROGRESS_REQUESTS entry.
-DAILY_SCORED_ELSEWHERE = frozenset({
-    'exploration_clear', 'story_clear', 'vortex_clear', 'gil_earn', 'friend_gift', 'no_ko_clear', 'lb_use',
-    'magic_use', 'esper_use', 'trust_up', 'level_up', 'unit_fuse', 'expedition_finish', 'arena_win'})
+DAILY_SCORED_ELSEWHERE = frozenset(
+    {
+        "exploration_clear",
+        "story_clear",
+        "vortex_clear",
+        "gil_earn",
+        "friend_gift",
+        "no_ko_clear",
+        "lb_use",
+        "magic_use",
+        "esper_use",
+        "trust_up",
+        "level_up",
+        "unit_fuse",
+        "expedition_finish",
+        "arena_win",
+    }
+)
 
 
 def score_daily(action: str, amount: int = 1, player=None) -> None:
@@ -1469,10 +1809,16 @@ def score_daily(action: str, amount: int = 1, player=None) -> None:
         return
     hit = _daily_quests_for_action(action, player)
     for key, qid, target in hit:
-        player.bump_progress(key, amount, cap=target or None, what=f"{action} -> daily quest {qid}")
+        player.bump_progress(
+            key, amount, cap=target or None, what=f"{action} -> daily quest {qid}"
+        )
     if hit:
-        _note("progress: " + action + " -> daily quest(s) "
-              + ", ".join(f"{qid}={player.progress_value(k)}/{t}" for k, qid, t in hit))
+        _note(
+            "progress: "
+            + action
+            + " -> daily quest(s) "
+            + ", ".join(f"{qid}={player.progress_value(k)}/{t}" for k, qid, t in hit)
+        )
 
 
 def mission_daily_actions(mission_id) -> list:
@@ -1481,16 +1827,19 @@ def mission_daily_actions(mission_id) -> list:
     (`F_WORLD_MST.dw2nvP3r` = 1) as `story_clear`; one in the Vortex or story-event worlds (2, 3) as
     `vortex_clear`. An exploration can count twice (e.g. a Vortex exploration is also a Vortex clear)."""
     from player_state import _load_ndjson, mission_row
+
     out = []
     mid = str(mission_id)
     if mid in _exploration_missions():
-        out.append('exploration_clear')
-    world = _load_ndjson('F_WORLD_MST.ndjson', '9Pb24aSy').get((mission_row(mid) or {}).get('9Pb24aSy'), {})
-    kind = str(world.get('dw2nvP3r') or '')
-    if kind == '1':
-        out.append('story_clear')
-    elif kind in ('2', '3'):
-        out.append('vortex_clear')
+        out.append("exploration_clear")
+    world = _load_ndjson("F_WORLD_MST.ndjson", "9Pb24aSy").get(
+        (mission_row(mid) or {}).get("9Pb24aSy"), {}
+    )
+    kind = str(world.get("dw2nvP3r") or "")
+    if kind == "1":
+        out.append("story_clear")
+    elif kind in ("2", "3"):
+        out.append("vortex_clear")
     return out
 
 
@@ -1501,79 +1850,126 @@ def score_completed_quest_mission(plaintext):
     from player_state import mission_row, unit_mst
 
     ctx = mission_result_from(plaintext)
-    mid = ctx.get('mission_id')
-    if ctx['cleared'] is not True or not claim_quest_progress(State.player, mid):
+    mid = ctx.get("mission_id")
+    if ctx["cleared"] is not True or not claim_quest_progress(State.player, mid):
         return False
-    score_quest_action('15', param=mid)
-    score_quest_action('42', param=mid)
+    score_quest_action("15", param=mid)
+    score_quest_action("42", param=mid)
     for daily in mission_daily_actions(mid):
         score_daily(daily)
     if mid in _exploration_missions():
-        score_quest_action('48')
-    if (mission_row(mid) or {}).get('uv60hgDW') == '906':  # Original Room of Recollection area.
-        score_quest_action('47')
-    stats = [ctx['max_parameters'].get(str(index), 0) for index in range(1, 7)]
+        score_quest_action("48")
+    if (mission_row(mid) or {}).get(
+        "uv60hgDW"
+    ) == "906":  # Original Room of Recollection area.
+        score_quest_action("47")
+    stats = [ctx["max_parameters"].get(str(index), 0) for index in range(1, 7)]
     # sgBaseMissionEndRequest serializes UnitInfoBase totals for each
     # party member as instance-master@HP:MP:ATK:DEF:MAG:SPR.
-    for entry in str(ctx['party_history'].get('UerDbZzt') or '').split(','):
-        _, separator, packed = entry.partition('@')
-        values = packed.split('@', 1)[0].split(':')
-        if separator and len(values) == len(stats) and all(v.isascii() and v.isdigit() for v in values):
+    for entry in str(ctx["party_history"].get("UerDbZzt") or "").split(","):
+        _, separator, packed = entry.partition("@")
+        values = packed.split("@", 1)[0].split(":")
+        if (
+            separator
+            and len(values) == len(stats)
+            and all(v.isascii() and v.isdigit() for v in values)
+        ):
             stats = [max(before, int(value)) for before, value in zip(stats, values)]
     for index, value in enumerate(stats, 1):
-        score_quest_action('43', value, str(index), best=True)
+        score_quest_action("43", value, str(index), best=True)
     # "Go on a quest with a friend!" (code 17): a helper named in the end request, or the one recorded when
     # the mission was loaded (exvius_repeat.observe_load).
     from exvius_repeat import attempt_helper, helper_from_request
-    if ctx.get('helper_master') or helper_from_request(plaintext) or attempt_helper(State.player, mid):
-        score_quest_action('17')
-    def metric(*names):
-        report = ctx.get('achievements', {})
-        return next((int(report[name]) for name in names if str(report.get(name, '')).isdigit()), 0)
 
-    damage = metric('MAX_DAMAGE_TURN', 'DMG_RANK_MAX_DAMAGE_TURN')
-    for code, channel, key, daily in (('23', 'lb', 'LB', 'lb_use'), ('26', 'magic', 'MAGIC', 'magic_use'),
-                                      ('27', 'beasts', 'BEAST', 'esper_use')):
+    if (
+        ctx.get("helper_master")
+        or helper_from_request(plaintext)
+        or attempt_helper(State.player, mid)
+    ):
+        score_quest_action("17")
+
+    def metric(*names):
+        report = ctx.get("achievements", {})
+        return next(
+            (
+                int(report[name])
+                for name in names
+                if str(report.get(name, "")).isdigit()
+            ),
+            0,
+        )
+
+    damage = metric("MAX_DAMAGE_TURN", "DMG_RANK_MAX_DAMAGE_TURN")
+    for code, channel, key, daily in (
+        ("23", "lb", "LB", "lb_use"),
+        ("26", "magic", "MAGIC", "magic_use"),
+        ("27", "beasts", "BEAST", "esper_use"),
+    ):
         counts = _counts(ctx, channel) or {}
-        used = max(sum(counts.values()), metric(f'TOTAL_{key}_USE', f'DMG_RANK_TOTAL_{key}_USE'))
+        used = max(
+            sum(counts.values()),
+            metric(f"TOTAL_{key}_USE", f"DMG_RANK_TOTAL_{key}_USE"),
+        )
         score_quest_action(code, used)
         score_daily(daily, used)
-    if ctx.get('dead_count') == 0:
-        score_daily('no_ko_clear')
-    for element, amount in (_counts(ctx, 'elements') or {}).items():
-        score_quest_action('20', amount, element)
-    for code, amount in (('39', damage), ('50', damage), ('40', metric('TOTAL_DAMAGE', 'DMG_RANK_TOTAL_DAMAGE'))):
+    if ctx.get("dead_count") == 0:
+        score_daily("no_ko_clear")
+    for element, amount in (_counts(ctx, "elements") or {}).items():
+        score_quest_action("20", amount, element)
+    for code, amount in (
+        ("39", damage),
+        ("50", damage),
+        ("40", metric("TOTAL_DAMAGE", "DMG_RANK_TOTAL_DAMAGE")),
+    ):
         score_quest_action(code, amount, best=True)
-    turn_chains = {'all': metric('MAX_CHAIN_TURN', 'DMG_RANK_MAX_CHAIN_TURN'),
-                   'element': metric('MAX_ELEMENT_CHAIN_TURN', 'DMG_RANK_MAX_ELEMENT_CHAIN_TURN')}
-    totals = {'all': metric('TOTAL_CHAIN', 'TOTAL_CHAIN_CNT'),
-              'element': metric('TOTAL_ELEMENT_CHAIN', 'TOTAL_ELEMENT_CHAIN_CNT')}
+    turn_chains = {
+        "all": metric("MAX_CHAIN_TURN", "DMG_RANK_MAX_CHAIN_TURN"),
+        "element": metric("MAX_ELEMENT_CHAIN_TURN", "DMG_RANK_MAX_ELEMENT_CHAIN_TURN"),
+    }
+    totals = {
+        "all": metric("TOTAL_CHAIN", "TOTAL_CHAIN_CNT"),
+        "element": metric("TOTAL_ELEMENT_CHAIN", "TOTAL_ELEMENT_CHAIN_CNT"),
+    }
     units = None
     for qid, meta in _quest_index().items():
-        if 'chain' in meta:
-            channel, scope = meta['chain']
-            amount = turn_chains[channel] if scope == 'turn' else max(turn_chains[channel], totals[channel])
-            key = _progress_key(meta['family'], meta['schedule'], qid)
-            gain = amount if scope == 'total' else amount - State.player.progress_value(key)
+        if "chain" in meta:
+            channel, scope = meta["chain"]
+            amount = (
+                turn_chains[channel]
+                if scope == "turn"
+                else max(turn_chains[channel], totals[channel])
+            )
+            key = _progress_key(meta["family"], meta["schedule"], qid)
+            gain = (
+                amount
+                if scope == "total"
+                else amount - State.player.progress_value(key)
+            )
             if gain > 0:
-                State.player.bump_progress(key, gain, cap=meta['max'] or None, what=f'chain -> {qid}')
-        if meta['cond'] not in ('70', '76', '77'):
+                State.player.bump_progress(
+                    key, gain, cap=meta["max"] or None, what=f"chain -> {qid}"
+                )
+        if meta["cond"] not in ("70", "76", "77"):
             continue
-        target, _, value = meta['param'].partition(':')
+        target, _, value = meta["param"].partition(":")
         if target != mid or not value.isdigit():
             continue
         if units is None:
             units = _party(ctx)
-        if meta['cond'] == '70':
-            done = units and all(value in (unit_mst(u['master_id']) or {}).get('GPUkhv72', '').split(',')
-                                 for u in units)
-        elif meta['cond'] == '76':
-            done = ctx.get('turns') is not None and ctx['turns'] <= int(value)
+        if meta["cond"] == "70":
+            done = units and all(
+                value in (unit_mst(u["master_id"]) or {}).get("GPUkhv72", "").split(",")
+                for u in units
+            )
+        elif meta["cond"] == "76":
+            done = ctx.get("turns") is not None and ctx["turns"] <= int(value)
         else:
-            done = any(str(u['master_id'])[:-1] == value[:-1] for u in units)
+            done = any(str(u["master_id"])[:-1] == value[:-1] for u in units)
         if done:
-            key = _progress_key(meta['family'], meta['schedule'], qid)
-            State.player.bump_progress(key, 1, cap=meta['max'] or None, what=f'mission clear -> {qid}')
+            key = _progress_key(meta["family"], meta["schedule"], qid)
+            State.player.bump_progress(
+                key, 1, cap=meta["max"] or None, what=f"mission clear -> {qid}"
+            )
     return True
 
 
@@ -1596,18 +1992,26 @@ def apply_progress(spec, reply_id, plaintext=None):
     if State.player is None:
         return spec
     player = State.player
-    action = next((a for a, rids in PROGRESS_REQUESTS.items() if reply_id in rids), None)
+    action = next(
+        (a for a, rids in PROGRESS_REQUESTS.items() if reply_id in rids), None
+    )
     if action == "mission_clear":
         if not score_completed_quest_mission(plaintext):
-            _note('progress: mission clear not scored without a new successful loaded attempt')
+            _note(
+                "progress: mission clear not scored without a new successful loaded attempt"
+            )
             action = None
-    if action and action != 'mission_clear':
+    if action and action != "mission_clear":
         hit = _satisfied_quests(action)
         moved = []
         for key, qid, meta in hit:
             before = player.progress_value(key)
-            after = player.bump_progress(key, 1, cap=meta["max"] or None,
-                                         what=f"{action} -> {qid} ({meta['family']}/{meta['schedule']})")
+            after = player.bump_progress(
+                key,
+                1,
+                cap=meta["max"] or None,
+                what=f"{action} -> {qid} ({meta['family']}/{meta['schedule']})",
+            )
             if after != before:
                 moved.append(f"{qid}={after}/{meta['max']}")
         if moved:
@@ -1616,18 +2020,31 @@ def apply_progress(spec, reply_id, plaintext=None):
             # line in the log on every single battle, and the line that matters ("this quest ticked") would
             # be invisible inside it. The count is always printed, so nothing is hidden by the cap.
             shown = moved[:8]
-            _note(f"progress: {action} moved {len(moved)} of {len(hit)} quest counter(s): "
-                  + ", ".join(shown) + (f" … (+{len(moved) - len(shown)} more)" if len(moved) > len(shown) else ""))
+            _note(
+                f"progress: {action} moved {len(moved)} of {len(hit)} quest counter(s): "
+                + ", ".join(shown)
+                + (
+                    f" … (+{len(moved) - len(shown)} more)"
+                    if len(moved) > len(shown)
+                    else ""
+                )
+            )
     # The DAILY QUEST's half of the same fact. Its join key is the ACTION, not a condition code: the row has
     # no `Pzn5h0Ga` column at all, and what the player must do is written in the row's shipped TEXT
     # ("Send gifts to 5 friends"). One action therefore scores both families from one store -- the reason
     # `quest_progress` is a single table and not one per feature.
     dq_hit = _daily_quests_for_action(action, player)
     for key, qid, target in dq_hit:
-        player.bump_progress(key, 1, cap=target or None, what=f"{action} -> daily quest {qid}")
+        player.bump_progress(
+            key, 1, cap=target or None, what=f"{action} -> daily quest {qid}"
+        )
     if dq_hit:
-        _note("progress: " + str(action) + " -> daily quest(s) "
-              + ", ".join(f"{qid}={player.progress_value(k)}/{t}" for k, qid, t in dq_hit))
+        _note(
+            "progress: "
+            + str(action)
+            + " -> daily quest(s) "
+            + ", ".join(f"{qid}={player.progress_value(k)}/{t}" for k, qid, t in dq_hit)
+        )
     # The SP-challenge arm that USED to be here is GONE, deliberately (audit 2026-09-27). It was a second
     # writer of `oz5Vt6AR`/`Ag8bisM0`/`QCLs6SV8` for the same three columns `sp_challenge_info_rows`
     # already derives -- from the identical `player_progress()` call -- and because it agreed exactly,
@@ -1652,8 +2069,13 @@ def apply_progress(spec, reply_id, plaintext=None):
             mx = meta["max"]
             r[PQ_PROGRESS] = str(val)
             r[PQ_CLEAR] = "1" if (mx and val >= mx) else "0"
-            r[PQ_REWARD_FLAG] = "1" if player.progress_value(
-                _progress_key("claimed", meta["schedule"], qid)) else "0"
+            r[PQ_REWARD_FLAG] = (
+                "1"
+                if player.progress_value(
+                    _progress_key("claimed", meta["schedule"], qid)
+                )
+                else "0"
+            )
     # The DAILY QUEST rows are projected by `serve_daily_quest` itself, which is their SINGLE writer: it builds
     # the row and sets `DQ_CURRENT` from the same counters in the same place. This step used to write
     # `DQ_CURRENT` a second time, which is harmless while the two formulas agree and a silent divergence the
@@ -1700,7 +2122,11 @@ def claim_panel_quest(spec, reply_id, plaintext=None):
     player = State.player
     claims = _request_obj(plaintext).get(PANEL_QUEST_CLAIM_GROUP) if plaintext else None
     if not isinstance(claims, list) or not claims:
-        _note("panel quest claim: no " + PANEL_QUEST_CLAIM_GROUP + " triples in the request -- nothing claimed")
+        _note(
+            "panel quest claim: no "
+            + PANEL_QUEST_CLAIM_GROUP
+            + " triples in the request -- nothing claimed"
+        )
         return spec
     index = _quest_index()
     out, paid, refused = [], [], []
@@ -1709,7 +2135,7 @@ def claim_panel_quest(spec, reply_id, plaintext=None):
             continue
         qid = str(c.get(PQ_QUEST_ID, ""))
         meta = index.get(qid)
-        if not meta or meta['family'] != 'panelquest':
+        if not meta or meta["family"] != "panelquest":
             refused.append(f"{qid}: not a shipped quest")
             continue
         done = player_progress(qid, meta)
@@ -1717,12 +2143,17 @@ def claim_panel_quest(spec, reply_id, plaintext=None):
             refused.append(f"{qid}: not cleared ({done}/{meta['max']})")
             continue
         ckey = _progress_key("claimed", meta["schedule"], qid)
-        row = {"fK3W9qYA": str(c.get("fK3W9qYA", meta["schedule"])),
-               "zF6QIY2r": str(c.get("zF6QIY2r", meta["schedule"])),
-               "V36ygRYs": qid, "oz5Vt6AR": str(done), "Ag8bisM0": "1", "QCLs6SV8": "1"}
+        row = {
+            "fK3W9qYA": str(c.get("fK3W9qYA", meta["schedule"])),
+            "zF6QIY2r": str(c.get("zF6QIY2r", meta["schedule"])),
+            "V36ygRYs": qid,
+            "oz5Vt6AR": str(done),
+            "Ag8bisM0": "1",
+            "QCLs6SV8": "1",
+        }
         if player.progress_value(ckey):
             out.append(row)
-            continue                                    # already claimed: echo, do not pay again
+            continue  # already claimed: echo, do not pay again
         reward = _quest_reward(qid)
         if not reward or not all(player._can_credit(item) for item in reward):
             refused.append(f"{qid}: reward cannot be credited")
@@ -1731,10 +2162,17 @@ def claim_panel_quest(spec, reply_id, plaintext=None):
         if len(credited) != len(reward):
             # Never report a payment that did not happen: the count is the CREDITED rows, not the parsed
             # ones, so a routing or shape error shows up as a shortfall instead of a silent success.
-            refused.append(f"{qid}: only {len(credited)}/{len(reward)} reward row(s) creditable")
+            refused.append(
+                f"{qid}: only {len(credited)}/{len(reward)} reward row(s) creditable"
+            )
             continue
-        player.bump_progress(ckey, 1, cap=1, what=f"claim {qid} ({meta['family']}/{meta['schedule']})")
-        paid.append(f"{qid}: " + ", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited))
+        player.bump_progress(
+            ckey, 1, cap=1, what=f"claim {qid} ({meta['family']}/{meta['schedule']})"
+        )
+        paid.append(
+            f"{qid}: "
+            + ", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited)
+        )
         out.append(row)
     # The FULL row set, not just the claimed rows: `onReadStarted` clears the client's shared list on
     # arrival and no wire token can prevent it, so a one-row reply un-clears the rest of the schedule on
@@ -1747,10 +2185,13 @@ def claim_panel_quest(spec, reply_id, plaintext=None):
     elif out:
         spec[PANEL_QUEST_INFO_TAG] = out
     spec.setdefault("LhVz6aD2", [{}])
-    _note("panel quest claim: " + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
-          + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else "")
-          + f"; {len(spec.get(PANEL_QUEST_INFO_TAG) or [])} refreshed row(s) returned"
-          + (f" ({len(out)} just claimed)" if out else ""))
+    _note(
+        "panel quest claim: "
+        + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
+        + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else "")
+        + f"; {len(spec.get(PANEL_QUEST_INFO_TAG) or [])} refreshed row(s) returned"
+        + (f" ({len(out)} just claimed)" if out else "")
+    )
     return spec
 
 
@@ -1770,11 +2211,14 @@ def _quest_reward(quest_id: str) -> list:
                         # without a "kind" key, and a tuple row is skipped SILENTLY -- which is how the
                         # first claim test reported "paid" while the reward went nowhere.
                         from exvius_rewards import parse
+
                         rewards = []
-                        for entry in str(row.get('dX6cor8j') or '').split(','):
-                            if len(entry.split(':')) == 2:
-                                rewards.extend({'kind': k, 'id': i, 'count': c}
-                                               for k, i, c in _parse_reward(entry))
+                        for entry in str(row.get("dX6cor8j") or "").split(","):
+                            if len(entry.split(":")) == 2:
+                                rewards.extend(
+                                    {"kind": k, "id": i, "count": c}
+                                    for k, i, c in _parse_reward(entry)
+                                )
                             elif entry:
                                 rewards.extend(parse(entry))
                         return rewards
@@ -1790,6 +2234,7 @@ def _quest_reward(quest_id: str) -> list:
 # ids, names and details come from `server/daily_quests.json` (generated from the three shipped
 # localized-text tables), the SELECTION is the season's, and the progress is the shared `quest_progress`
 # store. The full derivation and every address are in `docs/notes/daily_quests.md`.
+
 
 def daily_quest_catalogue() -> dict:
     """`server/daily_quests.json`, loaded once. `{}` if it is missing -- and SAYS so.
@@ -1807,15 +2252,21 @@ def daily_quest_catalogue() -> dict:
             doc = json.load(fh)
         _DQ_CATALOGUE = doc if isinstance(doc, dict) else {}
     except (OSError, ValueError) as exc:  # noqa: BLE001
-        _note(f"daily quest: {path} unreadable ({exc!r}) -- run harness/gen_daily_quests.py")
+        _note(
+            f"daily quest: {path} unreadable ({exc!r}) -- run harness/gen_daily_quests.py"
+        )
         _DQ_CATALOGUE = {}
     if _DQ_CATALOGUE and not _DQ_CATALOGUE.get("quests"):
         _note("daily quest: the catalogue has no `quests` -- nothing can be served")
     import daily_custom
+
     if _DQ_CATALOGUE and daily_custom.enabled() and daily_custom.quests():
         # Custom daily quests (daily_custom.py, 2026-11-07): their rows and pools join the shipped ones.
-        _DQ_CATALOGUE = dict(_DQ_CATALOGUE, pools={**(_DQ_CATALOGUE.get("pools") or {}), **daily_custom.pools()},
-                             quests=list(_DQ_CATALOGUE.get("quests") or []) + daily_custom.quests())
+        _DQ_CATALOGUE = dict(
+            _DQ_CATALOGUE,
+            pools={**(_DQ_CATALOGUE.get("pools") or {}), **daily_custom.pools()},
+            quests=list(_DQ_CATALOGUE.get("quests") or []) + daily_custom.quests(),
+        )
     return _DQ_CATALOGUE
 
 
@@ -1827,32 +2278,47 @@ def _daily_reward_full(quest: dict, day: str = "") -> str:
     (daily_custom.py), else EXVIUS_DAILY_QUEST_LAPIS, else the row's own."""
     if quest.get("custom"):
         import daily_custom
+
         return daily_custom.reward(quest, day or time.strftime(DAILY_QUEST_DAY_FORMAT))
     from lapis_economy import daily_quest_lapis
-    return f"50:1:{daily_quest_lapis()}" if daily_quest_lapis() else str(quest.get("reward_info") or "")
+
+    return (
+        f"50:1:{daily_quest_lapis()}"
+        if daily_quest_lapis()
+        else str(quest.get("reward_info") or "")
+    )
 
 
 def _daily_reward_info(quest: dict, day: str = "") -> str:
     """What the row draws: kind:id:count, with Lapis AFTER the multiplier, because that is what the claim
     pays (2026-11-07; the row used to show the base amount, a fifth of what was credited)."""
     import daily_custom
+
     return daily_custom.show(_daily_reward_full(quest, day))
 
 
 def _daily_reward_grant(quest: dict, day: str = "") -> list:
     """The claim's reward rows, Lapis already multiplied (grant them with the multiplier skipped)."""
     import daily_custom
+
     text = _daily_reward_full(quest, day)
     if quest.get("custom"):
         return daily_custom.grant(text)
     from lapis_economy import earned
-    return [{"kind": k, "id": i, "count": earned(c) if int(k) == 50 else c} for k, i, c in _parse_reward(text)]
+
+    return [
+        {"kind": k, "id": i, "count": earned(c) if int(k) == 50 else c}
+        for k, i, c in _parse_reward(text)
+    ]
 
 
 def daily_quest_by_id() -> dict:
     """`{id: row}` from the catalogue. Built on demand (the catalogue itself is cached)."""
-    return {str(q.get("id")): q for q in (daily_quest_catalogue().get("quests") or [])
-            if isinstance(q, dict) and q.get("id")}
+    return {
+        str(q.get("id")): q
+        for q in (daily_quest_catalogue().get("quests") or [])
+        if isinstance(q, dict) and q.get("id")
+    }
 
 
 def _daily_quest_plan() -> dict:
@@ -1874,14 +2340,19 @@ def _daily_quest_plan() -> dict:
         except AttributeError:
             pass
     if plan is None:
-        plan = {"pools": list(DAILY_QUEST_DEFAULT_POOLS), "count": int(DAILY_QUEST_DEFAULT_COUNT),
-                "defaulted": True}
+        plan = {
+            "pools": list(DAILY_QUEST_DEFAULT_POOLS),
+            "count": int(DAILY_QUEST_DEFAULT_COUNT),
+            "defaulted": True,
+        }
     import daily_custom
+
     if daily_custom.enabled() and daily_custom.pools():
         # Custom daily quests: their pools join the day's, the count rises, and the pools are taken in a
         # day-shuffled order (one quest per pool), so each day is a different mix.
-        plan["pools"] = list(daily_custom.pools()) + [p for p in plan.get("pools") or []
-                                                      if p not in daily_custom.pools()]
+        plan["pools"] = list(daily_custom.pools()) + [
+            p for p in plan.get("pools") or [] if p not in daily_custom.pools()
+        ]
         plan["count"] = daily_custom.count()
         plan["shuffle"] = True
     return plan
@@ -1903,12 +2374,18 @@ def _daily_quest_pick(plan: dict, day: str) -> tuple:
     # A PINNED set bypasses the pick entirely (`DAILY_QUEST_SET`), for a validation run or an A/B. It is
     # filtered through the same catalogue, so a pinned id that does not exist is reported rather than served
     # as a row with no name -- the raw-key failure of idiom 40 would otherwise be reachable from the knob.
-    pinned = [p.strip() for p in str(DAILY_QUEST_SET or "").replace(" ", ",").split(",") if p.strip()]
+    pinned = [
+        p.strip()
+        for p in str(DAILY_QUEST_SET or "").replace(" ", ",").split(",")
+        if p.strip()
+    ]
     if pinned:
         good = [p for p in pinned if p in rows]
         dropped = [p for p in pinned if p not in rows]
-        return good, (f"DAILY_QUEST_SET pin: {', '.join(good) or '(none)'}"
-                      + (f"; DROPPED unknown {', '.join(dropped)}" if dropped else ""))
+        return good, (
+            f"DAILY_QUEST_SET pin: {', '.join(good) or '(none)'}"
+            + (f"; DROPPED unknown {', '.join(dropped)}" if dropped else "")
+        )
     want = [str(p) for p in (plan.get("pools") or [])]
     have = set(cat.get("pools") or {})
     unknown = [p for p in want if p not in have]
@@ -1918,7 +2395,9 @@ def _daily_quest_pick(plan: dict, day: str) -> tuple:
     if unknown:
         note = f"unknown pool(s) {', '.join(unknown)} DROPPED"
     if not pool_rows:
-        return [], (note + "; " if note else "") + f"no catalogue row in pool(s) {', '.join(want) or '(none)'}"
+        return [], (
+            note + "; " if note else ""
+        ) + f"no catalogue row in pool(s) {', '.join(want) or '(none)'}"
     try:
         count = max(1, int(plan.get("count") or DAILY_QUEST_DEFAULT_COUNT))
     except (TypeError, ValueError):
@@ -1944,6 +2423,7 @@ def _daily_quest_pick(plan: dict, day: str) -> tuple:
         # Custom daily quests (daily_custom.py): pools in a day-seeded order, one quest from each, each
         # pool's quest picked by its own day seed.
         import random
+
         random.Random(seed).shuffle(order)
         # Never two quests of the same kind (action) in one day, e.g. a shipped and a custom exploration quest.
         chosen, kinds = [], set()
@@ -2034,18 +2514,24 @@ def _daily_quest_rows(player, day: str) -> list:
         if not quest:
             continue
         target = int(quest.get("target") or 1)
-        cur = target if force else player.progress_value(player.daily_progress_key(qid, day))
-        out.append({
-            DQ_ID: str(qid),
-            DQ_TYPE: str(int(quest.get("type") or 1)),
-            DQ_STATUS: str(_daily_status_for(player, quest, day)),
-            DQ_CURRENT: str(min(cur, target)),
-            DQ_TARGET: str(target),
-            DQ_LOCATION: str(int(DAILY_QUEST_LOCATION)),
-            DQ_NAME: str(quest.get("name") or ""),
-            DQ_DETAILS: str(quest.get("detail") or ""),
-            DQ_REWARD: _daily_reward_info(quest, day),
-        })
+        cur = (
+            target
+            if force
+            else player.progress_value(player.daily_progress_key(qid, day))
+        )
+        out.append(
+            {
+                DQ_ID: str(qid),
+                DQ_TYPE: str(int(quest.get("type") or 1)),
+                DQ_STATUS: str(_daily_status_for(player, quest, day)),
+                DQ_CURRENT: str(min(cur, target)),
+                DQ_TARGET: str(target),
+                DQ_LOCATION: str(int(DAILY_QUEST_LOCATION)),
+                DQ_NAME: str(quest.get("name") or ""),
+                DQ_DETAILS: str(quest.get("detail") or ""),
+                DQ_REWARD: _daily_reward_info(quest, day),
+            }
+        )
     return out
 
 
@@ -2077,7 +2563,12 @@ def _daily_remaining_seconds() -> int:
 
 def _daily_complete_today() -> bool:
     """`DAILY_QUEST_COMPLETE_TODAY` as a bool. A STATE INJECTION; see `ffbe_config` for why it is separate."""
-    return str(DAILY_QUEST_COMPLETE_TODAY or "").strip().lower() in ("1", "true", "yes", "on")
+    return str(DAILY_QUEST_COMPLETE_TODAY or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 def _daily_inject_complete(player, day: str) -> list:
@@ -2100,19 +2591,30 @@ def _daily_inject_complete(player, day: str) -> list:
             continue
         key = player.daily_progress_key(qid, day)
         before = player.progress_value(key)
-        after = player.bump_progress(key, target, cap=target,
-                                    what=f"DAILY_QUEST_COMPLETE_TODAY injection -> {qid}")
+        after = player.bump_progress(
+            key,
+            target,
+            cap=target,
+            what=f"DAILY_QUEST_COMPLETE_TODAY injection -> {qid}",
+        )
         if after != before:
             moved.append(f"{qid} {before}->{after}/{target}")
     if moved:
-        _note(f"daily quest: DAILY_QUEST_COMPLETE_TODAY INJECTION -- counters moved without the player doing "
-              f"anything ({'; '.join(moved)}). This is a STATE WRITE, not a display switch.")
+        _note(
+            f"daily quest: DAILY_QUEST_COMPLETE_TODAY INJECTION -- counters moved without the player doing "
+            f"anything ({'; '.join(moved)}). This is a STATE WRITE, not a display switch."
+        )
     return moved
 
 
 def _daily_rows_force_complete() -> bool:
     """`DAILY_QUEST_FORCE_COMPLETE` as a bool. A DISPLAY A/B; see `ffbe_config` for why it exists."""
-    return str(DAILY_QUEST_FORCE_COMPLETE or "").strip().lower() in ("1", "true", "yes", "on")
+    return str(DAILY_QUEST_FORCE_COMPLETE or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 def _daily_team_lv_string(player) -> str:
@@ -2148,15 +2650,20 @@ def _daily_team_lv_string(player) -> str:
             if lv > 1:
                 try:
                     from player_state import need_exp
+
                     prev_need = int(need_exp(lv) or 0)
-                except Exception:                       # noqa: BLE001 - a display fallback must never break a reply
+                except Exception:  # noqa: BLE001 - a display fallback must never break a reply
                     prev_need = 0
-                return (f"{lv - 1}:{prev_need}:{int(rank.get('nrg') or 0)},"
-                        f"{lv}:{int(rank.get('exp') or 0)}:{int(rank.get('nrg') or 0)}")
+                return (
+                    f"{lv - 1}:{prev_need}:{int(rank.get('nrg') or 0)},"
+                    f"{lv}:{int(rank.get('exp') or 0)}:{int(rank.get('nrg') or 0)}"
+                )
         return ""
     try:
-        return (f"{int(up['before_level'])}:{int(up['before_exp'])}:{int(up['before_nrg'])},"
-                f"{int(up['to_level'])}:{int(up['to_exp'])}:{int(up['to_nrg'])}")
+        return (
+            f"{int(up['before_level'])}:{int(up['before_exp'])}:{int(up['before_nrg'])},"
+            f"{int(up['to_level'])}:{int(up['to_exp'])}:{int(up['to_nrg'])}"
+        )
     except (KeyError, TypeError, ValueError):
         return ""
 
@@ -2186,7 +2693,12 @@ def serve_daily_quest(spec, reply_id):
         return spec
     player = State.player
     on_rows = reply_id in DAILY_QUEST_CARRIERS
-    forced = str(DAILY_QUEST_SHOW_COMPLETE or "").strip().lower() in ("1", "true", "yes", "on")
+    forced = str(DAILY_QUEST_SHOW_COMPLETE or "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
     # ALWAYS send the info group on an info carrier -- do NOT gate it on the force. The first version returned
     # early unless the popup was being forced, on the reasoning that there was "nothing new to say". That was
     # wrong in a way only a stateful client exposes: `DailyQuestInfo` is a PERSISTED singleton
@@ -2206,14 +2718,26 @@ def serve_daily_quest(spec, reply_id):
         # The day's set was rolled under other pools (the custom daily quests were just switched on or off)
         # and nothing is claimed yet: roll it again now rather than tomorrow.
         block = player.data.get("daily_quest") or {}
-        repool = (str(block.get("day") or "") == day and list(block.get("pools") or []) != list(plan.get("pools") or [])
-                  and not any(player.progress_value(player.daily_claim_key(q, day)) for q in block.get("set") or []))
-        day, ids, rolled = player.roll_daily_quests(day, ids, plan.get("pools") or [],
-                                                    force=bool(str(DAILY_QUEST_SET or "").strip()) or repool)
+        repool = (
+            str(block.get("day") or "") == day
+            and list(block.get("pools") or []) != list(plan.get("pools") or [])
+            and not any(
+                player.progress_value(player.daily_claim_key(q, day))
+                for q in block.get("set") or []
+            )
+        )
+        day, ids, rolled = player.roll_daily_quests(
+            day,
+            ids,
+            plan.get("pools") or [],
+            force=bool(str(DAILY_QUEST_SET or "").strip()) or repool,
+        )
         _daily_inject_complete(player, day)
     rows = _daily_quest_rows(player, day or player.daily_quest_day())
     if on_rows and not rows:
-        _note(f"daily quest: nothing to serve (pools={plan.get('pools')}) {note}".rstrip())
+        _note(
+            f"daily quest: nothing to serve (pools={plan.get('pools')}) {note}".rstrip()
+        )
         return spec
     spec = _as_spec(spec)
     if rows:
@@ -2221,7 +2745,10 @@ def serve_daily_quest(spec, reply_id):
     # The screen's own state. The CURRENT quest is the first row that is not yet complete, because the claim
     # reads it back off the scene (`SpDailyQuestObject::onButtonTouched` 0x253f6f4 asks the scene for its
     # daily-quest id and puts it in the request), so it has to be a row that is actually claimable.
-    current = next((r[DQ_ID] for r in rows if int(r.get(DQ_STATUS) or 0) == DQ_STATUS_INCOMPLETE), "")
+    current = next(
+        (r[DQ_ID] for r in rows if int(r.get(DQ_STATUS) or 0) == DQ_STATUS_INCOMPLETE),
+        "",
+    )
     if not current and rows:
         current = rows[0][DQ_ID]
     # `done` is "every row is complete AND UNCLAIMED" -- an exact test, not `>= DQ_STATUS_COMPLETE`. A claimed
@@ -2229,18 +2756,24 @@ def serve_daily_quest(spec, reply_id):
     # what the operator saw. The popup means "you finished the day's quests, here is the reward"; once the
     # reward is taken it must stop. This is wrong with NO knobs involved too: a real player who claims
     # everything would get the message forever.
-    done = bool(rows) and all(int(r.get(DQ_STATUS) or 0) == DQ_STATUS_COMPLETE for r in rows)
+    done = bool(rows) and all(
+        int(r.get(DQ_STATUS) or 0) == DQ_STATUS_COMPLETE for r in rows
+    )
     if forced:
         done = True
-        _note("daily quest: DQI_SHOW_COMPLETE FORCED by DAILY_QUEST_SHOW_COMPLETE -- the completion popup is "
-              "not earned here, it is an A/B.")
+        _note(
+            "daily quest: DQI_SHOW_COMPLETE FORCED by DAILY_QUEST_SHOW_COMPLETE -- the completion popup is "
+            "not earned here, it is an A/B."
+        )
     info = {
         DQI_REMAINING: str(_daily_remaining_seconds()),
         # The level-up lapis, at the SAME authored amount the mission-result rank-up already pays
         # (`RANKUP_BONUS_LAPIS`, live-proven 2026-09-22). The popup DISPLAYS a reward that was already
         # credited -- it does not credit it again -- so the two numbers have to agree or the popup would
         # advertise a bonus the balance never received. Zero while no level-up is involved.
-        DQI_LEVEL_UP_DIA: str(int(DQI_RANKUP_LAPIS) if (done and _daily_team_lv_string(player)) else 0),
+        DQI_LEVEL_UP_DIA: str(
+            int(DQI_RANKUP_LAPIS) if (done and _daily_team_lv_string(player)) else 0
+        ),
         DQI_SHOW_COMPLETE: "1" if done else "0",
     }
     # The CURRENT quest id is sent ONLY when we also sent the rows. Off the quest screen there is no row to
@@ -2257,25 +2790,37 @@ def serve_daily_quest(spec, reply_id):
     if team_lv:
         info[DQI_TEAM_LV] = team_lv
         if not (player.data.get("rank") or {}).get("last_up"):
-            _note("daily quest: tzCNMJ87 is a DAILY_QUEST_TEAM_LV DISPLAY A/B derived from the current rank "
-                  f"({team_lv}) -- no real rank-up is recorded, so this is NOT a fact about the account")
+            _note(
+                "daily quest: tzCNMJ87 is a DAILY_QUEST_TEAM_LV DISPLAY A/B derived from the current rank "
+                f"({team_lv}) -- no real rank-up is recorded, so this is NOT a fact about the account"
+            )
     spec[DAILY_QUEST_INFO_TAG] = [info]
-    _note(f"daily quest: {len(rows)} row(s) for {day or player.daily_quest_day() or '-'} "
-          f"pools={'/'.join(plan.get('pools') or [])} rolled={rolled} current={current or '-'} "
-          f"all_done={done} teamLv={team_lv or 'ABSENT (no rank-up recorded)'}"
-          + (" FORCED" if forced else "") + (f" [{note}]" if note else ""))
+    _note(
+        f"daily quest: {len(rows)} row(s) for {day or player.daily_quest_day() or '-'} "
+        f"pools={'/'.join(plan.get('pools') or [])} rolled={rolled} current={current or '-'} "
+        f"all_done={done} teamLv={team_lv or 'ABSENT (no rank-up recorded)'}"
+        + (" FORCED" if forced else "")
+        + (f" [{note}]" if note else "")
+    )
     # The one thing that must never be silent: a square the player cannot tick. `PROGRESS_REQUESTS` is the
     # whole set of facts we can attribute, so a row whose action is not in it can only move by hand -- and a
     # daily quest that sits at 0/5 forever looks exactly like a broken one.
     if rows:
         catalogue = daily_quest_by_id()
-        stranded = sorted({str(catalogue[r[DQ_ID]].get("action")) for r in rows
-                           if str(r[DQ_ID]) in catalogue
-                           and str(catalogue[r[DQ_ID]].get("action")) not in PROGRESS_REQUESTS
-                           and str(catalogue[r[DQ_ID]].get("action")) not in DAILY_SCORED_ELSEWHERE})
+        stranded = sorted(
+            {
+                str(catalogue[r[DQ_ID]].get("action"))
+                for r in rows
+                if str(r[DQ_ID]) in catalogue
+                and str(catalogue[r[DQ_ID]].get("action")) not in PROGRESS_REQUESTS
+                and str(catalogue[r[DQ_ID]].get("action")) not in DAILY_SCORED_ELSEWHERE
+            }
+        )
         if stranded:
-            _note(f"daily quest: {len(stranded)} of {len(rows)} row(s) name an action no request carries yet "
-                  f"({', '.join(stranded)}) -- they will sit at 0 until one is located (SW-122)")
+            _note(
+                f"daily quest: {len(stranded)} of {len(rows)} row(s) name an action no request carries yet "
+                f"({', '.join(stranded)}) -- they will sit at 0 until one is located (SW-122)"
+            )
     return spec
 
 
@@ -2294,7 +2839,10 @@ def claim_daily_quest(spec, reply_id, plaintext=None):
       * **report what was CREDITED, not what was parsed** -- `_grant_items` skips a row it cannot route, and a
         log line that says "paid" for a reward that went nowhere is worse than no line at all.
     """
-    if State.player is None or reply_id not in (DAILY_QUEST_CLAIM, DAILY_QUEST_CLAIM_ALL):
+    if State.player is None or reply_id not in (
+        DAILY_QUEST_CLAIM,
+        DAILY_QUEST_CLAIM_ALL,
+    ):
         return spec
     player = State.player
     rows = daily_quest_by_id()
@@ -2304,26 +2852,40 @@ def claim_daily_quest(spec, reply_id, plaintext=None):
         # Claim-all: every row this reply calls COMPLETE. It must read the SAME source the rows were rendered
         # from, or the page promises claims the selection cannot see -- the defect a run found, where the rows
         # were display-forced to complete and claim-all found nothing and said nothing.
-        ids = [qid for qid in player.daily_quest_ids()
-               if _daily_status_for(player, rows.get(qid) or {"id": qid}, day) == DQ_STATUS_COMPLETE]
+        ids = [
+            qid
+            for qid in player.daily_quest_ids()
+            if _daily_status_for(player, rows.get(qid) or {"id": qid}, day)
+            == DQ_STATUS_COMPLETE
+        ]
         if not ids:
             # ALWAYS report an empty claim-all. The first version logged only when something was paid, refused
             # or echoed, so a claim-all that legitimately found nothing -- and a claim-all that found nothing
             # because it was looking in the wrong place -- produced the SAME silence, and the client's
             # "nothing happened" could not be told from a healthy no-op. An arrived request that produces no
             # log line is the failure mode this project keeps paying for.
-            _note(f"daily quest claim-all: NOTHING claimable -- {len(player.daily_quest_ids())} row(s) served, "
-                  f"none reads complete (day={day or '-'}"
-                  + (", DAILY_QUEST_FORCE_COMPLETE is ON so the page shows claim buttons it cannot honour"
-                     if _daily_rows_force_complete() else "") + ")")
+            _note(
+                f"daily quest claim-all: NOTHING claimable -- {len(player.daily_quest_ids())} row(s) served, "
+                f"none reads complete (day={day or '-'}"
+                + (
+                    ", DAILY_QUEST_FORCE_COMPLETE is ON so the page shows claim buttons it cannot honour"
+                    if _daily_rows_force_complete()
+                    else ""
+                )
+                + ")"
+            )
             return spec
     else:
-        req = _request_obj(plaintext).get(DAILY_QUEST_CLAIM_GROUP) if plaintext else None
-        for row in (req if isinstance(req, list) else []):
+        req = (
+            _request_obj(plaintext).get(DAILY_QUEST_CLAIM_GROUP) if plaintext else None
+        )
+        for row in req if isinstance(req, list) else []:
             if isinstance(row, dict) and str(row.get(DQ_ID) or ""):
                 ids.append(str(row[DQ_ID]))
         if not ids:
-            _note(f"daily quest claim: no {DQ_ID} in {DAILY_QUEST_CLAIM_GROUP} -- nothing claimed")
+            _note(
+                f"daily quest claim: no {DQ_ID} in {DAILY_QUEST_CLAIM_GROUP} -- nothing claimed"
+            )
             return spec
     paid, refused, echoed = [], [], []
     for qid in ids:
@@ -2341,7 +2903,7 @@ def claim_daily_quest(spec, reply_id, plaintext=None):
             continue
         ckey = player.daily_claim_key(qid, day)
         if player.progress_value(ckey):
-            echoed.append(qid)                    # already paid: echo the state, pay nothing
+            echoed.append(qid)  # already paid: echo the state, pay nothing
             continue
         try:
             reward = _daily_reward_grant(quest, day)
@@ -2358,24 +2920,46 @@ def claim_daily_quest(spec, reply_id, plaintext=None):
         finally:
             player._purchase = False
         if reward and len(credited) != len(reward):
-            refused.append(f"{qid}: only {len(credited)}/{len(reward)} reward row(s) creditable")
+            refused.append(
+                f"{qid}: only {len(credited)}/{len(reward)} reward row(s) creditable"
+            )
             continue
         player.bump_progress(ckey, 1, cap=1, what=f"daily quest claim {qid} ({day})")
-        paid.append(f"{qid}: " + (", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited) or "no reward row"))
+        paid.append(
+            f"{qid}: "
+            + (
+                ", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited)
+                or "no reward row"
+            )
+        )
     if paid:
         # All of today's dailies claimed: the completion bonus, once per day (lapis_economy.py).
         from lapis_economy import daily_all_bonus
+
         today = [str(q) for q in player.daily_quest_ids()]
         bkey = f"daily_all_bonus:{day}"
-        if (daily_all_bonus() and today and not player.progress_value(bkey)
-                and all(player.progress_value(player.daily_claim_key(q, day)) for q in today)):
+        if (
+            daily_all_bonus()
+            and today
+            and not player.progress_value(bkey)
+            and all(
+                player.progress_value(player.daily_claim_key(q, day)) for q in today
+            )
+        ):
             player._grant_items([{"kind": 50, "id": 1, "count": daily_all_bonus()}])
-            player.bump_progress(bkey, 1, cap=1, what=f"daily quest all-clear bonus ({day})")
-            paid.append(f"all dailies done: +{daily_all_bonus()} lapis before the multiplier")
+            player.bump_progress(
+                bkey, 1, cap=1, what=f"daily quest all-clear bonus ({day})"
+            )
+            paid.append(
+                f"all dailies done: +{daily_all_bonus()} lapis before the multiplier"
+            )
     if paid or echoed or refused:
-        _note("daily quest claim: " + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
-              + (f"; already claimed {len(echoed)}" if echoed else "")
-              + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else ""))
+        _note(
+            "daily quest claim: "
+            + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
+            + (f"; already claimed {len(echoed)}" if echoed else "")
+            + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else "")
+        )
     # REFRESH the rows in THIS reply. `serve_daily_quest` ran before the claim (it must: it is the builder
     # and `apply_progress` writes the counts), so without this the screen the player is looking at after the
     # tap still shows the pre-claim state until the client's next poll -- which for a claim is exactly the
@@ -2450,25 +3034,44 @@ def deliver_catchup_rewards(spec, reply_id):
     if welcome:
         granted.append(("welcome", 0, _welcome_items(welcome)))
 
-    due = player.advance_catchup(today, plan.get("campaign") or "", plan.get("days") or 0)
+    due = player.advance_catchup(
+        today, plan.get("campaign") or "", plan.get("days") or 0
+    )
     if due.get("advanced"):
         if plan.get("ladder"):
-            for tier in player.pay_catchup_ladder((catchup_bonus().get("total_ladder") or {}).get("tiers") or []):
-                granted.append(("ladder", int(tier.get("days") or 0),
-                                [(e.get("kind"), e.get("id"), e.get("count")) for e in tier.get("items") or []]))
+            for tier in player.pay_catchup_ladder(
+                (catchup_bonus().get("total_ladder") or {}).get("tiers") or []
+            ):
+                granted.append(
+                    (
+                        "ladder",
+                        int(tier.get("days") or 0),
+                        [
+                            (e.get("kind"), e.get("id"), e.get("count"))
+                            for e in tier.get("items") or []
+                        ],
+                    )
+                )
         cid, day = due.get("campaign_id", ""), int(due.get("campaign_day") or 0)
         if cid and 0 < day <= int(plan.get("days") or 0):
             rows = _parse_reward((plan.get("rewards") or {}).get(str(day), ""))
             if rows:
-                player.pay_catchup_day(cid, day, [{"kind": k, "id": i, "count": c} for k, i, c in rows])
+                player.pay_catchup_day(
+                    cid, day, [{"kind": k, "id": i, "count": c} for k, i, c in rows]
+                )
                 granted.append(("sp", day, rows))
 
     for kind, day, items in granted:
         base = CATCHUP_MAIL_ID_BASE.get(kind)
         if base is None or not items:
             continue
-        player.deliver_mail("SG_DAILY_LOGIN_TITLE", [(int(k), int(i), int(c)) for k, i, c in items],
-                            mail_id=str(base + int(day or 0)), message=str(int(day or 0)), daily_login=True)
+        player.deliver_mail(
+            "SG_DAILY_LOGIN_TITLE",
+            [(int(k), int(i), int(c)) for k, i, c in items],
+            mail_id=str(base + int(day or 0)),
+            message=str(int(day or 0)),
+            daily_login=True,
+        )
 
     # The progress groups. Only on a login-bonus reply or a user-state refresh -- the two places the
     # family's scenes read (HOME's `checkLoginBonusScene` and the login-bonus screens); an unrelated reply
@@ -2481,20 +3084,37 @@ def deliver_catchup_rewards(spec, reply_id):
             # is deliberately NOT sent -- a non-empty switch predicate is evaluated and a wrong one is
             # treated as invalid (`UserLoginBonusTotalInfo::isValid` 0x1d95988), so omitting it is the safe
             # reading of "no condition".
-            spec[CATCHUP_TOTAL_TAG] = [{CATCHUP_LOGIN_DAYS: str(due.get("total_login_days", 0))}]
+            spec[CATCHUP_TOTAL_TAG] = [
+                {CATCHUP_LOGIN_DAYS: str(due.get("total_login_days", 0))}
+            ]
         if plan.get("campaign"):
             days = sorted(int(d) for d in (plan.get("rewards") or {}))
             start, end = _ymd_now()
-            spec[CATCHUP_SP_MST_TAG] = [{CATCHUP_SP_ID: str(plan["campaign"]),
-                                        CATCHUP_START_YMD: start, CATCHUP_END_YMD: end,
-                                        CATCHUP_SP_TODAY: "0",          # 0 = the FULL calendar, not "today"
-                                        CATCHUP_SP_TARGET_TYPE: "0",
-                                        CATCHUP_SP_BANNER: "", CATCHUP_SP_BG: ""}]
-            spec[CATCHUP_SP_TAG] = [{CATCHUP_SP_ID: str(plan["campaign"]),
-                                     CATCHUP_DAY_LIST: CATCHUP_DAY_SEP_SP.join(str(d) for d in days),
-                                     CATCHUP_START_YMD: start, CATCHUP_END_YMD: end}]
-            spec[CATCHUP_INFO_TAG] = [{CATCHUP_BONUS_ID: str(plan["campaign"]),
-                                       CATCHUP_DAY_LIST: _info_day_list(today)}]
+            spec[CATCHUP_SP_MST_TAG] = [
+                {
+                    CATCHUP_SP_ID: str(plan["campaign"]),
+                    CATCHUP_START_YMD: start,
+                    CATCHUP_END_YMD: end,
+                    CATCHUP_SP_TODAY: "0",  # 0 = the FULL calendar, not "today"
+                    CATCHUP_SP_TARGET_TYPE: "0",
+                    CATCHUP_SP_BANNER: "",
+                    CATCHUP_SP_BG: "",
+                }
+            ]
+            spec[CATCHUP_SP_TAG] = [
+                {
+                    CATCHUP_SP_ID: str(plan["campaign"]),
+                    CATCHUP_DAY_LIST: CATCHUP_DAY_SEP_SP.join(str(d) for d in days),
+                    CATCHUP_START_YMD: start,
+                    CATCHUP_END_YMD: end,
+                }
+            ]
+            spec[CATCHUP_INFO_TAG] = [
+                {
+                    CATCHUP_BONUS_ID: str(plan["campaign"]),
+                    CATCHUP_DAY_LIST: _info_day_list(today),
+                }
+            ]
         # `68Vn2FrK` is the CONSECUTIVE-day count the new-player calendar renders, and it is fed by the
         # shipped `F_LOGIN_BONUS_MST` row whose window (20210830-20301231) contains today; `fHSZ74Qm` = 0 is
         # the client's own "use the device clock" sentinel (`getCurrentLoginBonusMst` 0x1c6adbc), so the
@@ -2504,22 +3124,39 @@ def deliver_catchup_rewards(spec, reply_id):
         # `LoginBonusUtil::getNextLoginBonusSceneId` 0x1abd6a8, so a comma list of the tier thresholds the
         # player has passed is the best-evidence encoding. INFERRED, and it only decides WHICH scene HOME
         # prefers, so a wrong guess costs a different screen rather than a broken one.
-        spec[CATCHUP_OPE_TAG] = [{CATCHUP_SERIAL: str(int(due.get("serial_days", 0) or 0)),
-                                  CATCHUP_DAY_INFO: CATCHUP_DAY_SEP_SP.join(
-                                      str(d) for d in _ladder_days_passed(plan, player)),
-                                  CATCHUP_PROCESS_DAY: "0"}]
+        spec[CATCHUP_OPE_TAG] = [
+            {
+                CATCHUP_SERIAL: str(int(due.get("serial_days", 0) or 0)),
+                CATCHUP_DAY_INFO: CATCHUP_DAY_SEP_SP.join(
+                    str(d) for d in _ladder_days_passed(plan, player)
+                ),
+                CATCHUP_PROCESS_DAY: "0",
+            }
+        ]
 
     if granted or due.get("advanced"):
-        _note("catchup: " + "; ".join(
-            f"{kind} day {day}: " + ", ".join(f"{k}:{i}x{c}" for k, i, c in items)
-            for kind, day, items in granted)
-            + (f" | total_login_days={due.get('total_login_days')}" if due.get("advanced") else "")
-            + f" | campaign {plan.get('campaign') or '-'} day {due.get('campaign_day')}")
+        _note(
+            "catchup: "
+            + "; ".join(
+                f"{kind} day {day}: " + ", ".join(f"{k}:{i}x{c}" for k, i, c in items)
+                for kind, day, items in granted
+            )
+            + (
+                f" | total_login_days={due.get('total_login_days')}"
+                if due.get("advanced")
+                else ""
+            )
+            + f" | campaign {plan.get('campaign') or '-'} day {due.get('campaign_day')}"
+        )
     return spec
+
+
 # --- PANEL QUEST (SW-121) ------------------------------------------------------------------------------
 # The screen sends one request and reads three server-side groups; the ROWS and the NAMES are shipped MST the
 # client must fetch (see ffbe_config's block). Selection comes from the season facet; content from the tables.
 _PQ: dict = {}
+
+
 def panel_quest_tables() -> dict:
     """`{"groups": {gid: row}, "quests": {gid: [row…]}}` from the two shipped MST tables, loaded once.
 
@@ -2535,8 +3172,9 @@ def panel_quest_tables() -> dict:
     groups: dict = {}
     quests: dict = {}
     for fn, tok_gid, tok_qid, into in (
-            ("F_PANEL_QUEST_GROUP_MST.ndjson", "zF6QIY2r", None, groups),
-            ("F_PANEL_QUEST_MST.ndjson", "zF6QIY2r", "V36ygRYs", quests)):
+        ("F_PANEL_QUEST_GROUP_MST.ndjson", "zF6QIY2r", None, groups),
+        ("F_PANEL_QUEST_MST.ndjson", "zF6QIY2r", "V36ygRYs", quests),
+    ):
         path = os.path.join(mst, fn)
         if not os.path.isfile(path):
             _note(f"panel quest: {path} is missing -- the screen will have no rows")
@@ -2555,9 +3193,9 @@ def panel_quest_tables() -> dict:
                 gid = str(row.get(tok_gid, ""))
                 if not gid:
                     continue
-                if tok_qid is None:                       # the group table: one row per group id
+                if tok_qid is None:  # the group table: one row per group id
                     groups[gid] = row
-                else:                                     # the quest table: many rows per group id
+                else:  # the quest table: many rows per group id
                     quests.setdefault(gid, []).append(row)
     for rows in quests.values():
         rows.sort(key=_disp_order_key)
@@ -2576,14 +3214,18 @@ def panel_quest_picked() -> list:
     if State.player is None:
         return []
     season = getattr(st, "SEASON", None)
-    wanted = (season.panel_quest_groups if season is not None else []) or list(PANEL_QUEST_DEFAULT_GROUPS)
-    groups = (panel_quest_tables().get("groups") or {})
+    wanted = (season.panel_quest_groups if season is not None else []) or list(
+        PANEL_QUEST_DEFAULT_GROUPS
+    )
+    groups = panel_quest_tables().get("groups") or {}
     picked = []
     for gid in wanted:
         row = groups.get(str(gid))
         if row is None:
-            _note(f"panel quest: group {gid} is not in F_PANEL_QUEST_GROUP_MST -- ignored "
-                  f"(a season selects ids, it does not create them)")
+            _note(
+                f"panel quest: group {gid} is not in F_PANEL_QUEST_GROUP_MST -- ignored "
+                f"(a season selects ids, it does not create them)"
+            )
             continue
         picked.append((str(gid), row))
     return picked
@@ -2600,19 +3242,27 @@ def panel_quest_info_rows(picked) -> list:
     `apply_progress` project them; this builder reads the store directly so the claim can call it, and
     `apply_progress`'s projection over the result is idempotent.
     """
-    quests = (panel_quest_tables().get("quests") or {})
+    quests = panel_quest_tables().get("quests") or {}
     out = []
     for gid, grow in picked:
         sched = str(grow.get(PQ_SCHEDULE_ID, ""))
-        for q in (quests.get(gid) or []):
+        for q in quests.get(gid) or []:
             qid = str(q.get(PQ_QUEST_ID, ""))
             meta = _quest_index().get(qid) or {}
             mx = int(meta.get("max") or 0)
             done = player_progress(qid, meta)
-            out.append({PQ_SCHEDULE_ID: sched, PQ_GROUP_ID: gid, PQ_QUEST_ID: qid,
-                        PQ_PROGRESS: str(done), PQ_CLEAR: "1" if (mx and done >= mx) else "0",
-                        PQ_REWARD_FLAG: "1" if State.player.progress_value(
-                            _progress_key("claimed", gid, qid)) else "0"})
+            out.append(
+                {
+                    PQ_SCHEDULE_ID: sched,
+                    PQ_GROUP_ID: gid,
+                    PQ_QUEST_ID: qid,
+                    PQ_PROGRESS: str(done),
+                    PQ_CLEAR: "1" if (mx and done >= mx) else "0",
+                    PQ_REWARD_FLAG: "1"
+                    if State.player.progress_value(_progress_key("claimed", gid, qid))
+                    else "0",
+                }
+            )
     return out
 
 
@@ -2651,7 +3301,7 @@ def serve_panel_quest(spec, reply_id):
     groups, quests = tables.get("groups") or {}, tables.get("quests") or {}
     now = time.gmtime()
     end = time.gmtime(time.time() + PANEL_QUEST_WINDOW_DAYS * 86400)
-    fmt = lambda t: time.strftime(PANEL_QUEST_WINDOW_FORMAT, t)   # noqa: E731 - a local alias, used twice
+    fmt = lambda t: time.strftime(PANEL_QUEST_WINDOW_FORMAT, t)  # noqa: E731 - a local alias, used twice
 
     schedules, statuses, infos = [], [], []
     for gid, grow in picked:
@@ -2660,32 +3310,54 @@ def serve_panel_quest(spec, reply_id):
             # `F_TEXT_PANEL_QUEST_NAME` names `MST_PANEL_QUEST_NAME_<row id>` and this group's rows are not in
             # it. Say so loudly -- a screen of `MST_PANEL_QUEST_NAME_10011` looks like a data bug and is a
             # selection mistake.
-            _note(f"panel quest: group {gid} has NO shipped name rows (F_TEXT_PANEL_QUEST_NAME covers "
-                  f"{len(PANEL_QUEST_NAMED_GROUPS)} groups) -- its quest titles will render as raw keys")
+            _note(
+                f"panel quest: group {gid} has NO shipped name rows (F_TEXT_PANEL_QUEST_NAME covers "
+                f"{len(PANEL_QUEST_NAMED_GROUPS)} groups) -- its quest titles will render as raw keys"
+            )
         sched = str(grow.get(PQ_SCHEDULE_ID, ""))
-        schedules.append({PQ_SCHEDULE_ID: sched, PQ_GROUP_ID: gid, PQ_PERSISTENT: "1",
-                          PQ_DISP_ORDER: str(grow.get(PQ_DISP_ORDER, "") or "1"),
-                          PQ_START: fmt(now), PQ_END: fmt(end), PQ_LIMIT: fmt(end)})
+        schedules.append(
+            {
+                PQ_SCHEDULE_ID: sched,
+                PQ_GROUP_ID: gid,
+                PQ_PERSISTENT: "1",
+                PQ_DISP_ORDER: str(grow.get(PQ_DISP_ORDER, "") or "1"),
+                PQ_START: fmt(now),
+                PQ_END: fmt(end),
+                PQ_LIMIT: fmt(end),
+            }
+        )
         # One status row per GROUP. The list is keyed by GROUP id: `SpChallengeStatusResponse::readParam`
         # stores with `setObject(info, [this+0x2c])` (0x1954838) and `ChallengeData::init` looks it up with
         # the schedule's `+0x2c` -- the same field, so one-per-group is what makes the lookup land.
         if not any(s[PQ_SCHEDULE_ID] == sched for s in statuses):
-            statuses.append({PQ_SCHEDULE_ID: sched, PQ_REWARD_COUNT: "0", PQ_IS_NEW: "0"})
-        for q in (quests.get(gid) or []):
-            infos.append({PQ_SCHEDULE_ID: sched, PQ_GROUP_ID: gid,
-                          PQ_QUEST_ID: str(q.get(PQ_QUEST_ID, "")),
-                          PQ_PROGRESS: "0", PQ_CLEAR: "0", PQ_REWARD_FLAG: "0"})
+            statuses.append(
+                {PQ_SCHEDULE_ID: sched, PQ_REWARD_COUNT: "0", PQ_IS_NEW: "0"}
+            )
+        for q in quests.get(gid) or []:
+            infos.append(
+                {
+                    PQ_SCHEDULE_ID: sched,
+                    PQ_GROUP_ID: gid,
+                    PQ_QUEST_ID: str(q.get(PQ_QUEST_ID, "")),
+                    PQ_PROGRESS: "0",
+                    PQ_CLEAR: "0",
+                    PQ_REWARD_FLAG: "0",
+                }
+            )
     out = dict(spec)
     out[PANEL_QUEST_STATUS_TAG] = statuses
     out[PANEL_QUEST_SCHEDULE_TAG] = schedules
     out[PANEL_QUEST_INFO_TAG] = infos
     try:
         from exvius_actions_expedition import panel_extra_rows
+
         out["jksIZE9U"] = panel_extra_rows(picked)
     except Exception as exc:  # noqa: BLE001 -- the board still opens; its chests only preview
         _note(f"panel quest: line rewards not served ({exc!r})")
-    _note(f"panel quest: groups {[g for g, _ in picked]} -> {len(schedules)} schedule(s), "
-          f"{len(statuses)} status row(s), {len(infos)} quest row(s)")
+    _note(
+        f"panel quest: groups {[g for g, _ in picked]} -> {len(schedules)} schedule(s), "
+        f"{len(statuses)} status row(s), {len(infos)} quest row(s)"
+    )
     return out
 
 
@@ -2742,8 +3414,10 @@ def sp_challenge_tables() -> dict:
     values: dict = {}
     path = os.path.join(TEXT_DIR, "F_TEXT_SPCHALLENGE.ndjson")
     if not os.path.isfile(path):
-        _note(f"sp challenge: {path} is missing -- no name key can be verified, so the schedule and "
-              f"challenge names are expected to render as raw keys")
+        _note(
+            f"sp challenge: {path} is missing -- no name key can be verified, so the schedule and "
+            f"challenge names are expected to render as raw keys"
+        )
     else:
         with open(path, encoding="utf-8") as fh:
             for line in fh:
@@ -2817,8 +3491,10 @@ def sp_schedule_id(group_id) -> str:
     """
     gid = str(group_id)
     table = sp_challenge_tables()
-    return str(table.get("schedule_ids", {}).get(gid)
-               or int(gid) * SP_NAME_KEY_MULT + SP_NAME_KEY_ADD)
+    return str(
+        table.get("schedule_ids", {}).get(gid)
+        or int(gid) * SP_NAME_KEY_MULT + SP_NAME_KEY_ADD
+    )
 
 
 def sp_schedule_category(disp_type: str, reset_type: str, persistent: str) -> int:
@@ -2846,14 +3522,18 @@ def sp_challenge_picked() -> list:
     if State.player is None:
         return []
     season = getattr(st, "SEASON", None)
-    wanted = (season.sp_challenge_groups if season is not None else []) or list(SP_CHALLENGE_DEFAULT_GROUPS)
+    wanted = (season.sp_challenge_groups if season is not None else []) or list(
+        SP_CHALLENGE_DEFAULT_GROUPS
+    )
     groups = sp_challenge_tables()["groups"]
     picked = []
     for gid in wanted:
         rows = groups.get(str(gid))
         if not rows:
-            _note(f"sp challenge: group {gid} is not in F_SP_CHALLENGE_MST -- ignored "
-                  f"(a season selects ids, it does not create them)")
+            _note(
+                f"sp challenge: group {gid} is not in F_SP_CHALLENGE_MST -- ignored "
+                f"(a season selects ids, it does not create them)"
+            )
             continue
         picked.append((str(gid), rows))
     return picked
@@ -2880,11 +3560,16 @@ def sp_challenge_info_rows(picked) -> tuple:
         # challenge rows with no `MST_SPCHALLENGE_NAME_<id>` key, **100 are in 9001 and 42 are spread over ten
         # other groups** (3018-3024, 5003, 5004, 5006, 5007, 99063) -- audit 2026-09-27. A rule keyed on 9001
         # would mislabel those 42 the moment a season selected one of their groups.
-        nameless = [str(q.get(SP_CHALLENGE_ID, "")) for q in rows
-                    if f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in names]
+        nameless = [
+            str(q.get(SP_CHALLENGE_ID, ""))
+            for q in rows
+            if f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in names
+        ]
         if nameless:
-            _note(f"sp challenge: group {gid} has {len(nameless)} row(s) with NO shipped quest name "
-                  f"(first {nameless[0]}) -- those titles will render as raw keys")
+            _note(
+                f"sp challenge: group {gid} has {len(nameless)} row(s) with NO shipped quest name "
+                f"(first {nameless[0]}) -- those titles will render as raw keys"
+            )
         for q in rows:
             qid = str(q.get(SP_CHALLENGE_ID, ""))
             if not qid:
@@ -2895,9 +3580,16 @@ def sp_challenge_info_rows(picked) -> tuple:
             claimed = State.player.progress_value(_progress_key("claimed", gid, qid))
             if done and mx and done >= mx and not claimed:
                 n += 1
-            infos.append({SP_SCHEDULE_ID: sched_id, SP_GROUP_ID: gid, SP_CHALLENGE_ID: qid,
-                          SP_PROGRESS: str(done), SP_CLEAR: "1" if (mx and done >= mx) else "0",
-                          SP_REWARD_FLAG: "1" if claimed else "0"})
+            infos.append(
+                {
+                    SP_SCHEDULE_ID: sched_id,
+                    SP_GROUP_ID: gid,
+                    SP_CHALLENGE_ID: qid,
+                    SP_PROGRESS: str(done),
+                    SP_CLEAR: "1" if (mx and done >= mx) else "0",
+                    SP_REWARD_FLAG: "1" if claimed else "0",
+                }
+            )
         claimable[gid] = n
     return infos, claimable
 
@@ -2937,7 +3629,7 @@ def serve_sp_challenge(spec, reply_id):
     cat = sp_schedule_category(disp_type, reset_type, persistent)
     now = time.gmtime()
     end = time.gmtime(time.time() + SP_SCHEDULE_WINDOW_DAYS * 86400)
-    fmt = lambda t: time.strftime(SP_SCHEDULE_WINDOW_FORMAT, t)   # noqa: E731 - a local alias, used twice
+    fmt = lambda t: time.strftime(SP_SCHEDULE_WINDOW_FORMAT, t)  # noqa: E731 - a local alias, used twice
 
     infos, claimable = sp_challenge_info_rows(picked)
     schedules, statuses, tickers = [], [], []
@@ -2945,15 +3637,33 @@ def serve_sp_challenge(spec, reply_id):
         sched_id = sp_schedule_id(gid)
         key = sched_names.get(gid)
         if key is None:
-            _note(f"sp challenge: group {gid} has NO shipped schedule name at "
-                  f"{SP_NAME_KEY_PREFIX}{sched_id} -- its title will render as a raw key (the client's "
-                  f"getName builds that key from the schedule id, so the id is what is wrong, not the text)")
-        schedules.append({SP_SCHEDULE_ID: sched_id, SP_GROUP_ID: gid, SP_DISP_TYPE: disp_type,
-                          SP_RESET_TYPE: reset_type, SP_PERSISTENT: persistent, SP_SWITCH_INFO: "",
-                          SP_DISP_ORDER: str(i), SP_START: fmt(now), SP_END: fmt(end),
-                          SP_REWARD_LIMIT: fmt(end)})
-        statuses.append({SP_SCHEDULE_ID: sched_id, SP_GROUP_ID: gid,
-                         SP_REWARD_COUNT: str(claimable.get(gid, 0)), SP_IS_NEW: "0"})
+            _note(
+                f"sp challenge: group {gid} has NO shipped schedule name at "
+                f"{SP_NAME_KEY_PREFIX}{sched_id} -- its title will render as a raw key (the client's "
+                f"getName builds that key from the schedule id, so the id is what is wrong, not the text)"
+            )
+        schedules.append(
+            {
+                SP_SCHEDULE_ID: sched_id,
+                SP_GROUP_ID: gid,
+                SP_DISP_TYPE: disp_type,
+                SP_RESET_TYPE: reset_type,
+                SP_PERSISTENT: persistent,
+                SP_SWITCH_INFO: "",
+                SP_DISP_ORDER: str(i),
+                SP_START: fmt(now),
+                SP_END: fmt(end),
+                SP_REWARD_LIMIT: fmt(end),
+            }
+        )
+        statuses.append(
+            {
+                SP_SCHEDULE_ID: sched_id,
+                SP_GROUP_ID: gid,
+                SP_REWARD_COUNT: str(claimable.get(gid, 0)),
+                SP_IS_NEW: "0",
+            }
+        )
         # The ticker announces a quest as done ("Rookie Quests: Get Lightning! ..."), and the client scrolls it
         # after every battle. It used to carry each schedule's FIRST quest whatever its state, so the stock
         # iPhone app kept announcing "Get Lightning!" and "Attack of Gilgamesh" after every quest (reported
@@ -2962,25 +3672,37 @@ def serve_sp_challenge(spec, reply_id):
         if key and names:
             for info in infos:
                 ckey = f"MST_SPCHALLENGE_NAME_{info[SP_CHALLENGE_ID]}"
-                if (info[SP_GROUP_ID] == gid and info[SP_CLEAR] == "1" and info[SP_REWARD_FLAG] == "0"
-                        and ckey in names):
-                    tickers.append({SP_TICKER_SCHEDULE_NAME: key, SP_TICKER_CHALLENGE_NAME: ckey})
+                if (
+                    info[SP_GROUP_ID] == gid
+                    and info[SP_CLEAR] == "1"
+                    and info[SP_REWARD_FLAG] == "0"
+                    and ckey in names
+                ):
+                    tickers.append(
+                        {SP_TICKER_SCHEDULE_NAME: key, SP_TICKER_CHALLENGE_NAME: ckey}
+                    )
                     break
     out = dict(spec)
     out[SP_CHALLENGE_STATUS_TAG] = statuses
     out[SP_CHALLENGE_SCHEDULE_TAG] = schedules
     out[SP_CHALLENGE_INFO_TAG] = infos
     out[SP_CHALLENGE_TICKER_TAG] = tickers
-    _note(f"sp challenge: groups "
-          + ", ".join(f"{g}='{tables['titles'].get(sched_names.get(g, ''), '?')}'"
-                      f" [{len(rows)} quest(s)]" for g, rows in picked)
-          + f" (tab category {cat}) -> {len(schedules)} schedule(s) {[s[SP_SCHEDULE_ID] for s in schedules]}, "
-          f"{len(statuses)} status row(s) (claimable {[s[SP_REWARD_COUNT] for s in statuses]}), "
-          f"{len(infos)} challenge row(s), {len(tickers)} ticker row(s)")
+    _note(
+        f"sp challenge: groups "
+        + ", ".join(
+            f"{g}='{tables['titles'].get(sched_names.get(g, ''), '?')}'"
+            f" [{len(rows)} quest(s)]"
+            for g, rows in picked
+        )
+        + f" (tab category {cat}) -> {len(schedules)} schedule(s) {[s[SP_SCHEDULE_ID] for s in schedules]}, "
+        f"{len(statuses)} status row(s) (claimable {[s[SP_REWARD_COUNT] for s in statuses]}), "
+        f"{len(infos)} challenge row(s), {len(tickers)} ticker row(s)"
+    )
     return out
 
 
 # --- SURVIVAL (the trial gauntlet; the mode's only possible entry is a reply) -----------------------
+
 
 def _survival_area_facts() -> list:
     """`[(area_id, dungeon_id, first_mission_id, that mission's gQR24kST)]` -- resolved from the SHIPPED tables.
@@ -2996,7 +3718,7 @@ def _survival_area_facts() -> list:
     it is the honest limit of this feature.
     """
     try:
-        mrows = _load_mst_rows("F_MISSION_MST.ndjson")["__rows__"]      # file order
+        mrows = _load_mst_rows("F_MISSION_MST.ndjson")["__rows__"]  # file order
         drows = _load_mst_rows("F_DUNGEON_MST.ndjson")["__rows__"]
     except (OSError, KeyError, ValueError) as exc:
         _note(f"survival: cannot read the MST corpus ({exc}); no area resolved")
@@ -3004,22 +3726,34 @@ def _survival_area_facts() -> list:
     out = []
     seen = set()
     for area in SURVIVAL_AREAS:
-        if area in seen:            # naming an area twice must not serve it twice: the lists we write are
-            continue                # replace-on-read, so a duplicate row is pure noise
+        if (
+            area in seen
+        ):  # naming an area twice must not serve it twice: the lists we write are
+            continue  # replace-on-read, so a duplicate row is pure noise
         seen.add(area)
-        dungeons = [str(r.get("U9iHsau3")) for r in drows
-                    if str(r.get("uv60hgDW")) == str(area) and r.get("U9iHsau3")]
+        dungeons = [
+            str(r.get("U9iHsau3"))
+            for r in drows
+            if str(r.get("uv60hgDW")) == str(area) and r.get("U9iHsau3")
+        ]
         if not dungeons:
-            _note(f"survival: area {area} has NO dungeon row in F_DUNGEON_MST -- nothing served for it")
+            _note(
+                f"survival: area {area} has NO dungeon row in F_DUNGEON_MST -- nothing served for it"
+            )
             continue
         dungeon = dungeons[0]
         missions = [r for r in mrows if str(r.get("U9iHsau3")) == dungeon]
         if not missions:
-            _note(f"survival: area {area} dungeon {dungeon} has no mission row -- skipped")
+            _note(
+                f"survival: area {area} dungeon {dungeon} has no mission row -- skipped"
+            )
             continue
         first = missions[0]
-        out.append((str(area), dungeon, str(first.get("qo3PECw6")), str(first.get("gQR24kST"))))
+        out.append(
+            (str(area), dungeon, str(first.get("qo3PECw6")), str(first.get("gQR24kST")))
+        )
     return out
+
 
 def _event_area_facts(areas=None) -> list:
     """[(area, first_dungeon, first_mission)] per EVENT_GATE_AREAS entry, from the SHIPPED tables.
@@ -3036,26 +3770,30 @@ def _event_area_facts(areas=None) -> list:
         return []
     by_dungeon = {}
     for row in mrows:
-        if row.get('qo3PECw6'):
-            by_dungeon.setdefault(str(row.get('U9iHsau3')), str(row['qo3PECw6']))
+        if row.get("qo3PECw6"):
+            by_dungeon.setdefault(str(row.get("U9iHsau3")), str(row["qo3PECw6"]))
     by_area = {}
     for row in drows:
-        dungeon = str(row.get('U9iHsau3') or '')
+        dungeon = str(row.get("U9iHsau3") or "")
         if dungeon in by_dungeon:
-            by_area.setdefault(str(row.get('uv60hgDW')), dungeon)
+            by_area.setdefault(str(row.get("uv60hgDW")), dungeon)
     out, seen = [], set()
-    for area in (EVENT_GATE_AREAS if areas is None else areas):
+    for area in EVENT_GATE_AREAS if areas is None else areas:
         if area in seen:
             continue
         seen.add(area)
-        dungeon = by_area.get(str(area), '')
+        dungeon = by_area.get(str(area), "")
         if not dungeon:
-            _note(f"event gate: area {area} has no F_DUNGEON_MST row -- NOT served "
-                  f"(a tile with no dungeon takes no tap)")
+            _note(
+                f"event gate: area {area} has no F_DUNGEON_MST row -- NOT served "
+                f"(a tile with no dungeon takes no tap)"
+            )
             continue
-        mission = by_dungeon.get(dungeon, '')
+        mission = by_dungeon.get(dungeon, "")
         if not mission:
-            _note(f"event gate: dungeon {dungeon} has no F_MISSION_MST row -- NOT served")
+            _note(
+                f"event gate: dungeon {dungeon} has no F_MISSION_MST row -- NOT served"
+            )
             continue
         out.append((str(area), dungeon, mission))
     return out
@@ -3066,12 +3804,13 @@ _EVENT_GATE_ART_CACHE = {}
 
 def event_gate_art(area):
     if not _EVENT_GATE_ART_CACHE:
-        with open(os.path.join(HERE, 'event_art.json'), encoding='utf-8') as source:
-            _EVENT_GATE_ART_CACHE.update(json.load(source)['events'])
-    name = _EVENT_GATE_ART_CACHE.get(str(area), {}).get('filename')
+        with open(os.path.join(HERE, "event_art.json"), encoding="utf-8") as source:
+            _EVENT_GATE_ART_CACHE.update(json.load(source)["events"])
+    name = _EVENT_GATE_ART_CACHE.get(str(area), {}).get("filename")
     if name is None:
         # Events added by event_history.json: their banner once it is on disk (event_archive.added_art).
         from event_archive import added_art
+
         name = added_art(area)
     return name
 
@@ -3083,13 +3822,20 @@ def serve_event_gate(spec, reply_id):
     AreaMapManager::drawDungeon asks the same list per tile) -- the survival family's own lesson, and
     docs/notes/chamber_battle_authoring.md section 6 names this as the step a battle-authoring run does
     NOT cover. DERIVED: the area id is the env word, and its dungeon + first mission are read from the
-    shipped tables. AUTHORED: the window, the tab (qnUhs32P, 1-BASED, 1 = Event), the 1/2 selector, and
-    the art (reused from a shipped row so the client can resolve it -- see the config's collision note).
+    shipped tables. AUTHORED: the window, the 1/2 selector, and the art (reused from a shipped row so the
+    client can resolve it -- see the config's collision note).
+
+    The tab (qnUhs32P, 1-BASED: 1 Event, 2 Enhance, 3 Special, 4 Nemesis, 5 Chronicle) is DERIVED when the
+    Vortex is following the archive (event_archive.gate_tab, keyed on each row's own name/group), and
+    EVENT_GATE_TAB (always 1) otherwise. Before this, every served area carried EVENT_GATE_TAB regardless of
+    kind, so Enhance/Special/Nemesis/Chronicle stayed empty except for the two tiles the game itself ships
+    there (areas 226 and 899).
 
     APPENDED, never replaced: the list is replace-on-read, so this rides only the carriers that already
     serve it (EVENT_GATE_CARRIERS), and an area already present in the carrier's rows is left alone.
     """
     from exvius_events import native_gate_dates
+
     spec = native_gate_dates(spec)
     if State.player is None or reply_id not in EVENT_GATE_CARRIERS:
         return spec
@@ -3097,27 +3843,47 @@ def serve_event_gate(spec, reply_id):
         policy = load_policy(DATA_ROOT, EVENT_GATE_AREAS)
         archive_events = None
         from exvius_events import policy_path
+
         saved_policy = policy_path(DATA_ROOT)
-        if (os.environ.get('EXVIUS_EVENT_ARCHIVE') == '1' and
-                not (saved_policy is not None and saved_policy.exists())):
+        if os.environ.get("EXVIUS_EVENT_ARCHIVE") == "1" and not (
+            saved_policy is not None and saved_policy.exists()
+        ):
             from event_archive import weekly_events
+
             # This week's events only, when the Vortex follows the summon rotation (event_archive.py).
             archive_events = weekly_events()
-            policy = dict(policy, areas=[str(row['area']) for row in archive_events], permanent=True)
+            policy = dict(
+                policy,
+                areas=[str(row["area"]) for row in archive_events],
+                permanent=True,
+            )
     except (OSError, ValueError) as exc:
         _note("event policy invalid; no extra gates served: " + str(exc))
         return spec
-    facts = ([(row['area'], row['first_dungeon'], row['first_mission']) for row in archive_events]
-             if archive_events is not None else _event_area_facts(policy["areas"]))
+    facts = (
+        [
+            (row["area"], row["first_dungeon"], row["first_mission"])
+            for row in archive_events
+        ]
+        if archive_events is not None
+        else _event_area_facts(policy["areas"])
+    )
     if not facts:
         return spec
     spec = _as_spec(spec)
     rows = [dict(r) for r in (spec.get(EVENT_GATE_TAG) or []) if isinstance(r, dict)]
     # Quests a later run added are held back this week (event_archive.only_existing_quests), shipped rows too
     # (the carriers hold Chamber of the Fallen's 2021 Heavenly Flames).
-    held = {str(r['area']): {str(m) for m in r.get('held_back') or []} for r in archive_events or []}
+    held = {
+        str(r["area"]): {str(m) for m in r.get("held_back") or []}
+        for r in archive_events or []
+    }
     if any(held.values()):
-        kept = [r for r in rows if str(r.get('qo3PECw6')) not in held.get(str(r.get('uv60hgDW')), ())]
+        kept = [
+            r
+            for r in rows
+            if str(r.get("qo3PECw6")) not in held.get(str(r.get("uv60hgDW")), ())
+        ]
         gate_dropped = len(kept) != len(rows)
         rows = kept
     else:
@@ -3125,91 +3891,156 @@ def serve_event_gate(spec, reply_id):
     have = {str(r.get("uv60hgDW")) for r in rows}
     gate_changed = gate_dropped
     selected = {f[0] for f in facts}
+    # Which Vortex tab each area belongs in (event_archive.gate_tab: Event/Enhance/Special/Nemesis/Chronicle),
+    # from the archive's own rows -- only available when the Vortex is following the archive (archive_events
+    # is not None); EVENT_GATE_TAB is the fallback everywhere else, as before.
+    from event_archive import gate_tab as _gate_tab
+
+    area_tab = {str(row["area"]): _gate_tab(row) for row in archive_events or []}
     from exvius_raid_progress import personal_event
-    raids = {area: personal_event(dungeon_id=dungeon) for area, dungeon, _mission in facts}
+
+    raids = {
+        area: personal_event(dungeon_id=dungeon) for area, dungeon, _mission in facts
+    }
     for row in rows:
-        area = str(row.get('uv60hgDW'))
+        area = str(row.get("uv60hgDW"))
         image = event_gate_art(area) if area in selected else None
-        if image and row.get('4yT7FUqj') != image:
-            row['4yT7FUqj'] = image
+        if image and row.get("4yT7FUqj") != image:
+            row["4yT7FUqj"] = image
             gate_changed = True
-        if image and not row.get('A5efbo71'):
+        if image and not row.get("A5efbo71"):
             # Both raid-style event pages and TfaTopScene read getBannerBg
             # independently of the Vortex tile's getBannerInfo string.
-            row['A5efbo71'] = image
+            row["A5efbo71"] = image
             gate_changed = True
         raid = raids.get(area)
-        if raid and row.get('fSxqkF10') != raid['reward_banner_id']:
-            row['fSxqkF10'] = raid['reward_banner_id']
+        if raid and row.get("fSxqkF10") != raid["reward_banner_id"]:
+            row["fSxqkF10"] = raid["reward_banner_id"]
+            gate_changed = True
+        tab = area_tab.get(area)
+        if tab and row.get("qnUhs32P") != tab:
+            row["qnUhs32P"] = tab
             gate_changed = True
     added = 0
     for area, dungeon, mission in facts:
         if area in have:
             continue
         raid = raids.get(area)
-        rows.append({
-            "uv60hgDW": area,             # SubRegionId -- THE key the tile lookups match
-            "U9iHsau3": dungeon,          # the dungeon the tile opens
-            "qo3PECw6": mission,          # its first mission
-            "qnUhs32P": EVENT_GATE_TAB,   # 1-BASED tab: 1 = Event
-            "Z0EN6jSh": EVENT_GATE_KIND,  # +0x100 -- the 1/2 selector getAreaIdWithBannerTouch reads
-            "VjJQ51uG": EVENT_GATE_WINDOW_START,   # AcceptedDate
-            "m8ivD4NX": EVENT_GATE_WINDOW_END,     # CompletedDate
-            "NTXoA6e2": EVENT_GATE_WINDOW_START,
-            "V48um7Jw": EVENT_GATE_WINDOW_END,
-            "7Gvw6J82": EVENT_GATE_WINDOW_END,
-            "4yT7FUqj": event_gate_art(area) or (raid['menu_background'] if raid else EVENT_GATE_ART),
-            "A5efbo71": event_gate_art(area) or (raid['menu_background'] if raid else EVENT_GATE_ART),
-            "fSxqkF10": raid['reward_banner_id'] if raid else '0',
-            # The shipped rows' remaining fields, with their own values, so the row's SHAPE matches what
-            # the client has already parsed: the neutral zeros/empties where no reader was located.
-            "0iWgxc1X": "0", "45wVefcS": "", "5mouF8P1": "", "B2FW5Qjq": "",
-            "C8Qf5bs6": "1" if raid else "0", "ET8L6iDw": "0", "M1p3ehVU": "", "MrxFQ63W": "",
-            "QCLs6SV8": "0", "mTHe6pI0": "", "oY0vAuE9": "0", "vnhT2EM5": "",
-            "xm7c08IS": "0", "z0ft1PK8": "0", "pAwU2R6W": "0", "td06MKEX": "0",
-            "BGFw7qi4": "", "2oL4dNFy": "", "uwHx3jk0": "", "XY5ZfS0w": "", "0dh7yRIN": "",
-        })
+        rows.append(
+            {
+                "uv60hgDW": area,  # SubRegionId -- THE key the tile lookups match
+                "U9iHsau3": dungeon,  # the dungeon the tile opens
+                "qo3PECw6": mission,  # its first mission
+                "qnUhs32P": area_tab.get(
+                    area, EVENT_GATE_TAB
+                ),  # 1-BASED tab: Event/Enhance/Special/Nemesis/Chronicle
+                "Z0EN6jSh": EVENT_GATE_KIND,  # +0x100 -- the 1/2 selector getAreaIdWithBannerTouch reads
+                "VjJQ51uG": EVENT_GATE_WINDOW_START,  # AcceptedDate
+                "m8ivD4NX": EVENT_GATE_WINDOW_END,  # CompletedDate
+                "NTXoA6e2": EVENT_GATE_WINDOW_START,
+                "V48um7Jw": EVENT_GATE_WINDOW_END,
+                "7Gvw6J82": EVENT_GATE_WINDOW_END,
+                "4yT7FUqj": event_gate_art(area)
+                or (raid["menu_background"] if raid else EVENT_GATE_ART),
+                "A5efbo71": event_gate_art(area)
+                or (raid["menu_background"] if raid else EVENT_GATE_ART),
+                "fSxqkF10": raid["reward_banner_id"] if raid else "0",
+                # The shipped rows' remaining fields, with their own values, so the row's SHAPE matches what
+                # the client has already parsed: the neutral zeros/empties where no reader was located.
+                "0iWgxc1X": "0",
+                "45wVefcS": "",
+                "5mouF8P1": "",
+                "B2FW5Qjq": "",
+                "C8Qf5bs6": "1" if raid else "0",
+                "ET8L6iDw": "0",
+                "M1p3ehVU": "",
+                "MrxFQ63W": "",
+                "QCLs6SV8": "0",
+                "mTHe6pI0": "",
+                "oY0vAuE9": "0",
+                "vnhT2EM5": "",
+                "xm7c08IS": "0",
+                "z0ft1PK8": "0",
+                "pAwU2R6W": "0",
+                "td06MKEX": "0",
+                "BGFw7qi4": "",
+                "2oL4dNFy": "",
+                "uwHx3jk0": "",
+                "XY5ZfS0w": "",
+                "0dh7yRIN": "",
+            }
+        )
         added += 1
     # A raid mission with the original schedule flag is hidden unless its OWN
     # mission ID has a SpDungeonCondMst row (GateUtil 0x1ab6bbc-0x1ab6bdc).
     # One row for the first difficulty cannot open ADV, PRO or ELT.
-    event_missions = _load_mst_rows('F_MISSION_MST.ndjson')['__rows__']
-    archive_missions = {mid for event in archive_events for mid in event['missions']} if archive_events is not None else None
+    event_missions = _load_mst_rows("F_MISSION_MST.ndjson")["__rows__"]
+    archive_missions = (
+        {mid for event in archive_events for mid in event["missions"]}
+        if archive_events is not None
+        else None
+    )
     missions_by_area = {}
     for mission_row in event_missions:
-        area = str(mission_row.get('uv60hgDW') or '')
-        if area in selected and (archive_missions is None or str(mission_row.get('qo3PECw6')) in archive_missions):
+        area = str(mission_row.get("uv60hgDW") or "")
+        if area in selected and (
+            archive_missions is None
+            or str(mission_row.get("qo3PECw6")) in archive_missions
+        ):
             missions_by_area.setdefault(area, []).append(mission_row)
-    present_missions = {str(row.get('qo3PECw6')) for row in rows}
+    present_missions = {str(row.get("qo3PECw6")) for row in rows}
     for area, dungeon, _mission in facts:
-        template = next(row for row in rows if str(row.get('uv60hgDW')) == area)
+        template = next(row for row in rows if str(row.get("uv60hgDW")) == area)
         for mission_row in missions_by_area.get(area, []):
-            mid = str(mission_row.get('qo3PECw6') or '')
+            mid = str(mission_row.get("qo3PECw6") or "")
+            # Only a mission with the schedule flag (`69fVGgcI`, MissionMst +0xf8, MissionMstList::parseObject
+            # GL 0x1c8e0bc) looks up its own row; the others follow the area's. A row for every mission made
+            # this group 9,000 rows / 6 MB on the replies that carry it (2026-12-02).
+            if str(mission_row.get("69fVGgcI") or "0") != "1":
+                continue
             if mid and mid not in present_missions:
-                rows.append(dict(template, U9iHsau3=str(mission_row['U9iHsau3']), qo3PECw6=mid))
+                rows.append(
+                    dict(template, U9iHsau3=str(mission_row["U9iHsau3"]), qo3PECw6=mid)
+                )
                 present_missions.add(mid)
                 added += 1
     if archive_events is not None:
         # The Vortex lists tiles in row order: this week's events first, newest first, then the ranked events
         # and the permanent dungeons (event_archive.weekly_events' order); rows of other areas after them.
-        order = {str(row['area']): n for n, row in enumerate(archive_events)}
-        ordered = sorted(rows, key=lambda r: order.get(str(r.get('uv60hgDW')), len(order)))
+        order = {str(row["area"]): n for n, row in enumerate(archive_events)}
+        ordered = sorted(
+            rows, key=lambda r: order.get(str(r.get("uv60hgDW")), len(order))
+        )
         if ordered != rows:
             rows, gate_changed = ordered, True
     if added or gate_changed:
         spec[EVENT_GATE_TAG] = rows
-    spec = serve_switches(apply_availability(spec, policy, resolved_areas=[f[0] for f in facts]))
+    spec = serve_switches(
+        apply_availability(spec, policy, resolved_areas=[f[0] for f in facts])
+    )
     # GateMissionScene keeps the Rewards link only when its BannerMst has an
     # active BannerScheduleMst row. The master table itself contains no dates.
-    reward_ids = {raid['reward_banner_id'] for raid in raids.values() if raid}
+    reward_ids = {raid["reward_banner_id"] for raid in raids.values() if raid}
     if reward_ids:
-        schedules = [dict(row) for row in spec.get('jBL5XNf6', [])
-                     if str(row.get('fSxqkF10')) not in reward_ids]
-        windows = {row['fSxqkF10']: row for row in spec[EVENT_GATE_TAG]
-                   if row.get('fSxqkF10') in reward_ids}
-        schedules.extend({'fSxqkF10': bid, 'VjJQ51uG': windows[bid]['VjJQ51uG'],
-                          'm8ivD4NX': windows[bid]['m8ivD4NX']} for bid in sorted(windows))
-        spec['jBL5XNf6'] = schedules
+        schedules = [
+            dict(row)
+            for row in spec.get("jBL5XNf6", [])
+            if str(row.get("fSxqkF10")) not in reward_ids
+        ]
+        windows = {
+            row["fSxqkF10"]: row
+            for row in spec[EVENT_GATE_TAG]
+            if row.get("fSxqkF10") in reward_ids
+        }
+        schedules.extend(
+            {
+                "fSxqkF10": bid,
+                "VjJQ51uG": windows[bid]["VjJQ51uG"],
+                "m8ivD4NX": windows[bid]["m8ivD4NX"],
+            }
+            for bid in sorted(windows)
+        )
+        spec["jBL5XNf6"] = schedules
     return spec
 
 
@@ -3251,25 +4082,30 @@ def serve_survival(spec, reply_id):
     events = []
     for area, dungeon, mission, sub_type in facts:
         event = {
-            "pvS5A4kE": SURVIVAL_EVENT,     # EventId -- paired with L9IAY8iW by the breakthrough lookups
-            "L9IAY8iW": SURVIVAL_PAIR,      # the paired id (a schedule row id in our own `ofp9t72b`)
-            "L84eYzxv": SURVIVAL_SUMALLY,   # SumallyId -> SumallyRewardMstList (F_SUMALLY_REWARD_MST)
-            "uv60hgDW": area,               # SubRegionId -- THE key `isPlayingSurvivalMission` matches
-            "fSxqkF10": SURVIVAL_BANNER,    # RewardBannerId -> BannerMstList
-            "VjJQ51uG": start,              # AcceptedDate (same token = startDate in Gacha/Notice)
-            "m8ivD4NX": end,                # CompletedDate
-            "Z0EN6jSh": SURVIVAL_EVENT_KIND,   # +0x100 -- getAreaIdWithBannerTouch's 1/2 SELECTOR, not an order
-            "pAwU2R6W": "0",                # +0x34, no reader located
-            "td06MKEX": "0",                # NoticeId (+0xfc), no reader located
-            "4yT7FUqj": "",                 # +0xe0 string (banner-art/InternalDesc overload)
-            "BGFw7qi4": "",                 # +0x68 \
-            "2oL4dNFy": "",                 # +0x80  |
-            "uwHx3jk0": "",                 # +0x98  } the five strings with no located reader -- empty so
-            "XY5ZfS0w": "",                 # +0xb0  | there is never a raw key for the client to draw
-            "0dh7yRIN": "",                 # +0xc8 /
+            "pvS5A4kE": SURVIVAL_EVENT,  # EventId -- paired with L9IAY8iW by the breakthrough lookups
+            "L9IAY8iW": SURVIVAL_PAIR,  # the paired id (a schedule row id in our own `ofp9t72b`)
+            "L84eYzxv": SURVIVAL_SUMALLY,  # SumallyId -> SumallyRewardMstList (F_SUMALLY_REWARD_MST)
+            "uv60hgDW": area,  # SubRegionId -- THE key `isPlayingSurvivalMission` matches
+            "fSxqkF10": SURVIVAL_BANNER,  # RewardBannerId -> BannerMstList
+            "VjJQ51uG": start,  # AcceptedDate (same token = startDate in Gacha/Notice)
+            "m8ivD4NX": end,  # CompletedDate
+            "Z0EN6jSh": SURVIVAL_EVENT_KIND,  # +0x100 -- getAreaIdWithBannerTouch's 1/2 SELECTOR, not an order
+            "pAwU2R6W": "0",  # +0x34, no reader located
+            "td06MKEX": "0",  # NoticeId (+0xfc), no reader located
+            "4yT7FUqj": "",  # +0xe0 string (banner-art/InternalDesc overload)
+            "BGFw7qi4": "",  # +0x68 \
+            "2oL4dNFy": "",  # +0x80  |
+            "uwHx3jk0": "",  # +0x98  } the five strings with no located reader -- empty so
+            "XY5ZfS0w": "",  # +0xb0  | there is never a raw key for the client to draw
+            "0dh7yRIN": "",  # +0xc8 /
         }
         events.append(event)
-    user = {"pvS5A4kE": SURVIVAL_EVENT, "52ibRBqw": "0", "7SPHKY1j": "0", "UbQ26oH4": "0"}
+    user = {
+        "pvS5A4kE": SURVIVAL_EVENT,
+        "52ibRBqw": "0",
+        "7SPHKY1j": "0",
+        "UbQ26oH4": "0",
+    }
     # The break-through row is reached THROUGH the area, not keyed by it, and the two classes store the
     # shared pair in SWAPPED offsets. `UserBreakThroughProgressInfoList::getObjectWithAreaId` (0x1db8e68):
     #   0x1db8e84  SurvivalEventInfoList::getObjectWithAreaId(area)   <- the event row, by `uv60hgDW`
@@ -3282,12 +4118,17 @@ def serve_survival(spec, reply_id):
     # gate (!= 0); they only matter once the pair above matches. DESTRUCTIVE (`removeAllObjects` on
     # arrival) -> `SURVIVAL_BREAK_CARRIERS` only.
     brk = {
-        "L9IAY8iW": SURVIVAL_PAIR,     # +0x24 -- must equal the EVENT row's +0x28 (the swapped pair)
+        "L9IAY8iW": SURVIVAL_PAIR,  # +0x24 -- must equal the EVENT row's +0x28 (the swapped pair)
         "hN57axnr": SURVIVAL_BREAK_GATE,  # +0x40 -- non-zero opens the early return, once the pair matches
         "IRca7hx9": SURVIVAL_BREAK_PROGRESS,  # +0x2c -- the fallback path's `w21` gate (> 0)
-        "pvS5A4kE": SURVIVAL_EVENT,      # +0x28 -- must equal the EVENT row's +0x24
-        "M43f8qUV": "0", "CMg9aYh2": "0", "ncDi5Hu4": "0", "eGy7QdD1": "0", "Tkeh4Ly5": "0",
-        "8QfZ6NIK": "", "m3Wghr1j": "0",
+        "pvS5A4kE": SURVIVAL_EVENT,  # +0x28 -- must equal the EVENT row's +0x24
+        "M43f8qUV": "0",
+        "CMg9aYh2": "0",
+        "ncDi5Hu4": "0",
+        "eGy7QdD1": "0",
+        "Tkeh4Ly5": "0",
+        "8QfZ6NIK": "",
+        "m3Wghr1j": "0",
         # +0x64 is CLAMPED before it is stored, so the wire value is not the stored one
         # (0x192b510-0x192b534): `csel w8,w0,5,lt` then `csinc w8,w8,wzr,gt` then `sub #1`, i.e.
         # v < 2 -> -1, 2..4 -> v, v >= 5 -> 5. "0" would store -1, outside the field's own range, so
@@ -3297,8 +4138,10 @@ def serve_survival(spec, reply_id):
     parts = set(SURVIVAL_PARTS)
     unknown = parts - {"event", "user", "gate", "break", "state"}
     if unknown:
-        _note(f"survival: SURVIVAL_PARTS has unknown part(s) {sorted(unknown)} -- served parts are "
-              f"{sorted(parts - unknown)}, the rest are OFF")
+        _note(
+            f"survival: SURVIVAL_PARTS has unknown part(s) {sorted(unknown)} -- served parts are "
+            f"{sorted(parts - unknown)}, the rest are OFF"
+        )
         parts -= unknown
     out = dict(spec)
     if "event" in parts:
@@ -3320,25 +4163,54 @@ def serve_survival(spec, reply_id):
             # family has one dungeon per tier and they differ per area, and the only honest source for
             # "this area's first dungeon" is the corpus the client itself reads.
             kept = [r for r in kept if str(r.get("uv60hgDW")) != area]
-            kept.append({
-                "uv60hgDW": area, "qnUhs32P": SURVIVAL_EVENT_TYPE,
-                "U9iHsau3": SURVIVAL_DUNGEON or dungeon, "qo3PECw6": SURVIVAL_MISSION or mission,
-                "4yT7FUqj": SURVIVAL_BANNER_ART_BY_AREA.get(area) or SURVIVAL_BANNER_ART,
-                "VjJQ51uG": start, "m8ivD4NX": end, "NTXoA6e2": start, "7Gvw6J82": end, "V48um7Jw": end,
-                "0iWgxc1X": "0", "B2FW5Qjq": "", "xm7c08IS": "0", "QCLs6SV8": "0", "ET8L6iDw": "0",
-                "45wVefcS": "", "MrxFQ63W": "", "5mouF8P1": "", "M1p3ehVU": "", "vnhT2EM5": "",
-                "C8Qf5bs6": "0", "z0ft1PK8": "0", "mTHe6pI0": "", "oY0vAuE9": "0",
-            })
+            kept.append(
+                {
+                    "uv60hgDW": area,
+                    "qnUhs32P": SURVIVAL_EVENT_TYPE,
+                    "U9iHsau3": SURVIVAL_DUNGEON or dungeon,
+                    "qo3PECw6": SURVIVAL_MISSION or mission,
+                    "4yT7FUqj": SURVIVAL_BANNER_ART_BY_AREA.get(area)
+                    or SURVIVAL_BANNER_ART,
+                    "VjJQ51uG": start,
+                    "m8ivD4NX": end,
+                    "NTXoA6e2": start,
+                    "7Gvw6J82": end,
+                    "V48um7Jw": end,
+                    "0iWgxc1X": "0",
+                    "B2FW5Qjq": "",
+                    "xm7c08IS": "0",
+                    "QCLs6SV8": "0",
+                    "ET8L6iDw": "0",
+                    "45wVefcS": "",
+                    "MrxFQ63W": "",
+                    "5mouF8P1": "",
+                    "M1p3ehVU": "",
+                    "vnhT2EM5": "",
+                    "C8Qf5bs6": "0",
+                    "z0ft1PK8": "0",
+                    "mTHe6pI0": "",
+                    "oY0vAuE9": "0",
+                }
+            )
         out[SURVIVAL_COND_TAG] = kept
-    _note(f"survival: {len(facts)} area(s) resolved from the MST corpus -> parts {sorted(parts)}: "
-          + ", ".join(f"{a}(dgn {d}, mission {m}, gQR24kST={s})" for a, d, m, s in facts)
-          + f"; event {len(events)} row(s) (event {SURVIVAL_EVENT}, pair {SURVIVAL_PAIR}, kind "
-            f"{SURVIVAL_EVENT_KIND}, sumally {SURVIVAL_SUMALLY or 'none'}, "
-            f"banner {SURVIVAL_BANNER or 'none'})"
-          + (f" + break-through row (gate {SURVIVAL_BREAK_GATE}, progress {SURVIVAL_BREAK_PROGRESS})"
-             if brk_on else "")
-          + (f" + gate row(s) (tab {SURVIVAL_EVENT_TYPE}), {len(out.get(SURVIVAL_COND_TAG) or [])} "
-             f"total in the reply" if gate else ""))
+    _note(
+        f"survival: {len(facts)} area(s) resolved from the MST corpus -> parts {sorted(parts)}: "
+        + ", ".join(f"{a}(dgn {d}, mission {m}, gQR24kST={s})" for a, d, m, s in facts)
+        + f"; event {len(events)} row(s) (event {SURVIVAL_EVENT}, pair {SURVIVAL_PAIR}, kind "
+        f"{SURVIVAL_EVENT_KIND}, sumally {SURVIVAL_SUMALLY or 'none'}, "
+        f"banner {SURVIVAL_BANNER or 'none'})"
+        + (
+            f" + break-through row (gate {SURVIVAL_BREAK_GATE}, progress {SURVIVAL_BREAK_PROGRESS})"
+            if brk_on
+            else ""
+        )
+        + (
+            f" + gate row(s) (tab {SURVIVAL_EVENT_TYPE}), {len(out.get(SURVIVAL_COND_TAG) or [])} "
+            f"total in the reply"
+            if gate
+            else ""
+        )
+    )
     return out
 
 
@@ -3369,8 +4241,21 @@ def _survival_state_block() -> str:
         row = State.player.roster_row(iid) or {}
         stats = unit_stats(row.get("master_id"), int(row.get("level") or 1))
         # pos | hp | mp | lb | badStates | limitBulletCsv | skillIntervalCsv | braveShiftCsv | buffCsv
-        parts.append("|".join([str(pos), str(stats[0] or 0), str(stats[1] or 0),
-                               str(row.get("lb_level") or 0), "", "", "", "", ""]))
+        parts.append(
+            "|".join(
+                [
+                    str(pos),
+                    str(stats[0] or 0),
+                    str(stats[1] or 0),
+                    str(row.get("lb_level") or 0),
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                ]
+            )
+        )
     return "@".join(parts)
 
 
@@ -3383,21 +4268,42 @@ def player_progress(quest_id: str, meta: dict) -> int:
     if not meta:
         return 0
     player = State.player
-    stored = player.progress_value(_progress_key(meta['family'], meta['schedule'], quest_id))
-    code = meta['cond']
-    archive = {'2': 'ARENA_BATTLE_CNT', '3': 'ARENA_WIN_CNT', '8': 'CLSM_BATTLE_CNT',
-               '28': 'TOTAL_UNIT_CLASS_UP', '29': 'TOTAL_UNIT_MIX', '38': 'TOTAL_UNIT_RARE7_CLASS_UP',
-               '41': 'TOTAL_GIL_GET', '55': 'TOTAL_NV_UNIT_GET_CNT'}
+    stored = player.progress_value(
+        _progress_key(meta["family"], meta["schedule"], quest_id)
+    )
+    code = meta["cond"]
+    archive = {
+        "2": "ARENA_BATTLE_CNT",
+        "3": "ARENA_WIN_CNT",
+        "8": "CLSM_BATTLE_CNT",
+        "28": "TOTAL_UNIT_CLASS_UP",
+        "29": "TOTAL_UNIT_MIX",
+        "38": "TOTAL_UNIT_RARE7_CLASS_UP",
+        "41": "TOTAL_GIL_GET",
+        "55": "TOTAL_NV_UNIT_GET_CNT",
+    }
     if code in archive:
         stored = max(stored, player.archive_value(archive[code]))
-    elif code == '7':
-        stored = max(stored, sum(player.archive_value(f'TOTAL_CRAFT_{kind}') for kind in ('ITEM', 'EQUIP', 'ABILITY')))
-    elif code == '900' and meta['param'].isdigit():
-        stored = max(stored, sum(int(u.get('nv_ex_level') or 0) >= int(meta['param']) for u in player.data['roster']))
-    elif code in ('15', '42') and meta['max'] == 1 and meta['param'].isdigit():
-        if meta['param'] in player.data.get('progress', {}).get('cleared_missions', ()):
+    elif code == "7":
+        stored = max(
+            stored,
+            sum(
+                player.archive_value(f"TOTAL_CRAFT_{kind}")
+                for kind in ("ITEM", "EQUIP", "ABILITY")
+            ),
+        )
+    elif code == "900" and meta["param"].isdigit():
+        stored = max(
+            stored,
+            sum(
+                int(u.get("nv_ex_level") or 0) >= int(meta["param"])
+                for u in player.data["roster"]
+            ),
+        )
+    elif code in ("15", "42") and meta["max"] == 1 and meta["param"].isdigit():
+        if meta["param"] in player.data.get("progress", {}).get("cleared_missions", ()):
             stored = 1
-    return min(meta['max'], stored) if meta['max'] else stored
+    return min(meta["max"], stored) if meta["max"] else stored
 
 
 def claim_sp_challenge(spec, reply_id, plaintext=None):
@@ -3418,7 +4324,9 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
     player = State.player
     nodes = _request_obj(plaintext).get(SP_CHALLENGE_CLAIM_GROUP) if plaintext else None
     if not isinstance(nodes, list) or not nodes:
-        _note(f"sp challenge claim: no {SP_CHALLENGE_CLAIM_GROUP} triples in the request -- nothing claimed")
+        _note(
+            f"sp challenge claim: no {SP_CHALLENGE_CLAIM_GROUP} triples in the request -- nothing claimed"
+        )
         return spec
     index = _quest_index()
     out, paid, refused = [], [], []
@@ -3435,8 +4343,9 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
             refused.append(f"{qid}: unknown SP challenge")
             continue
         gid = meta["schedule"]
-        if (str(node.get(SP_GROUP_ID, "")) != gid or
-                str(node.get(SP_SCHEDULE_ID, "")) != sp_schedule_id(gid)):
+        if str(node.get(SP_GROUP_ID, "")) != gid or str(
+            node.get(SP_SCHEDULE_ID, "")
+        ) != sp_schedule_id(gid):
             refused.append(f"{qid}: schedule or group does not match the challenge")
             continue
         done = player_progress(qid, meta)
@@ -3447,8 +4356,16 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
         ckey = _progress_key("claimed", gid, qid)
         if player.progress_value(ckey):
             refused.append(f"{qid}: already claimed -- not paid again")
-            out.append({SP_SCHEDULE_ID: sched_id, SP_GROUP_ID: gid, SP_CHALLENGE_ID: qid,
-                        SP_PROGRESS: str(done), SP_CLEAR: "1", SP_REWARD_FLAG: "1"})
+            out.append(
+                {
+                    SP_SCHEDULE_ID: sched_id,
+                    SP_GROUP_ID: gid,
+                    SP_CHALLENGE_ID: qid,
+                    SP_PROGRESS: str(done),
+                    SP_CLEAR: "1",
+                    SP_REWARD_FLAG: "1",
+                }
+            )
             continue
         reward = _quest_reward(qid)
         if not reward or not all(player._can_credit(item) for item in reward):
@@ -3458,12 +4375,25 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
         if not reward or len(credited) != len(reward):
             # Never report a payment that did not happen: the count is the CREDITED rows, not the parsed
             # ones, so a routing or shape error shows up as a shortfall instead of a silent success.
-            refused.append(f"{qid}: {len(credited)}/{len(reward)} reward row(s) creditable")
+            refused.append(
+                f"{qid}: {len(credited)}/{len(reward)} reward row(s) creditable"
+            )
             continue
         player.bump_progress(ckey, 1, cap=1, what=f"sp claim {qid} ({gid})")
-        paid.append(f"{qid}: " + ", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited))
-        out.append({SP_SCHEDULE_ID: sched_id, SP_GROUP_ID: gid, SP_CHALLENGE_ID: qid,
-                    SP_PROGRESS: str(done), SP_CLEAR: "1", SP_REWARD_FLAG: "1"})
+        paid.append(
+            f"{qid}: "
+            + ", ".join(f"{r['kind']}:{r['id']}x{r['count']}" for r in credited)
+        )
+        out.append(
+            {
+                SP_SCHEDULE_ID: sched_id,
+                SP_GROUP_ID: gid,
+                SP_CHALLENGE_ID: qid,
+                SP_PROGRESS: str(done),
+                SP_CLEAR: "1",
+                SP_REWARD_FLAG: "1",
+            }
+        )
     # TWO things this reply must carry, and neither is "the claimed row alone".
     #
     # (1) the FULL `3KLU4mSD` row set. The group clears the client's shared `UserSpChallengeInfoList` on
@@ -3480,9 +4410,14 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
         infos, claimable = sp_challenge_info_rows(picked)
         spec[SP_CHALLENGE_INFO_TAG] = infos
         spec[SP_CHALLENGE_STATUS_TAG] = [
-            {SP_SCHEDULE_ID: sp_schedule_id(gid), SP_GROUP_ID: gid,
-             SP_REWARD_COUNT: str(claimable[gid]), SP_IS_NEW: "0"}
-            for gid, _rows in picked]
+            {
+                SP_SCHEDULE_ID: sp_schedule_id(gid),
+                SP_GROUP_ID: gid,
+                SP_REWARD_COUNT: str(claimable[gid]),
+                SP_IS_NEW: "0",
+            }
+            for gid, _rows in picked
+        ]
     elif out:
         spec[SP_CHALLENGE_INFO_TAG] = out
     # (2) a USER-STATE group, so `apply_to_reply` runs and the reward's count is fresh in the SAME reply.
@@ -3491,11 +4426,15 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
     # panel claim has the identical gap.
     spec.setdefault("LhVz6aD2", [{}])
     served = spec.get(SP_CHALLENGE_INFO_TAG) or []
-    _note("sp challenge claim: " + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
-          + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else "")
-          + f"; {len(served)} refreshed row(s) returned"
-          + (f" ({len(claimed_ids)} just claimed)" if claimed_ids else ""))
+    _note(
+        "sp challenge claim: "
+        + (f"paid {len(paid)} ({'; '.join(paid)})" if paid else "nothing paid")
+        + (f"; REFUSED {len(refused)} ({'; '.join(refused)})" if refused else "")
+        + f"; {len(served)} refreshed row(s) returned"
+        + (f" ({len(claimed_ids)} just claimed)" if claimed_ids else "")
+    )
     return spec
+
 
 # --- the EMBLEM family (status HUD's `header_emblem_icon` -> PlayerEmblemSelectScene) -----------------
 # WHY THIS EXISTS. `PlayerEmblemEntryRequest` (`Z7J9H6TK`) had NO reply, and an empty body is not a neutral
@@ -3521,7 +4460,7 @@ def serve_emblem_info(spec, reply_id):
     if reply_id != EMBLEM_ENTRY_REQUEST or State.player is None:
         return spec
     if isinstance(spec, dict) and spec.get(EMBLEM_GROUP):
-        return spec                            # an explicit payload wins; do not overwrite a curated body
+        return spec  # an explicit payload wins; do not overwrite a curated body
     out = dict(spec) if isinstance(spec, dict) else {}
     out[EMBLEM_GROUP] = State.player.emblem_rows()
     return out
@@ -3545,7 +4484,9 @@ def apply_emblem_setting(plaintext, spec):
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception:  # noqa: BLE001 - a body that will not parse must never break the reply
-        _note("apply_emblem_setting: request body did not parse as JSON; setting dropped")
+        _note(
+            "apply_emblem_setting: request body did not parse as JSON; setting dropped"
+        )
         return spec
     rows = req.get(EMBLEM_GROUP) if isinstance(req, dict) else None
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
@@ -3565,22 +4506,25 @@ def apply_emblem_setting(plaintext, spec):
         """
         out = dict(spec) if isinstance(spec, dict) else {}
         out[EMBLEM_GROUP] = State.player.emblem_rows()
-        out[TEAM_INFO_TAG] = []                # placeholder -> filled by apply_to_reply's projection
+        out[TEAM_INFO_TAG] = []  # placeholder -> filled by apply_to_reply's projection
         return out
 
     want_user = State.player.data["identity"]["user_id"]
     if str(row.get(EMBLEM_USER_ID, want_user)) != str(want_user):
-        _note(f"apply_emblem_setting: REFUSED -- body names user {row.get(EMBLEM_USER_ID)!r}, "
-              f"state is {want_user!r}")
+        _note(
+            f"apply_emblem_setting: REFUSED -- body names user {row.get(EMBLEM_USER_ID)!r}, "
+            f"state is {want_user!r}"
+        )
         return _answer()
     if EMBLEM_ID not in row:
         return spec
     if not State.player.set_player_emblem(row[EMBLEM_ID]):
-        _note(f"apply_emblem_setting: REFUSED emblem {row[EMBLEM_ID]!r} -- not owned "
-              f"(owned: {State.player.owned_emblem_ids() or 'none'})")
+        _note(
+            f"apply_emblem_setting: REFUSED emblem {row[EMBLEM_ID]!r} -- not owned "
+            f"(owned: {State.player.owned_emblem_ids() or 'none'})"
+        )
         return _answer()
     return _answer()
-
 
 
 # --- the EMBLEM EVENT (`sgEmblemEventScene`): the crest campaign the status-HUD crest opens -------------
@@ -3599,12 +4543,15 @@ def _emblem_window(now: float) -> tuple:
     `PANEL_QUEST_WINDOW_FORMAT`.
     """
     import calendar
+
     t = time.gmtime(now)
     start = calendar.timegm((t.tm_year, t.tm_mon, 1, 0, 0, 0, 0, 0, 0))
     ny, nm = (t.tm_year + 1, 1) if t.tm_mon == 12 else (t.tm_year, t.tm_mon + 1)
     end = calendar.timegm((ny, nm, 1, 0, 0, 0, 0, 0, 0)) - 1
-    return (time.strftime(PANEL_QUEST_WINDOW_FORMAT, time.gmtime(start)),
-            time.strftime(PANEL_QUEST_WINDOW_FORMAT, time.gmtime(end)))
+    return (
+        time.strftime(PANEL_QUEST_WINDOW_FORMAT, time.gmtime(start)),
+        time.strftime(PANEL_QUEST_WINDOW_FORMAT, time.gmtime(end)),
+    )
 
 
 def deliver_emblem_tier_mail() -> list:
@@ -3625,13 +4572,17 @@ def deliver_emblem_tier_mail() -> list:
             items.extend(_parse_reward(spec))
         if items:
             mid = str(EMBLEM_MAIL_ID_BASE + int(tier["crests"]))
-            State.player.deliver_mail(EMBLEM_TIER_MAIL_TITLE, items, mail_id=mid, icon_type=2)
+            State.player.deliver_mail(
+                EMBLEM_TIER_MAIL_TITLE, items, mail_id=mid, icon_type=2
+            )
             added.append(mid)
         elif tier["free"] or tier["pass"]:
             # A tier whose specs no mail row can express is marked PAID rather than re-examined forever --
             # but it is said out loud, because silently dropping a reward is the failure this note prevents.
-            _note(f"emblem event: tier {tier['crests']} has reward spec(s) the mailbox cannot express "
-                  f"({(tier['free'] + tier['pass'])!r}); nothing mailed for it")
+            _note(
+                f"emblem event: tier {tier['crests']} has reward spec(s) the mailbox cannot express "
+                f"({(tier['free'] + tier['pass'])!r}); nothing mailed for it"
+            )
         State.player.mark_emblem_tiers_mailed([tier["crests"]])
     return added
 
@@ -3657,24 +4608,35 @@ def serve_emblem_event(spec, reply_id):
     window = {EMBLEM_START_DATE: start, EMBLEM_END_DATE: end}
     deliver_emblem_tier_mail()
     if not out.get(EMBLEM_MONTHLY_GROUP):
-        out[EMBLEM_MONTHLY_GROUP] = [{
-            EMBLEM_CAMPAIGN_TOKEN: State.player.emblem_event()["campaign"],
-            EMBLEM_TOKEN_COUNT: str(State.player.emblem_tokens()),
-            # Authored, and named as such: no shipped table carries a bundle id, a banner image or a
-            # display order for an emblem campaign (the two tables hold milestones and rewards only).
-            EMBLEM_BUNDLE_ID: "0",
-            EMBLEM_PASS_STATUS: "1" if (os.environ.get("EMBLEM_PASS") or "").strip() not in ("", "0") else "0",
-            EMBLEM_BANNER_IMAGE: "",
-            EMBLEM_PERSISTENCE: "0",
-            EMBLEM_DISPLAY_ORDER: "1",
-            **window}]
+        out[EMBLEM_MONTHLY_GROUP] = [
+            {
+                EMBLEM_CAMPAIGN_TOKEN: State.player.emblem_event()["campaign"],
+                EMBLEM_TOKEN_COUNT: str(State.player.emblem_tokens()),
+                # Authored, and named as such: no shipped table carries a bundle id, a banner image or a
+                # display order for an emblem campaign (the two tables hold milestones and rewards only).
+                EMBLEM_BUNDLE_ID: "0",
+                EMBLEM_PASS_STATUS: "1"
+                if (os.environ.get("EMBLEM_PASS") or "").strip() not in ("", "0")
+                else "0",
+                EMBLEM_BANNER_IMAGE: "",
+                EMBLEM_PERSISTENCE: "0",
+                EMBLEM_DISPLAY_ORDER: "1",
+                **window,
+            }
+        ]
     if not out.get(EMBLEM_WEEKLY_GROUP):
-        out[EMBLEM_WEEKLY_GROUP] = [{EMBLEM_MILESTONE_TOKEN: o["id"],
-                                     EMBLEM_WEEKLY_PROGRESS: str(o["progress"]),
-                                     EMBLEM_WEEKLY_CLEARED: "1" if o["cleared"] else "0"}
-                                    for o in objectives]
+        out[EMBLEM_WEEKLY_GROUP] = [
+            {
+                EMBLEM_MILESTONE_TOKEN: o["id"],
+                EMBLEM_WEEKLY_PROGRESS: str(o["progress"]),
+                EMBLEM_WEEKLY_CLEARED: "1" if o["cleared"] else "0",
+            }
+            for o in objectives
+        ]
     if not out.get(EMBLEM_MILESTONE_GROUP):
-        out[EMBLEM_MILESTONE_GROUP] = [{EMBLEM_MILESTONE_TOKEN: o["id"], **window} for o in objectives]
+        out[EMBLEM_MILESTONE_GROUP] = [
+            {EMBLEM_MILESTONE_TOKEN: o["id"], **window} for o in objectives
+        ]
     return out
 
 
@@ -3695,7 +4657,9 @@ def credit_emblem_objectives(plaintext, spec):
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception:  # noqa: BLE001 - a body that will not parse must never break the reply
-        _note("credit_emblem_objectives: request body did not parse; objectives NOT credited")
+        _note(
+            "credit_emblem_objectives: request body did not parse; objectives NOT credited"
+        )
         return spec
     rows = req.get(PROGRESS_MISSION_GROUP) if isinstance(req, dict) else None
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
@@ -3718,7 +4682,7 @@ def _carry_reply(spec):
     return out
 
 
-CARRY_LOGIN_REPLY = "X07iYtp5"     # GetUserInfoRequest
+CARRY_LOGIN_REPLY = "X07iYtp5"  # GetUserInfoRequest
 
 
 def apply_carry_edit(plaintext, spec, reply_id=None):
@@ -3749,8 +4713,11 @@ def apply_carry_edit(plaintext, spec, reply_id=None):
         cut = State.player.fit_carry_to_owned()
         if cut:
             State.state_dirty = True
-            print("item set: lowered to what is owned at login: "
-                  + ", ".join(f"{item} -{count}" for item, count in cut.items()), flush=True)
+            print(
+                "item set: lowered to what is owned at login: "
+                + ", ".join(f"{item} -{count}" for item, count in cut.items()),
+                flush=True,
+            )
         # The login copy (2026-11-12): without it the item set the phone saved came back empty after a relaunch.
         # `GameResponseFactory::createResponseData` reads `nE7pV2wr` on whatever reply carries it, and
         # `LoginScene::initConnect` sends GetUserInfo, GetUserInfo2 and GetUserInfo3 at every login, so the first
@@ -3761,7 +4728,9 @@ def apply_carry_edit(plaintext, spec, reply_id=None):
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception:  # noqa: BLE001 - a body that will not parse must never break the reply
-        _note("apply_carry_edit: request body did not parse as JSON; item set left unchanged")
+        _note(
+            "apply_carry_edit: request body did not parse as JSON; item set left unchanged"
+        )
         return _carry_reply(spec)
     rows = req.get(CARRY_ITEM_GROUP) if isinstance(req, dict) else None
     entries = []
@@ -3774,10 +4743,15 @@ def apply_carry_edit(plaintext, spec, reply_id=None):
         for element in csv.split(","):
             parts = element.strip().split(":")
             if len(parts) != 3:
-                continue                       # the client's own guard: exactly 3 ints, else the element is skipped
+                continue  # the client's own guard: exactly 3 ints, else the element is skipped
             try:
-                entries.append({"disp_order": int(parts[0]), "item_id": int(parts[1]),
-                                "count": int(parts[2])})
+                entries.append(
+                    {
+                        "disp_order": int(parts[0]),
+                        "item_id": int(parts[1]),
+                        "count": int(parts[2]),
+                    }
+                )
             except ValueError:
                 continue
     stored = State.player.set_carry_items(entries)
@@ -3785,20 +4759,32 @@ def apply_carry_edit(plaintext, spec, reply_id=None):
     # moves what its bag shows, so this cuts nothing for a phone that was sent the right bag).
     cut = State.player.fit_carry_to_owned()
     if cut:
-        stored = State.player.set_carry_items(State.player.data["inventory"]["carry_items"])
-        print("item set: edit cut to what is owned: "
-              + ", ".join(f"{item} -{count}" for item, count in cut.items()), flush=True)
+        stored = State.player.set_carry_items(
+            State.player.data["inventory"]["carry_items"]
+        )
+        print(
+            "item set: edit cut to what is owned: "
+            + ", ".join(f"{item} -{count}" for item, count in cut.items()),
+            flush=True,
+        )
     # Coherence, logged rather than enforced: an id with no `F_ITEM_MST` row draws nameless, and a count the
     # bag cannot cover is a slot the client could not have filled legitimately. Both mean the client sent
     # something our state does not back -- worth a line in the log, not worth breaking the screen over.
     for row in stored:
         if item_mst(row["item_id"]) is None:
-            _note(f"apply_carry_edit: slot {row['disp_order']} names item {row['item_id']}, "
-                  f"which is not an F_ITEM_MST id")
+            _note(
+                f"apply_carry_edit: slot {row['disp_order']} names item {row['item_id']}, "
+                f"which is not an F_ITEM_MST id"
+            )
         elif State.player.item_count(BAG_ITEM_TYPE, row["item_id"]) < row["count"]:
-            _note(f"apply_carry_edit: slot {row['disp_order']} carries {row['count']} x {row['item_id']}, "
-                  f"but the bag holds {State.player.item_count(BAG_ITEM_TYPE, row['item_id'])}")
-    joined = ", ".join(f"{r['disp_order']}:{r['item_id']}x{r['count']}" for r in stored) or "empty"
+            _note(
+                f"apply_carry_edit: slot {row['disp_order']} carries {row['count']} x {row['item_id']}, "
+                f"but the bag holds {State.player.item_count(BAG_ITEM_TYPE, row['item_id'])}"
+            )
+    joined = (
+        ", ".join(f"{r['disp_order']}:{r['item_id']}x{r['count']}" for r in stored)
+        or "empty"
+    )
     _note(f"apply_carry_edit: item set now {len(stored)} slot(s): {joined}")
     return _carry_reply(spec)
 
@@ -3830,8 +4816,11 @@ def _selftest() -> int:
         rc += 0 if ok else 1
 
     # the index really does carry the parameter, and the three shapes are distinguished
-    want("110101's spec is parsed into code+param",
-         (index["110101"]["cond"], index["110101"]["param"]), ("15", "8991106"))
+    want(
+        "110101's spec is parsed into code+param",
+        (index["110101"]["cond"], index["110101"]["param"]),
+        ("15", "8991106"),
+    )
     want("a wildcard spec keeps '*' as the param", index["301910"]["param"], "*")
     want("a bare-code spec has no param", index["100101"]["cond"], "11")
 
@@ -3845,52 +4834,132 @@ def _selftest() -> int:
     # these cases exist -- the gate had no case that could have caught it.
     lst = index["500201"]
     want("the multi-mission spec keeps its whole list", lst["param"].count("@"), 13)
-    want("the first mission of the list matches", _quest_matches("mission_clear", lst, "8210107"), True)
-    want("the LAST mission of the list matches (a prefix bug would miss it)",
-         _quest_matches("mission_clear", lst, "8210120"), True)
-    want("a mission OUTSIDE the list does not match", _quest_matches("mission_clear", lst, "8210106"), False)
-    want("the whole tail as one string does not match",
-         _quest_matches("mission_clear", lst, "8210107@8210108@8210109@8210110@8210111@8210112@8210113"
-                                            "@8210114@8210115@8210116@8210117@8210118@8210119@8210120"), False)
-    want("the named mission matches its own clear", _quest_matches("mission_clear", gil, "8991106"), True)
-    want("a DIFFERENT mission does not match the named spec",
-         _quest_matches("mission_clear", gil, "1110100"), False)
-    want("no id at all does not match the named spec (fail closed)",
-         _quest_matches("mission_clear", gil, None), False)
-    want("the wildcard matches any clear", _quest_matches("mission_clear", wild, "1110100"), True)
-    want("the wildcard matches even with no id", _quest_matches("mission_clear", wild, None), True)
-    want("a bare-code spec matches unconditionally", _quest_matches("equip", bare, None), True)
-    want("a named spec still refuses a no-id clear for another code's shape",
-         _quest_matches("mission_clear", other, "8993903"), True)
+    want(
+        "the first mission of the list matches",
+        _quest_matches("mission_clear", lst, "8210107"),
+        True,
+    )
+    want(
+        "the LAST mission of the list matches (a prefix bug would miss it)",
+        _quest_matches("mission_clear", lst, "8210120"),
+        True,
+    )
+    want(
+        "a mission OUTSIDE the list does not match",
+        _quest_matches("mission_clear", lst, "8210106"),
+        False,
+    )
+    want(
+        "the whole tail as one string does not match",
+        _quest_matches(
+            "mission_clear",
+            lst,
+            "8210107@8210108@8210109@8210110@8210111@8210112@8210113"
+            "@8210114@8210115@8210116@8210117@8210118@8210119@8210120",
+        ),
+        False,
+    )
+    want(
+        "the named mission matches its own clear",
+        _quest_matches("mission_clear", gil, "8991106"),
+        True,
+    )
+    want(
+        "a DIFFERENT mission does not match the named spec",
+        _quest_matches("mission_clear", gil, "1110100"),
+        False,
+    )
+    want(
+        "no id at all does not match the named spec (fail closed)",
+        _quest_matches("mission_clear", gil, None),
+        False,
+    )
+    want(
+        "the wildcard matches any clear",
+        _quest_matches("mission_clear", wild, "1110100"),
+        True,
+    )
+    want(
+        "the wildcard matches even with no id",
+        _quest_matches("mission_clear", wild, None),
+        True,
+    )
+    want(
+        "a bare-code spec matches unconditionally",
+        _quest_matches("equip", bare, None),
+        True,
+    )
+    want(
+        "a named spec still refuses a no-id clear for another code's shape",
+        _quest_matches("mission_clear", other, "8993903"),
+        True,
+    )
 
     # and the end-to-end shape: a real mission end moves exactly the rows it should
     State.player = ps2.PlayerState.load("/nonexistent", slot="selftest-quest")
+
     def completed_body(mid):
         from exvius_repeat import begin_attempt, complete_attempt
+
         begin_attempt(State.player, mid)
         complete_attempt(State.player, mid, True, [], {}, {})
-        return json.dumps({"jQsE54Iz": [{"qo3PECw6": mid}],
-                           CHALLENGE_GROUP: [{BATTLE_CLEAR_TOKEN: "1:1:3"}]})
+        return json.dumps(
+            {
+                "jQsE54Iz": [{"qo3PECw6": mid}],
+                CHALLENGE_GROUP: [{BATTLE_CLEAR_TOKEN: "1:1:3"}],
+            }
+        )
+
     body = completed_body("8991106")
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", body)
     p = State.player
-    want("a clear of 8991106 ticks 110101", p.progress_value("spchallenge/1101/110101"), 1)
-    want("...and 110102 (15:8993903) stays at zero", p.progress_value("spchallenge/1101/110102"), 0)
-    want("...and a wildcard quest advances by one", p.progress_value("spchallenge/3019/301910"), 1)
+    want(
+        "a clear of 8991106 ticks 110101",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
+    want(
+        "...and 110102 (15:8993903) stays at zero",
+        p.progress_value("spchallenge/1101/110102"),
+        0,
+    )
+    want(
+        "...and a wildcard quest advances by one",
+        p.progress_value("spchallenge/3019/301910"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", completed_body("8993903"))
-    want("a clear of 8993903 ticks 110102", p.progress_value("spchallenge/1101/110102"), 1)
-    want("...and advances the wildcard a second time", p.progress_value("spchallenge/3019/301910"), 2)
+    want(
+        "a clear of 8993903 ticks 110102",
+        p.progress_value("spchallenge/1101/110102"),
+        1,
+    )
+    want(
+        "...and advances the wildcard a second time",
+        p.progress_value("spchallenge/3019/301910"),
+        2,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", completed_body("8991106"))
-    want("a REPEAT clear of a one-shot does not move it", p.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a REPEAT clear of a one-shot does not move it",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", "{not json")
-    want("an unparseable body moves no named quest",
-         p.progress_value("spchallenge/1101/110101"), 1)
-    want("an unparseable body moves no wildcard quest",
-         p.progress_value("spchallenge/3019/301910"), 3)
+    want(
+        "an unparseable body moves no named quest",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
+    want(
+        "an unparseable body moves no wildcard quest",
+        p.progress_value("spchallenge/3019/301910"),
+        3,
+    )
     # the TFA twin. The server SERVES two mission-end requests and both bodies carry `jQsE54Iz.qo3PECw6`;
     # keying the action on one of them granted the clear's UNLOCK and paid no quest progress, silently
     # (audit 2026-09-27). Both must score, and a body the other already scored must not score twice.
@@ -3899,12 +4968,18 @@ def _selftest() -> int:
     tfa_body = completed_body("8991106")
     st.NOTES.clear()
     apply_progress(None, "JiglLZx6", tfa_body)
-    want("a TFA mission end scores the same as a normal one",
-         tfa.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a TFA mission end scores the same as a normal one",
+        tfa.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", tfa_body)
-    want("a second end of the same mission is a repeat, not a re-score",
-         tfa.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a second end of the same mission is a repeat, not a re-score",
+        tfa.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     State.player = p
 
     # THE CLAIM'S THREE RULES, driven through the real chain (audit 2026-09-27: `2G7ZVs4A` has 0 captures,
@@ -3913,8 +4988,17 @@ def _selftest() -> int:
     # quest. These three cases are the gate that now fails if it happens again.)
     def _claim(qid):
         gid = _quest_index()[qid]["schedule"]
-        return json.dumps({"Dtw7GU1j": [
-            {SP_SCHEDULE_ID: sp_schedule_id(gid), SP_GROUP_ID: gid, SP_CHALLENGE_ID: qid}]})
+        return json.dumps(
+            {
+                "Dtw7GU1j": [
+                    {
+                        SP_SCHEDULE_ID: sp_schedule_id(gid),
+                        SP_GROUP_ID: gid,
+                        SP_CHALLENGE_ID: qid,
+                    }
+                ]
+            }
+        )
 
     cp = ps2.PlayerState.load("/nonexistent", slot="selftest-claim")
     State.player = cp
@@ -3923,22 +5007,39 @@ def _selftest() -> int:
     st.NOTES.clear()
     sp_out = claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     sp_note = " ".join(st.NOTES)
-    want("an UNCLEARED quest is refused: nothing claimed",
-         cp.progress_value("claimed/1101/110101"), 0)
+    want(
+        "an UNCLEARED quest is refused: nothing claimed",
+        cp.progress_value("claimed/1101/110101"),
+        0,
+    )
     want("...and it says so in the log", "not cleared" in sp_note, True)
-    want("...and pays nothing", json.dumps(cp.data.get("inventory", {}), sort_keys=True) == before_items
-         and len(cp.data["roster"]) == before_roster, True)
+    want(
+        "...and pays nothing",
+        json.dumps(cp.data.get("inventory", {}), sort_keys=True) == before_items
+        and len(cp.data["roster"]) == before_roster,
+        True,
+    )
     st.NOTES.clear()
     cp.bump_progress("spchallenge/1101/110101", 1, cap=1)
     sp_out = claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     sp_note = " ".join(st.NOTES)
     want("a CLEARED quest is paid", cp.progress_value("claimed/1101/110101"), 1)
     want("...and the log names the reward", "paid 1 (110101: 23:50x1)" in sp_note, True)
-    want("...and the reply's own row says received",
-         [r.get(SP_REWARD_FLAG) for r in (sp_out.get(SP_CHALLENGE_INFO_TAG) or [])
-          if r.get(SP_CHALLENGE_ID) == "110101"], ["1"])
-    want("...and the reply carries the FULL row set, not just the claimed one (the group clears the "
-         "client's list on arrival)", len(sp_out.get(SP_CHALLENGE_INFO_TAG) or []) > 1, True)
+    want(
+        "...and the reply's own row says received",
+        [
+            r.get(SP_REWARD_FLAG)
+            for r in (sp_out.get(SP_CHALLENGE_INFO_TAG) or [])
+            if r.get(SP_CHALLENGE_ID) == "110101"
+        ],
+        ["1"],
+    )
+    want(
+        "...and the reply carries the FULL row set, not just the claimed one (the group clears the "
+        "client's list on arrival)",
+        len(sp_out.get(SP_CHALLENGE_INFO_TAG) or []) > 1,
+        True,
+    )
     st.NOTES.clear()
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     want("a second claim pays nothing", cp.progress_value("claimed/1101/110101"), 1)
@@ -3947,31 +5048,62 @@ def _selftest() -> int:
     st.NOTES.clear()
     mp = ps2.PlayerState.load("/nonexistent", slot="selftest-grant")
     State.player = mp
-    mp.bump_progress("spchallenge/1001/9000001", 1, cap=1)      # pays 60:1000000125 (a recipe book)
+    mp.bump_progress(
+        "spchallenge/1001/9000001", 1, cap=1
+    )  # pays 60:1000000125 (a recipe book)
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("9000001"))
-    want("the recipe book reward is claimed", mp.progress_value("claimed/1001/9000001"), 1)
-    want("the recipe book is stored", mp.data["exvius_craft"]["books"].get("1000000125"), True)
-    mp.bump_progress("spchallenge/1001/9000000", 1, cap=1)      # pays 10:213000105 (a UNIT)
+    want(
+        "the recipe book reward is claimed",
+        mp.progress_value("claimed/1001/9000001"),
+        1,
+    )
+    want(
+        "the recipe book is stored",
+        mp.data["exvius_craft"]["books"].get("1000000125"),
+        True,
+    )
+    mp.bump_progress("spchallenge/1001/9000000", 1, cap=1)  # pays 10:213000105 (a UNIT)
     n_roster = len(mp.data["roster"])
     st.NOTES.clear()
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("9000000"))
-    want("a UNIT reward lands in the ROSTER, which is what the client reads",
-         len(mp.data["roster"]) - n_roster, 1)
-    want("...and it is not banked in the bag as an invisible item_type 10",
-         [i for i in mp.data["inventory"].get("items", []) if str(i.get("item_id")) == "213000105"], [])
+    want(
+        "a UNIT reward lands in the ROSTER, which is what the client reads",
+        len(mp.data["roster"]) - n_roster,
+        1,
+    )
+    want(
+        "...and it is not banked in the bag as an invisible item_type 10",
+        [
+            i
+            for i in mp.data["inventory"].get("items", [])
+            if str(i.get("item_id")) == "213000105"
+        ],
+        [],
+    )
     State.player = p
 
     # the schedule-name rule: the id the client turns into a text key must be one the table carries
     tables = sp_challenge_tables()
     for gid in ("1001", "1101"):
         sched_id = sp_schedule_id(gid)
-        want(f"group {gid}'s schedule id {sched_id} has a shipped name key",
-             SP_NAME_KEY_PREFIX + sched_id in tables["names"], True)
-    want("group 9001 (the nameless hub) is reported as having no schedule name key",
-         tables["schedule_names"].get("9001"), None)
+        want(
+            f"group {gid}'s schedule id {sched_id} has a shipped name key",
+            SP_NAME_KEY_PREFIX + sched_id in tables["names"],
+            True,
+        )
+    want(
+        "group 9001 (the nameless hub) is reported as having no schedule name key",
+        tables["schedule_names"].get("9001"),
+        None,
+    )
     # ...and the served rows are all NAMED, which is the check that caught the display-order defect's twin
-    unnamed = [q for rows in tables["groups"].values() for q in rows
-               if gid_ok(tables, q) and f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in tables["names"]]
+    unnamed = [
+        q
+        for rows in tables["groups"].values()
+        for q in rows
+        if gid_ok(tables, q)
+        and f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in tables["names"]
+    ]
     want("every served challenge row has a shipped name row", unnamed, [])
 
     # the category, read at the address, decides the tab
@@ -3995,135 +5127,272 @@ def _selftest() -> int:
     # family (see ffbe_config), and six cases here assert single-area specifics -- so leaving them to
     # inherit it means every change to what we serve by default breaks tests that never meant to care.
     g["SURVIVAL_AREAS"] = ("1006",)
-    base = {"LhVz6aD2": [{"6Nf5risL": "0"}], SURVIVAL_COND_TAG: [{"uv60hgDW": "226"}, {"uv60hgDW": "899"}]}
+    base = {
+        "LhVz6aD2": [{"6Nf5risL": "0"}],
+        SURVIVAL_COND_TAG: [{"uv60hgDW": "226"}, {"uv60hgDW": "899"}],
+    }
     try:
         g["SURVIVAL_ON"] = False
-        want("survival: OFF leaves a carrier's spec object untouched",
-             serve_survival(base, "lEHBdOEf") is base, True)
+        want(
+            "survival: OFF leaves a carrier's spec object untouched",
+            serve_survival(base, "lEHBdOEf") is base,
+            True,
+        )
         g["SURVIVAL_ON"] = True
-        want("survival: a non-carrier reply is untouched", serve_survival(base, "x5Unqg2d") is base, True)
+        want(
+            "survival: a non-carrier reply is untouched",
+            serve_survival(base, "x5Unqg2d") is base,
+            True,
+        )
         out = serve_survival(base, "lEHBdOEf")
-        want("survival: the event list lands on a carrier", len(out.get(SURVIVAL_TAG) or []), 1)
-        want("survival: every token the class reads is served", len((out.get(SURVIVAL_TAG) or [{}])[0]), 16)
-        want("survival: SubRegionId is the area the predicate keys on",
-             (out.get(SURVIVAL_TAG) or [{}])[0].get("uv60hgDW"), SURVIVAL_AREA)
-        want("survival: the user-info row rides the same reply", len(out.get(SURVIVAL_USER_TAG) or []), 1)
-        want("survival: ...with its own four tokens", len((out.get(SURVIVAL_USER_TAG) or [{}])[0]), 4)
-        want("survival: the two existing gate rows survive",
-             [r["uv60hgDW"] for r in out.get(SURVIVAL_COND_TAG) or []], ["226", "899", SURVIVAL_AREA])
+        want(
+            "survival: the event list lands on a carrier",
+            len(out.get(SURVIVAL_TAG) or []),
+            1,
+        )
+        want(
+            "survival: every token the class reads is served",
+            len((out.get(SURVIVAL_TAG) or [{}])[0]),
+            16,
+        )
+        want(
+            "survival: SubRegionId is the area the predicate keys on",
+            (out.get(SURVIVAL_TAG) or [{}])[0].get("uv60hgDW"),
+            SURVIVAL_AREA,
+        )
+        want(
+            "survival: the user-info row rides the same reply",
+            len(out.get(SURVIVAL_USER_TAG) or []),
+            1,
+        )
+        want(
+            "survival: ...with its own four tokens",
+            len((out.get(SURVIVAL_USER_TAG) or [{}])[0]),
+            4,
+        )
+        want(
+            "survival: the two existing gate rows survive",
+            [r["uv60hgDW"] for r in out.get(SURVIVAL_COND_TAG) or []],
+            ["226", "899", SURVIVAL_AREA],
+        )
         again = serve_survival(out, "lEHBdOEf")
-        want("survival: re-serving replaces its own gate row instead of duplicating it",
-             len(again.get(SURVIVAL_COND_TAG) or []), 3)
+        want(
+            "survival: re-serving replaces its own gate row instead of duplicating it",
+            len(again.get(SURVIVAL_COND_TAG) or []),
+            3,
+        )
         fresh = serve_survival(None, "MTf2j9aK")
-        want("survival: a None spec still gets a dict (idiom 41)",
-             isinstance(fresh, dict) and SURVIVAL_TAG in fresh, True)
-        want("survival: ...and a carrier that has no gate list does NOT get one",
-             SURVIVAL_COND_TAG in fresh, False)
+        want(
+            "survival: a None spec still gets a dict (idiom 41)",
+            isinstance(fresh, dict) and SURVIVAL_TAG in fresh,
+            True,
+        )
+        want(
+            "survival: ...and a carrier that has no gate list does NOT get one",
+            SURVIVAL_COND_TAG in fresh,
+            False,
+        )
         entry = serve_survival(None, "cH9DnW03")
-        want("survival: the entry scene's own request gets the lists (it has no responses.json spec)",
-             len((entry.get(SURVIVAL_TAG) or [])) if isinstance(entry, dict) else 0, 1)
-        want("survival: ...and no gate list on the entry reply either",
-             isinstance(entry, dict) and SURVIVAL_COND_TAG in entry, False)
+        want(
+            "survival: the entry scene's own request gets the lists (it has no responses.json spec)",
+            len((entry.get(SURVIVAL_TAG) or [])) if isinstance(entry, dict) else 0,
+            1,
+        )
+        want(
+            "survival: ...and no gate list on the entry reply either",
+            isinstance(entry, dict) and SURVIVAL_COND_TAG in entry,
+            False,
+        )
         # --- the SECOND gate on the mode's entry (APP-6, 2026-09-30) -----------------------------
         # `getAreaIdWithBannerTouch` (0x1a6fa00) returns the area on an early `mov w0,w20 ; ret`
         # (0x1a6fb04) reached only when a `UserBreakThroughProgressInfo` row exists for that area with
         # `hN57axnr` (+0x40) non-zero. These four cases are the whole claim, and each can fail.
         b = serve_survival(None, "6H1R9WID")
         brow = (b.get(SURVIVAL_BREAK_TAG) or [{}])[0]
-        want("survival: the break-through list lands on its own carrier",
-             len(b.get(SURVIVAL_BREAK_TAG) or []), 1)
-        want("survival: the break row's +0x24 carries the EVENT row's pair, not the area",
-             brow.get("L9IAY8iW"), SURVIVAL_PAIR)
-        want("survival: ...with the +0x40 gate non-zero, which is what opens the early return",
-             str(brow.get("hN57axnr")) not in ("", "0", "None"), True)
-        want("survival: ...and the +0x2c progress gate positive",
-             int(brow.get("IRca7hx9") or 0) > 0, True)
-        want("survival: the event row's +0x100 is the 1/2 selector, so it must not be 0",
-             (b.get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"), SURVIVAL_EVENT_KIND)
+        want(
+            "survival: the break-through list lands on its own carrier",
+            len(b.get(SURVIVAL_BREAK_TAG) or []),
+            1,
+        )
+        want(
+            "survival: the break row's +0x24 carries the EVENT row's pair, not the area",
+            brow.get("L9IAY8iW"),
+            SURVIVAL_PAIR,
+        )
+        want(
+            "survival: ...with the +0x40 gate non-zero, which is what opens the early return",
+            str(brow.get("hN57axnr")) not in ("", "0", "None"),
+            True,
+        )
+        want(
+            "survival: ...and the +0x2c progress gate positive",
+            int(brow.get("IRca7hx9") or 0) > 0,
+            True,
+        )
+        want(
+            "survival: the event row's +0x100 is the 1/2 selector, so it must not be 0",
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"),
+            SURVIVAL_EVENT_KIND,
+        )
         # The gate that should have caught the inert row (2026-09-30): `getObjectWithAreaId` matches the
         # break row's (+0x28,+0x24) against the EVENT row's (+0x24,+0x28) -- a SWAPPED pair, reached
         # through the area. Sourcing `L9IAY8iW` from the area instead of from the event row leaves the
         # row permanently unfindable, and no single-row assertion can see that: both rows look right.
-        want("survival: the break row's +0x28 equals the EVENT row's +0x24 (swapped pair)",
-             brow.get("pvS5A4kE"), (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"))
-        want("survival: the break row's +0x24 equals the EVENT row's +0x28 -- NOT the area",
-             brow.get("L9IAY8iW"), (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"))
-        want("survival: ...so the two-key lookup can actually resolve the row",
-             (brow.get("L9IAY8iW"), brow.get("pvS5A4kE"))
-             == ((b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
-                 (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE")), True)
-        want("survival: every token the break-through class reads is served (no raw key on screen)",
-             len(brow), 12)
+        want(
+            "survival: the break row's +0x28 equals the EVENT row's +0x24 (swapped pair)",
+            brow.get("pvS5A4kE"),
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"),
+        )
+        want(
+            "survival: the break row's +0x24 equals the EVENT row's +0x28 -- NOT the area",
+            brow.get("L9IAY8iW"),
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
+        )
+        want(
+            "survival: ...so the two-key lookup can actually resolve the row",
+            (brow.get("L9IAY8iW"), brow.get("pvS5A4kE"))
+            == (
+                (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
+                (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"),
+            ),
+            True,
+        )
+        want(
+            "survival: every token the break-through class reads is served (no raw key on screen)",
+            len(brow),
+            12,
+        )
         # --- the 2w9Iyeaq party-state block (APP-8) ------------------------------------------------
         # The grammar was decoded from the client; these assert the three properties the parser needs
         # and that every one of them fails SILENTLY when wrong, so a regression is invisible in a run.
         s = serve_survival(None, "6H1R9WID")
         sblock = (s.get(SURVIVAL_STATE_TAG) or [{}])[0].get(SURVIVAL_STATE_TOKEN)
-        want("survival: the party-state block rides its own carrier", isinstance(sblock, str), True)
-        want("survival: ...with exactly one token, as the class reads exactly one",
-             len((s.get(SURVIVAL_STATE_TAG) or [{}])[0]), 1)
-        want("survival: the block is NEVER empty (readParam stores nothing for an empty value)",
-             bool(sblock), True)
+        want(
+            "survival: the party-state block rides its own carrier",
+            isinstance(sblock, str),
+            True,
+        )
+        want(
+            "survival: ...with exactly one token, as the class reads exactly one",
+            len((s.get(SURVIVAL_STATE_TAG) or [{}])[0]),
+            1,
+        )
+        want(
+            "survival: the block is NEVER empty (readParam stores nothing for an empty value)",
+            bool(sblock),
+            True,
+        )
         # A gate that CRASHES reads as pass to anything that only counts FAIL lines, and a truncated
         # block is the one thing this block can get wrong -- so every access below is bounds-guarded
         # and reports a mismatch instead of raising. (Found 2026-09-30: a header-only block raised
         # IndexError here, and `grep -c '^quest FAIL'` reported 0 failures.)
-        fields = lambda s: s.split("|")                      # noqa: E731 - local, selftest only
+        fields = lambda s: s.split("|")  # noqa: E731 - local, selftest only
         blocks = sblock.split("@") if isinstance(sblock, str) else []
-        parts_of = lambda b: fields(b) if b else []            # noqa: E731
+        parts_of = lambda b: fields(b) if b else []  # noqa: E731
         p0 = parts_of(blocks[0] if len(blocks) > 0 else None)
         p1 = parts_of(blocks[1] if len(blocks) > 1 else None)
         units = blocks[2:] if len(blocks) > 2 else []
         uf = [fields(u) for u in units]
-        want("survival: the block is NEVER empty (readParam stores nothing for an empty value)",
-             bool(sblock), True)
-        want("survival: ...and has at least two @-blocks, or only the version is read",
-             len(blocks) >= 2, True)
-        want("survival: block 0 is the format version", p0[:1], [SURVIVAL_STATE_VERSION])
+        want(
+            "survival: the block is NEVER empty (readParam stores nothing for an empty value)",
+            bool(sblock),
+            True,
+        )
+        want(
+            "survival: ...and has at least two @-blocks, or only the version is read",
+            len(blocks) >= 2,
+            True,
+        )
+        want(
+            "survival: block 0 is the format version", p0[:1], [SURVIVAL_STATE_VERSION]
+        )
         want("survival: block 1 is the summon gauge", p1[:1], [SURVIVAL_SUMMON_GAUGE])
-        want("survival: one unit block per party member", len(units), len(State.player.party_instance_ids()))
-        want("survival: every unit block has NINE fields (the grammar's 8 pipes)",
-             sorted({len(f) for f in uf}) or [-1], [9] if uf else [9])
-        want("survival: <pos> is the SLOT INDEX, which is the dictionary key entry() looks up",
-             [f[0] if f else None for f in uf], [str(i) for i in range(len(uf))])
-        want("survival: hp/mp are the six-stat table's first two entries (HP/MP order, plain decimals)",
-             all(len(f) >= 3 and f[1].isdigit() and f[2].isdigit() for f in uf), True)
-        want("survival: the four CSV fields are empty, which is what the client emits for a bare unit",
-             sorted({c for f in uf for c in f[5:]}) or [""], [""])
+        want(
+            "survival: one unit block per party member",
+            len(units),
+            len(State.player.party_instance_ids()),
+        )
+        want(
+            "survival: every unit block has NINE fields (the grammar's 8 pipes)",
+            sorted({len(f) for f in uf}) or [-1],
+            [9] if uf else [9],
+        )
+        want(
+            "survival: <pos> is the SLOT INDEX, which is the dictionary key entry() looks up",
+            [f[0] if f else None for f in uf],
+            [str(i) for i in range(len(uf))],
+        )
+        want(
+            "survival: hp/mp are the six-stat table's first two entries (HP/MP order, plain decimals)",
+            all(len(f) >= 3 and f[1].isdigit() and f[2].isdigit() for f in uf),
+            True,
+        )
+        want(
+            "survival: the four CSV fields are empty, which is what the client emits for a bare unit",
+            sorted({c for f in uf for c in f[5:]}) or [""],
+            [""],
+        )
         g["SURVIVAL_STATE_CARRIERS"] = ()
-        want("survival: the UN-GATED destructive state list rides ONLY its carriers",
-             SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"), False)
+        want(
+            "survival: the UN-GATED destructive state list rides ONLY its carriers",
+            SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"),
+            False,
+        )
         g["SURVIVAL_STATE_CARRIERS"] = was_state_carriers
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break")
-        want("survival: PARTS without 'state' serves no state block",
-             SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"), False)
+        want(
+            "survival: PARTS without 'state' serves no state block",
+            SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"),
+            False,
+        )
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break", "state")
         g["SURVIVAL_BREAK_CARRIERS"] = ()
         off = serve_survival(None, "6H1R9WID")
-        want("survival: the destructive break list rides ONLY its carriers",
-             SURVIVAL_BREAK_TAG in off, False)
+        want(
+            "survival: the destructive break list rides ONLY its carriers",
+            SURVIVAL_BREAK_TAG in off,
+            False,
+        )
         g["SURVIVAL_BREAK_CARRIERS"] = was_brk_carriers
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break")
         g["SURVIVAL_BREAK_GATE"] = "0"
         zero = serve_survival(None, "6H1R9WID")
-        want("survival: a zero +0x40 reproduces the pre-fix failure (the function would return 0)",
-             (zero.get(SURVIVAL_BREAK_TAG) or [{}])[0].get("hN57axnr"), "0")
+        want(
+            "survival: a zero +0x40 reproduces the pre-fix failure (the function would return 0)",
+            (zero.get(SURVIVAL_BREAK_TAG) or [{}])[0].get("hN57axnr"),
+            "0",
+        )
         g["SURVIVAL_BREAK_GATE"] = was_gate
         g["SURVIVAL_EVENT_KIND"] = "0"
-        want("survival: a +0x100 of 0 is what made the mode unreachable (the loop skips both branches)",
-             (serve_survival(None, "6H1R9WID").get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"), "0")
+        want(
+            "survival: a +0x100 of 0 is what made the mode unreachable (the loop skips both branches)",
+            (serve_survival(None, "6H1R9WID").get(SURVIVAL_TAG) or [{}])[0].get(
+                "Z0EN6jSh"
+            ),
+            "0",
+        )
         g["SURVIVAL_EVENT_KIND"] = was_kind
         # the BISECT knob: the reference needs the event row (the predicate) AND a gate row (the tile), so
         # either alone must be servable without the other.
         g["SURVIVAL_PARTS"] = ("event",)
         ev_only = serve_survival(base, "lEHBdOEf")
-        want("survival: PARTS=event serves the event row only",
-             (SURVIVAL_TAG in ev_only, SURVIVAL_USER_TAG in ev_only), (True, False))
-        want("survival: ...and adds no gate row", len(ev_only.get(SURVIVAL_COND_TAG) or []), 2)
+        want(
+            "survival: PARTS=event serves the event row only",
+            (SURVIVAL_TAG in ev_only, SURVIVAL_USER_TAG in ev_only),
+            (True, False),
+        )
+        want(
+            "survival: ...and adds no gate row",
+            len(ev_only.get(SURVIVAL_COND_TAG) or []),
+            2,
+        )
         g["SURVIVAL_PARTS"] = ("gate",)
         gate_only = serve_survival(base, "lEHBdOEf")
-        want("survival: PARTS=gate adds the row and no lists",
-             (SURVIVAL_TAG in gate_only, len(gate_only.get(SURVIVAL_COND_TAG) or [])), (False, 3))
+        want(
+            "survival: PARTS=gate adds the row and no lists",
+            (SURVIVAL_TAG in gate_only, len(gate_only.get(SURVIVAL_COND_TAG) or [])),
+            (False, 3),
+        )
         # The knob that decides WHICH AREAS is `SURVIVAL_AREAS` (a family), not `SURVIVAL_AREA` (the
         # single-area default it is derived from at import). Driving the wrong one is exactly the drift
         # this feature exists to remove, so the cases name the effective knob.
@@ -4131,23 +5400,41 @@ def _selftest() -> int:
         # silently inherits the previous case's knobs is how a family feature looks broken when it is fine.
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break", "state")
         g["SURVIVAL_AREAS"] = ("nope",)
-        want("survival: an area with no dungeon row serves nothing (and is reported)",
-             serve_survival({"a": 1}, "lEHBdOEf"), {"a": 1})
+        want(
+            "survival: an area with no dungeon row serves nothing (and is reported)",
+            serve_survival({"a": 1}, "lEHBdOEf"),
+            {"a": 1},
+        )
         g["SURVIVAL_AREAS"] = ("0",)
-        want("survival: area 0 serves nothing", serve_survival({"a": 1}, "lEHBdOEf"), {"a": 1})
+        want(
+            "survival: area 0 serves nothing",
+            serve_survival({"a": 1}, "lEHBdOEf"),
+            {"a": 1},
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3123")
         fam = serve_survival({"a": 1}, "lEHBdOEf")
-        want("survival: a FAMILY of areas yields one event row per area",
-             len(fam.get(SURVIVAL_TAG) or []), 2)
-        want("survival: ...and one gate row per area, each with ITS OWN resolved dungeon",
-             [(r["uv60hgDW"], r["U9iHsau3"]) for r in fam.get(SURVIVAL_COND_TAG) or []],
-             [("3122", "312201"), ("3123", "312301")])
-        want("survival: ...each with its own first mission, read from the corpus not typed",
-             [r["qo3PECw6"] for r in fam.get(SURVIVAL_COND_TAG) or []], ["31220101", "31230101"])
+        want(
+            "survival: a FAMILY of areas yields one event row per area",
+            len(fam.get(SURVIVAL_TAG) or []),
+            2,
+        )
+        want(
+            "survival: ...and one gate row per area, each with ITS OWN resolved dungeon",
+            [(r["uv60hgDW"], r["U9iHsau3"]) for r in fam.get(SURVIVAL_COND_TAG) or []],
+            [("3122", "312201"), ("3123", "312301")],
+        )
+        want(
+            "survival: ...each with its own first mission, read from the corpus not typed",
+            [r["qo3PECw6"] for r in fam.get(SURVIVAL_COND_TAG) or []],
+            ["31220101", "31230101"],
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3122")
         dup = serve_survival({"a": 1}, "lEHBdOEf")
-        want("survival: a repeated area is served ONCE, not twice",
-             len(dup.get(SURVIVAL_TAG) or []), 1)
+        want(
+            "survival: a repeated area is served ONCE, not twice",
+            len(dup.get(SURVIVAL_TAG) or []),
+            1,
+        )
         g["SURVIVAL_AREAS"] = was_areas
         # THE ART COLLISION GATE. One wrong string here produced THREE reported symptoms at once: a
         # duplicated banner, a family that looked like a different event, and -- because the tiles could
@@ -4159,45 +5446,78 @@ def _selftest() -> int:
         # version compared against an EMPTY set and could never fire -- the exact mutation it exists to
         # catch passed straight through.
         shipped_art = set()
-        _payload = os.path.join(os.path.dirname(os.path.abspath(__file__)), "responses.json")
+        _payload = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "responses.json"
+        )
         try:
             with open(_payload, encoding="utf-8") as _fh:
                 for _spec in json.load(_fh).values():
                     if isinstance(_spec, dict):
-                        for _row in (_spec.get(SURVIVAL_COND_TAG) or []):
+                        for _row in _spec.get(SURVIVAL_COND_TAG) or []:
                             if isinstance(_row, dict) and _row.get("4yT7FUqj"):
                                 shipped_art.add(_row["4yT7FUqj"])
         except (OSError, ValueError):
             pass
-        want("survival: the shipped-art set is NON-EMPTY (a gate over an empty set can never fail)",
-             bool(shipped_art), True)
+        want(
+            "survival: the shipped-art set is NON-EMPTY (a gate over an empty set can never fail)",
+            bool(shipped_art),
+            True,
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3123")
-        art_rows = [r for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
-                    if isinstance(r, dict)]
-        served_art = {str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in art_rows}
+        art_rows = [
+            r
+            for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
+            if isinstance(r, dict)
+        ]
+        served_art = {
+            str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in art_rows
+        }
         # A case that RAISES reads as zero failures, which is how this block hid a bug once already,
         # so every access here is bounds-guarded and every assertion reads the SERVED row.
-        want("survival: the family serves one gate row per area (the art cases read THESE rows)",
-             len(art_rows), 2)
+        want(
+            "survival: the family serves one gate row per area (the art cases read THESE rows)",
+            len(art_rows),
+            2,
+        )
         # ASSERT ON WHAT IS SERVED, not on the constant. The first version compared `SURVIVAL_BANNER_ART`
         # itself, and a mutation that hard-coded the filename into the row sailed straight past both cases
         # -- caught only by an unrelated per-area case. A gate has to read the artifact.
-        want("survival: the SERVED banner art exists in the shipped area pack (else the tile draws nothing)",
-             bool(served_art) and all(a and os.path.isfile(os.path.join(
-                 AREA_ART_ROOTS[0], "Ver461_spdungeon1", a))
-                 for a in served_art.values()), True)
-        want("survival: no SERVED area wears a shipped row's art (the duplicate-banner bug)",
-             sorted(set(served_art.values()) & shipped_art), [])
+        want(
+            "survival: the SERVED banner art exists in the shipped area pack (else the tile draws nothing)",
+            bool(served_art)
+            and all(
+                a
+                and os.path.isfile(
+                    os.path.join(AREA_ART_ROOTS[0], "Ver461_spdungeon1", a)
+                )
+                for a in served_art.values()
+            ),
+            True,
+        )
+        want(
+            "survival: no SERVED area wears a shipped row's art (the duplicate-banner bug)",
+            sorted(set(served_art.values()) & shipped_art),
+            [],
+        )
         art = served_art
-        want("survival: every area in the family gets the same art by default",
-             len(set(art.values())), 1)
-        g["SURVIVAL_BANNER_ART_BY_AREA"] = {"3123": "spd_20200511_bn_list_bossrush_02.png"}
-        per = {str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in
-               (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
-               if isinstance(r, dict)}
-        want("survival: ...and a per-area override wins, so tiers can differ",
-             (per.get("3122"), per.get("3123")),
-             (SURVIVAL_BANNER_ART, "spd_20200511_bn_list_bossrush_02.png"))
+        want(
+            "survival: every area in the family gets the same art by default",
+            len(set(art.values())),
+            1,
+        )
+        g["SURVIVAL_BANNER_ART_BY_AREA"] = {
+            "3123": "spd_20200511_bn_list_bossrush_02.png"
+        }
+        per = {
+            str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "")
+            for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
+            if isinstance(r, dict)
+        }
+        want(
+            "survival: ...and a per-area override wins, so tiers can differ",
+            (per.get("3122"), per.get("3123")),
+            (SURVIVAL_BANNER_ART, "spd_20200511_bn_list_bossrush_02.png"),
+        )
         g["SURVIVAL_BANNER_ART_BY_AREA"] = {}
     finally:
         g["SURVIVAL_ON"] = was_on
@@ -4214,110 +5534,247 @@ def _selftest() -> int:
         # The 2026-09-30 failure: no group at all -> `MessageState::exist()` false -> "A connection error".
         # An EMPTY owned list is the fresh-account truth and is NOT the bug, so the group must be present
         # either way -- that is the whole difference between the two cases below.
-        want("emblem: the entry reply carries the group even with NOTHING owned (the connection-error fix)",
-             EMBLEM_GROUP in (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}), True)
-        want("emblem: ...and an empty owned list serves no rows, rather than an absent group",
-             (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP), [])
-        want("emblem: another request is left alone (the step is scoped to the entry)",
-             serve_emblem_info({"LhVz6aD2": []}, "wMWvnYDR"), {"LhVz6aD2": []})
-        want("emblem: grant refuses an id that is not in the shipped table",
-             ep.grant_emblem(999999), False)
-        want("emblem: grant refuses the 0 sentinel -- it is 'none', never an owned emblem",
-             ep.grant_emblem(0), False)
-        want("emblem: ...so a refused grant leaves the owned set empty",
-             ep.owned_emblem_ids(), [])
-        want("emblem: grant takes a REAL row of F_EMBLEM_ITEM_MST (10201 = All Rounder Bronze)",
-             ep.grant_emblem(10201), True)
-        want("emblem: the entry reply is a PROJECTION of the state, not a literal",
-             (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
-             [{EMBLEM_ID: "10201"}])
+        want(
+            "emblem: the entry reply carries the group even with NOTHING owned (the connection-error fix)",
+            EMBLEM_GROUP in (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}),
+            True,
+        )
+        want(
+            "emblem: ...and an empty owned list serves no rows, rather than an absent group",
+            (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
+            [],
+        )
+        want(
+            "emblem: another request is left alone (the step is scoped to the entry)",
+            serve_emblem_info({"LhVz6aD2": []}, "wMWvnYDR"),
+            {"LhVz6aD2": []},
+        )
+        want(
+            "emblem: grant refuses an id that is not in the shipped table",
+            ep.grant_emblem(999999),
+            False,
+        )
+        want(
+            "emblem: grant refuses the 0 sentinel -- it is 'none', never an owned emblem",
+            ep.grant_emblem(0),
+            False,
+        )
+        want(
+            "emblem: ...so a refused grant leaves the owned set empty",
+            ep.owned_emblem_ids(),
+            [],
+        )
+        want(
+            "emblem: grant takes a REAL row of F_EMBLEM_ITEM_MST (10201 = All Rounder Bronze)",
+            ep.grant_emblem(10201),
+            True,
+        )
+        want(
+            "emblem: the entry reply is a PROJECTION of the state, not a literal",
+            (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
+            [{EMBLEM_ID: "10201"}],
+        )
 
         def _emblem_body(eid, user=None):
-            return json.dumps({EMBLEM_GROUP: [{EMBLEM_USER_ID: user or ep.data["identity"]["user_id"],
-                                               EMBLEM_ID: str(eid)}]})
+            return json.dumps(
+                {
+                    EMBLEM_GROUP: [
+                        {
+                            EMBLEM_USER_ID: user or ep.data["identity"]["user_id"],
+                            EMBLEM_ID: str(eid),
+                        }
+                    ]
+                }
+            )
 
         # A set of an UNOWNED emblem must not move the header; that is the case that would put a crest on
         # the status HUD with no catalogue row behind it. And it must still ANSWER -- an empty body is the
         # connection error, so a silent refusal is the same defect wearing a different hat.
         ref = apply_emblem_setting(_emblem_body(10301), None)
-        want("emblem: setting an UNOWNED emblem is REFUSED (no crest with no row behind it)",
-             ep.data["profile"]["player_emblem_id"], 0)
-        want("emblem: ...and the refusal still answers with a group, so it is not a connection error",
-             EMBLEM_GROUP in (ref or {}), True)
+        want(
+            "emblem: setting an UNOWNED emblem is REFUSED (no crest with no row behind it)",
+            ep.data["profile"]["player_emblem_id"],
+            0,
+        )
+        want(
+            "emblem: ...and the refusal still answers with a group, so it is not a connection error",
+            EMBLEM_GROUP in (ref or {}),
+            True,
+        )
         ref = apply_emblem_setting(_emblem_body(10201, user="999999"), None)
-        want("emblem: a body naming ANOTHER user is refused",
-             ep.data["profile"]["player_emblem_id"], 0)
+        want(
+            "emblem: a body naming ANOTHER user is refused",
+            ep.data["profile"]["player_emblem_id"],
+            0,
+        )
         want("emblem: ...and answers too", EMBLEM_GROUP in (ref or {}), True)
         out = apply_emblem_setting(_emblem_body(10201), None)
-        want("emblem: setting an OWNED emblem moves the DISPLAYED id",
-             ep.data["profile"]["player_emblem_id"], 10201)
-        want("emblem: ...and it is the token the header reads that changes",
-             ep._team_row()["n69quiCJ"], "10201")
-        want("emblem: ...and the reply carries the owned set plus the team-info PLACEHOLDER for the "
-             "projection to fill", (EMBLEM_GROUP in out, TEAM_INFO_TAG in out), (True, True))
-        want("emblem: the sentinel is always settable, so the crest can be taken back off",
-             (apply_emblem_setting(_emblem_body(0), None) or {}).get(EMBLEM_GROUP) is not None
-             and ep.data["profile"]["player_emblem_id"], 0)
+        want(
+            "emblem: setting an OWNED emblem moves the DISPLAYED id",
+            ep.data["profile"]["player_emblem_id"],
+            10201,
+        )
+        want(
+            "emblem: ...and it is the token the header reads that changes",
+            ep._team_row()["n69quiCJ"],
+            "10201",
+        )
+        want(
+            "emblem: ...and the reply carries the owned set plus the team-info PLACEHOLDER for the "
+            "projection to fill",
+            (EMBLEM_GROUP in out, TEAM_INFO_TAG in out),
+            (True, True),
+        )
+        want(
+            "emblem: the sentinel is always settable, so the crest can be taken back off",
+            (apply_emblem_setting(_emblem_body(0), None) or {}).get(EMBLEM_GROUP)
+            is not None
+            and ep.data["profile"]["player_emblem_id"],
+            0,
+        )
         # A body that will not parse must never break the reply -- the same rule every other reader follows.
-        want("emblem: a malformed body leaves the reply alone rather than raising",
-             (apply_emblem_setting("not json", {"LhVz6aD2": []}),
-              apply_emblem_setting(json.dumps({EMBLEM_GROUP: []}), {"LhVz6aD2": []})),
-             ({"LhVz6aD2": []}, {"LhVz6aD2": []}))
+        want(
+            "emblem: a malformed body leaves the reply alone rather than raising",
+            (
+                apply_emblem_setting("not json", {"LhVz6aD2": []}),
+                apply_emblem_setting(json.dumps({EMBLEM_GROUP: []}), {"LhVz6aD2": []}),
+            ),
+            ({"LhVz6aD2": []}, {"LhVz6aD2": []}),
+        )
 
         # --- the EMBLEM EVENT: the shipped campaign tables, the crest, and the tier mail -----------------
         # The tables ARE the feature: the client reads the SCHEDULE from them and the account's progress from
         # us, so a model that mis-joins them draws a board that is off by a row -- and nothing else would say so.
-        want("emblem event: the live campaign has the 22 reward rows and 12 objectives the community table has",
-             (len(ps2.emblem_monthly_mst()), len(ps2.emblem_weekly_mst())), (22, 12))
-        want("emblem event: ...keyed by the community table's crest counts 0/1/5/7/8/9/10/11/12",
-             sorted({r[ps2.EMBLEM_MONTHLY_CRESTS] for r in ps2.emblem_monthly_mst()}, key=int),
-             ["0", "1", "5", "7", "8", "9", "10", "11", "12"])
-        want("emblem event: every objective's milestone id is also a reward row's (the join holds)",
-             [o["id"] for o in State.player.emblem_objectives()
-              if o["id"] not in {r[ps2.EMBLEM_MONTHLY_MILESTONE] for r in ps2.emblem_monthly_mst()}], [])
+        want(
+            "emblem event: the live campaign has the 22 reward rows and 12 objectives the community table has",
+            (len(ps2.emblem_monthly_mst()), len(ps2.emblem_weekly_mst())),
+            (22, 12),
+        )
+        want(
+            "emblem event: ...keyed by the community table's crest counts 0/1/5/7/8/9/10/11/12",
+            sorted(
+                {r[ps2.EMBLEM_MONTHLY_CRESTS] for r in ps2.emblem_monthly_mst()},
+                key=int,
+            ),
+            ["0", "1", "5", "7", "8", "9", "10", "11", "12"],
+        )
+        want(
+            "emblem event: every objective's milestone id is also a reward row's (the join holds)",
+            [
+                o["id"]
+                for o in State.player.emblem_objectives()
+                if o["id"]
+                not in {
+                    r[ps2.EMBLEM_MONTHLY_MILESTONE] for r in ps2.emblem_monthly_mst()
+                }
+            ],
+            [],
+        )
         ev_out = serve_emblem_event(None, EMBLEM_EVENT_REQUEST)
-        want("emblem event: the event reply carries all THREE groups the screen reads",
-             all(g in (ev_out or {}) for g in (EMBLEM_MONTHLY_GROUP, EMBLEM_WEEKLY_GROUP,
-                                               EMBLEM_MILESTONE_GROUP)), True)
-        want("emblem event: ...announcing the live campaign",
-             ((ev_out or {}).get(EMBLEM_MONTHLY_GROUP) or [{}])[0].get(EMBLEM_CAMPAIGN_TOKEN), "9000001")
-        want("emblem event: ...one weekly row per shipped objective, and the same ids in the windows",
-             (len((ev_out or {}).get(EMBLEM_WEEKLY_GROUP) or []),
-              [w.get(EMBLEM_MILESTONE_TOKEN) for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or []]),
-             (12, [o["id"] for o in State.player.emblem_objectives()]))
-        want("emblem event: the milestone windows bracket NOW -- the client's own gate",
-             all(w[EMBLEM_START_DATE] <= time.strftime(PANEL_QUEST_WINDOW_FORMAT) <= w[EMBLEM_END_DATE]
-                 for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or [{}]), True)
-        want("emblem event: another request is left alone",
-             serve_emblem_event({"LhVz6aD2": []}, EMBLEM_ENTRY_REQUEST), {"LhVz6aD2": []})
+        want(
+            "emblem event: the event reply carries all THREE groups the screen reads",
+            all(
+                g in (ev_out or {})
+                for g in (
+                    EMBLEM_MONTHLY_GROUP,
+                    EMBLEM_WEEKLY_GROUP,
+                    EMBLEM_MILESTONE_GROUP,
+                )
+            ),
+            True,
+        )
+        want(
+            "emblem event: ...announcing the live campaign",
+            ((ev_out or {}).get(EMBLEM_MONTHLY_GROUP) or [{}])[0].get(
+                EMBLEM_CAMPAIGN_TOKEN
+            ),
+            "9000001",
+        )
+        want(
+            "emblem event: ...one weekly row per shipped objective, and the same ids in the windows",
+            (
+                len((ev_out or {}).get(EMBLEM_WEEKLY_GROUP) or []),
+                [
+                    w.get(EMBLEM_MILESTONE_TOKEN)
+                    for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or []
+                ],
+            ),
+            (12, [o["id"] for o in State.player.emblem_objectives()]),
+        )
+        want(
+            "emblem event: the milestone windows bracket NOW -- the client's own gate",
+            all(
+                w[EMBLEM_START_DATE]
+                <= time.strftime(PANEL_QUEST_WINDOW_FORMAT)
+                <= w[EMBLEM_END_DATE]
+                for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or [{}]
+            ),
+            True,
+        )
+        want(
+            "emblem event: another request is left alone",
+            serve_emblem_event({"LhVz6aD2": []}, EMBLEM_ENTRY_REQUEST),
+            {"LhVz6aD2": []},
+        )
         # ...and the credit path. A mission end names a MISSION and nothing else, so a mission-shaped
         # objective is the only shape that can be honoured; that is the tested contract, not a claim about
         # the point-shaped rows (they stay uncleared -- see the note's Open section).
         evep = ps2.PlayerState.load("/nonexistent", slot="selftest-emblem-event")
         State.player = evep
         clear_rows = [o for o in evep.emblem_objectives() if o["type"] == "2"]
-        want("emblem event: the campaign has clear-shaped objectives, and their target is a MISSION id",
-             [(len(clear_rows) > 0), (clear_rows[0]["target"].isdigit() if clear_rows else False)], [True, True])
+        want(
+            "emblem event: the campaign has clear-shaped objectives, and their target is a MISSION id",
+            [
+                (len(clear_rows) > 0),
+                (clear_rows[0]["target"].isdigit() if clear_rows else False),
+            ],
+            [True, True],
+        )
         target = clear_rows[0]["target"]
-        want("emblem event: clearing that mission clears the objective and earns ONE crest",
-             (evep.credit_emblem_objective(target), evep.emblem_tokens()), ([clear_rows[0]["id"]], 1))
-        want("emblem event: ...and the crest is the shipped IMPORTANT item 20 in the type-23 bag",
-             evep.item_count(ps2.EMBLEM_CREST_TYPE, ps2.EMBLEM_CREST_ITEM), 1)
-        want("emblem event: clearing the same mission again changes nothing",
-             (evep.credit_emblem_objective(target), evep.emblem_tokens()), ([], 1))
+        want(
+            "emblem event: clearing that mission clears the objective and earns ONE crest",
+            (evep.credit_emblem_objective(target), evep.emblem_tokens()),
+            ([clear_rows[0]["id"]], 1),
+        )
+        want(
+            "emblem event: ...and the crest is the shipped IMPORTANT item 20 in the type-23 bag",
+            evep.item_count(ps2.EMBLEM_CREST_TYPE, ps2.EMBLEM_CREST_ITEM),
+            1,
+        )
+        want(
+            "emblem event: clearing the same mission again changes nothing",
+            (evep.credit_emblem_objective(target), evep.emblem_tokens()),
+            ([], 1),
+        )
         mails = deliver_emblem_tier_mail()
-        want("emblem event: the opening tier (crest 0) and the earned one (crest 1) are mailed, once each",
-             (len(mails), len(evep.mailbox)), (2, 2))
-        want("emblem event: ...and a second delivery mails nothing (the idempotence)",
-             deliver_emblem_tier_mail(), [])
-        want("emblem event: the tier-1 mail is the shipped reward set (Lapis 100+100, VIP Coin 100)",
-             sorted((i["item_type"], i["item_id"], i["count"]) for i in evep.mailbox[-1]["items"]),
-             [(23, 110003, 100), (50, 1, 100), (50, 1, 100)])
-        want("emblem event: the mail is an ORDINARY mail, not a daily-login one (a day number here would "
-             "make the client hunt for a calendar day)",
-             (bool(evep.mailbox[-1].get("daily_login")),
-              evep.mailbox[-1].get("title") == "SG_DAILY_LOGIN_TITLE", bool(evep.mailbox[-1].get("attach_type"))),
-             (False, False, True))
+        want(
+            "emblem event: the opening tier (crest 0) and the earned one (crest 1) are mailed, once each",
+            (len(mails), len(evep.mailbox)),
+            (2, 2),
+        )
+        want(
+            "emblem event: ...and a second delivery mails nothing (the idempotence)",
+            deliver_emblem_tier_mail(),
+            [],
+        )
+        want(
+            "emblem event: the tier-1 mail is the shipped reward set (Lapis 100+100, VIP Coin 100)",
+            sorted(
+                (i["item_type"], i["item_id"], i["count"])
+                for i in evep.mailbox[-1]["items"]
+            ),
+            [(23, 110003, 100), (50, 1, 100), (50, 1, 100)],
+        )
+        want(
+            "emblem event: the mail is an ORDINARY mail, not a daily-login one (a day number here would "
+            "make the client hunt for a calendar day)",
+            (
+                bool(evep.mailbox[-1].get("daily_login")),
+                evep.mailbox[-1].get("title") == "SG_DAILY_LOGIN_TITLE",
+                bool(evep.mailbox[-1].get("attach_type")),
+            ),
+            (False, False, True),
+        )
     finally:
         State.player = was_player
 
@@ -4327,42 +5784,93 @@ def _selftest() -> int:
     # arrival, so replacing it would delete another event's tiles.
     was_player = State.player
     try:
-        import player_state as _ps4
         from unittest.mock import patch
+
+        import player_state as _ps4
         from ffbe_battle import roll_drops as _roll
-        State.player = _ps4.PlayerState(_ps4.default_state("100000001", "Rain", now_ms=1789000000000),
-                                        mode="live")
+
+        State.player = _ps4.PlayerState(
+            _ps4.default_state("100000001", "Rain", now_ms=1789000000000), mode="live"
+        )
         facts = _event_area_facts()
-        want("event gate: naming an area resolves its dungeon and first mission from the shipped tables",
-             facts[0], ("970", "97001", "9700101"))
-        want("event gate: ...for EVERY named area -- a new event is one word, not a table edit",
-             [(a, d, m) for a, d, m in facts if a == "888"], [("888", "88801", "8880100")])
-        carrier = {EVENT_GATE_TAG: [{"uv60hgDW": "226", "U9iHsau3": "21104", "qo3PECw6": "2110401"}]}
-        with patch.dict(os.environ, {'EXVIUS_EVENT_ARCHIVE': '0'}), patch(
-                __name__ + '.load_policy', return_value={
-                    'version': 1, 'areas': list(EVENT_GATE_AREAS), 'permanent': True}):
+        want(
+            "event gate: naming an area resolves its dungeon and first mission from the shipped tables",
+            facts[0],
+            ("970", "97001", "9700101"),
+        )
+        want(
+            "event gate: ...for EVERY named area -- a new event is one word, not a table edit",
+            [(a, d, m) for a, d, m in facts if a == "888"],
+            [("888", "88801", "8880100")],
+        )
+        carrier = {
+            EVENT_GATE_TAG: [
+                {"uv60hgDW": "226", "U9iHsau3": "21104", "qo3PECw6": "2110401"}
+            ]
+        }
+        with (
+            patch.dict(os.environ, {"EXVIUS_EVENT_ARCHIVE": "0"}),
+            patch(
+                __name__ + ".load_policy",
+                return_value={
+                    "version": 1,
+                    "areas": list(EVENT_GATE_AREAS),
+                    "permanent": True,
+                },
+            ),
+        ):
             out = serve_event_gate(carrier, EVENT_GATE_CARRIERS[0])
         rows = (out or {}).get(EVENT_GATE_TAG) or []
-        want("event gate: the original tile stays first and each opening mission appears once",
-             (rows[0] == carrier[EVENT_GATE_TAG][0],
-              all(sum(r.get("qo3PECw6") == mid for r in rows) == 1 for _, _, mid in facts)),
-             (True, True))
+        want(
+            "event gate: the original tile stays first and each opening mission appears once",
+            (
+                rows[0] == carrier[EVENT_GATE_TAG][0],
+                all(
+                    sum(r.get("qo3PECw6") == mid for r in rows) == 1
+                    for _, _, mid in facts
+                ),
+            ),
+            (True, True),
+        )
         ev = next((r for r in rows if r.get("uv60hgDW") == "888"), {})
-        want("event gate: ...carrying the derived area/dungeon/mission and the 1-BASED Event tab",
-             (ev.get("U9iHsau3"), ev.get("qo3PECw6"), ev.get("qnUhs32P")),
-             ("88801", "8880100", "1"))
-        want("event gate: a request that does not carry the list is left alone",
-             serve_event_gate(carrier, "RoutineHomeUpdateRequest"), carrier)
+        want(
+            "event gate: ...carrying the derived area/dungeon/mission and the 1-BASED Event tab",
+            (ev.get("U9iHsau3"), ev.get("qo3PECw6"), ev.get("qnUhs32P")),
+            ("88801", "8880100", "1"),
+        )
+        want(
+            "event gate: a request that does not carry the list is left alone",
+            serve_event_gate(carrier, "RoutineHomeUpdateRequest"),
+            carrier,
+        )
         # The currency: additive by construction, and only under an event area -- so it cannot change an
         # existing mission's drops.
-        ev_rolled = (_roll({DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]}, mid="9700101",
-                           is_battle_bundle=True) or {}).get(DROP_TAG_ROWS) or [{}]
-        norm_rolled = (_roll({DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]}, mid="1110101",
-                             is_battle_bundle=True) or {}).get(DROP_TAG_ROWS) or [{}]
-        want("event currency: the event area's battle carries the authored item",
-             "20:310001240:5:100" in (ev_rolled[0].get(DROP_TOKEN) or ""), True)
-        want("event currency: a non-event mission is untouched",
-             "310001240" in (norm_rolled[0].get(DROP_TOKEN) or ""), False)
+        ev_rolled = (
+            _roll(
+                {DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]},
+                mid="9700101",
+                is_battle_bundle=True,
+            )
+            or {}
+        ).get(DROP_TAG_ROWS) or [{}]
+        norm_rolled = (
+            _roll(
+                {DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]},
+                mid="1110101",
+                is_battle_bundle=True,
+            )
+            or {}
+        ).get(DROP_TAG_ROWS) or [{}]
+        want(
+            "event currency: the event area's battle carries the authored item",
+            "20:310001240:5:100" in (ev_rolled[0].get(DROP_TOKEN) or ""),
+            True,
+        )
+        want(
+            "event currency: a non-event mission is untouched",
+            "310001240" in (norm_rolled[0].get(DROP_TOKEN) or ""),
+            False,
+        )
     finally:
         State.player = was_player
 
@@ -4373,8 +5881,10 @@ def _selftest() -> int:
     was_player = State.player
     try:
         import player_state as _ps
-        State.player = _ps.PlayerState(_ps.default_state("100000001", "Rain", now_ms=1789000000000),
-                                       mode="live")
+
+        State.player = _ps.PlayerState(
+            _ps.default_state("100000001", "Rain", now_ms=1789000000000), mode="live"
+        )
 
         def _reset_ticket():
             """Clear the mailbox, the per-day marker AND the bag.
@@ -4386,45 +5896,80 @@ def _selftest() -> int:
             State.player.mailbox.clear()
             State.player.data["anniversary"] = {"last_issued": "", "issued_total": 0}
             try:
-                State.player.spend_item(ANNIVERSARY_TICKET_TYPE, ANNIVERSARY_TICKET_ITEM,
-                                        ANNIVERSARY_TICKET_COUNT)
+                State.player.spend_item(
+                    ANNIVERSARY_TICKET_TYPE,
+                    ANNIVERSARY_TICKET_ITEM,
+                    ANNIVERSARY_TICKET_COUNT,
+                )
             except Exception:  # noqa: BLE001 - the row may simply not exist yet
                 pass
 
         _reset_ticket()
         n0 = len(State.player.mailbox)
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
         delivered = State.player.mailbox[n0:]
-        want("anniversary: one ticket mail is delivered on its carrier",
-             (len(delivered), delivered[0]["items"] if delivered else None),
-             (1, [{"item_type": ANNIVERSARY_TICKET_TYPE, "item_id": ANNIVERSARY_TICKET_ITEM,
-                   "count": ANNIVERSARY_TICKET_COUNT}]))
+        want(
+            "anniversary: one ticket mail is delivered on its carrier",
+            (len(delivered), delivered[0]["items"] if delivered else None),
+            (
+                1,
+                [
+                    {
+                        "item_type": ANNIVERSARY_TICKET_TYPE,
+                        "item_id": ANNIVERSARY_TICKET_ITEM,
+                        "count": ANNIVERSARY_TICKET_COUNT,
+                    }
+                ],
+            ),
+        )
         m = delivered[0] if delivered else {}
-        want("anniversary: it is an ORDINARY mail, not a daily-login one -- the client reads those by TITLE "
-             "and MESSAGE (isDailyLoginReward 0x1d80058) and would look for a day number here",
-             (bool(m.get("daily_login")), m.get("title") == "SG_DAILY_LOGIN_TITLE", bool(m.get("attach_type"))),
-             (False, False, True))
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
+        want(
+            "anniversary: it is an ORDINARY mail, not a daily-login one -- the client reads those by TITLE "
+            "and MESSAGE (isDailyLoginReward 0x1d80058) and would look for a day number here",
+            (
+                bool(m.get("daily_login")),
+                m.get("title") == "SG_DAILY_LOGIN_TITLE",
+                bool(m.get("attach_type")),
+            ),
+            (False, False, True),
+        )
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
         deliver_anniversary_ticket({}, "PBSP9qn5")
-        want("anniversary: idempotent within a day, and a NON-carrier reply delivers nothing",
-             len(State.player.mailbox) - n0, 1)
+        want(
+            "anniversary: idempotent within a day, and a NON-carrier reply delivers nothing",
+            len(State.player.mailbox) - n0,
+            1,
+        )
 
         # THE POLLED CARRIER: what removes the need for a reset, on an EMPTY mailbox (a case that cannot
         # fail is not a case -- the first version of this ran after the others had delivered and passed with
         # the carrier struck out of the config).
         _reset_ticket()
         deliver_anniversary_ticket({"QB47tpMF": []}, "Daud71Hn")
-        want("anniversary: the 30-minute RoutineHomeUpdate carrier delivers the mail on its own (an "
-             "already-running client needs NO reset)",
-             (len(State.player.mailbox),
-              State.player.mailbox[0]["items"][0]["item_id"] if State.player.mailbox else None),
-             (1, ANNIVERSARY_TICKET_ITEM))
+        want(
+            "anniversary: the 30-minute RoutineHomeUpdate carrier delivers the mail on its own (an "
+            "already-running client needs NO reset)",
+            (
+                len(State.player.mailbox),
+                State.player.mailbox[0]["items"][0]["item_id"]
+                if State.player.mailbox
+                else None,
+            ),
+            (1, ANNIVERSARY_TICKET_ITEM),
+        )
         _reset_ticket()
         for c in ANNIVERSARY_TICKET_CARRIER.split(","):
             deliver_anniversary_ticket({}, c)
-        want("anniversary: EVERY carrier together still yields ONE mail a day (the daily marker, not the "
-             "carrier set, is what makes it idempotent)",
-             len(State.player.mailbox), 1)
+        want(
+            "anniversary: EVERY carrier together still yields ONE mail a day (the daily marker, not the "
+            "carrier set, is what makes it idempotent)",
+            len(State.player.mailbox),
+            1,
+        )
 
         # THE LOOP THE OPERATOR FOUND (2026-10-01): receive, delete, and the ticket is BACK. The inbox
         # request is the carrier AND the delete path, so a marker living in the mail was erased by the
@@ -4435,28 +5980,51 @@ def _selftest() -> int:
         State.player.delete_received_mail()
         deliver_anniversary_ticket({"QB47tpMF": []}, "KQHpi0D7")
         deliver_anniversary_ticket({"QB47gpMF": []}, "KQHpi0D7")
-        want("anniversary: a DELETED ticket is not re-issued by the very inbox refresh that deleted it -- "
-             "the receive/delete/receive loop the operator reported",
-             (len(claimed), len(State.player.mailbox)), (1, 0))
+        want(
+            "anniversary: a DELETED ticket is not re-issued by the very inbox refresh that deleted it -- "
+            "the receive/delete/receive loop the operator reported",
+            (len(claimed), len(State.player.mailbox)),
+            (1, 0),
+        )
 
         _reset_ticket()
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
-        want("anniversary: nothing is in the bag until the mail is RECEIVED (that is the whole point of "
-             "posting it -- an over-full bag was harmless)",
-             any(r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM) for r in State.player.item_rows()), False)
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
+        want(
+            "anniversary: nothing is in the bag until the mail is RECEIVED (that is the whole point of "
+            "posting it -- an over-full bag was harmless)",
+            any(
+                r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)
+                for r in State.player.item_rows()
+            ),
+            False,
+        )
         m = State.player.mailbox[0]
         granted = State.player.receive_mail(m["mail_id"])
-        want("anniversary: claiming grants the ticket exactly once",
-             (len(granted), State.player.receive_mail(m["mail_id"])), (1, []))
-        want("anniversary: and the BAG now projects it -- a grant nothing projects did not happen "
-             "(the 2026-09-27 rule)",
-             [r for r in State.player.item_rows() if r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)],
-             [{"tL6G9egd": str(ANNIVERSARY_TICKET_ITEM), "Qy5EvcK1": "1"}])
+        want(
+            "anniversary: claiming grants the ticket exactly once",
+            (len(granted), State.player.receive_mail(m["mail_id"])),
+            (1, []),
+        )
+        want(
+            "anniversary: and the BAG now projects it -- a grant nothing projects did not happen "
+            "(the 2026-09-27 rule)",
+            [
+                r
+                for r in State.player.item_rows()
+                if r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)
+            ],
+            [{"tL6G9egd": str(ANNIVERSARY_TICKET_ITEM), "Qy5EvcK1": "1"}],
+        )
     finally:
         State.player = was_player
 
     for label, ok, got, expect in checks:
-        print(f"quest {'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f"  (got {got!r}, want {expect!r})"))
+        print(
+            f"quest {'ok  ' if ok else 'FAIL'} {label}"
+            + ("" if ok else f"  (got {got!r}, want {expect!r})")
+        )
     if rc:
         print(f"SELFTEST FAIL: {rc} quest-join case(s)")
     return rc
@@ -4469,6 +6037,7 @@ def gid_ok(tables, row) -> bool:
 
 if __name__ == "__main__":
     import sys as _sys
+
     if "--selftest" in _sys.argv:
         raise SystemExit(_selftest())
     if "--serve-sp-challenge" in _sys.argv:
@@ -4476,16 +6045,26 @@ if __name__ == "__main__":
         # FRESH state, printed. A viewer, not a second writer -- it calls the real function, so it cannot
         # disagree with what a run serves.
         import player_state as _ps
+
         State.player = _ps.PlayerState.load("/nonexistent", slot="inspect")
-        out = serve_sp_challenge(json.load(open(os.path.join(WORK, "server", "responses.json"),
-                                                encoding="utf-8")).get(SP_CHALLENGE_REQUEST, {}),
-                                 SP_CHALLENGE_REQUEST)
-        for tag in (SP_CHALLENGE_SCHEDULE_TAG, SP_CHALLENGE_STATUS_TAG, SP_CHALLENGE_TICKER_TAG,
-                    SP_CHALLENGE_INFO_TAG):
+        out = serve_sp_challenge(
+            json.load(
+                open(os.path.join(WORK, "server", "responses.json"), encoding="utf-8")
+            ).get(SP_CHALLENGE_REQUEST, {}),
+            SP_CHALLENGE_REQUEST,
+        )
+        for tag in (
+            SP_CHALLENGE_SCHEDULE_TAG,
+            SP_CHALLENGE_STATUS_TAG,
+            SP_CHALLENGE_TICKER_TAG,
+            SP_CHALLENGE_INFO_TAG,
+        ):
             rows = out.get(tag) or []
             print(f"{tag}: {len(rows)} row(s)")
             for r in rows:
                 print("   " + json.dumps(r, ensure_ascii=False))
         raise SystemExit(0)
-    print("ffbe_player is a library module; the server entry point is server/capture_server.py")
+    print(
+        "ffbe_player is a library module; the server entry point is server/capture_server.py"
+    )
     raise SystemExit(0)

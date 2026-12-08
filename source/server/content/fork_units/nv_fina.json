@@ -1,0 +1,970 @@
+{
+ "_provenance": "Fina NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Fina NV",
+ "units": [
+  "100000307",
+  "100000367",
+  "100000377"
+ ],
+ "tables": {
+  "F_ABILITY_EXPLAIN_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "1356150",
+     "T7aEx3Mj": "Use certain abilities 3 times"
+    },
+    {
+     "Ga5V42LZ": "1356000",
+     "T7aEx3Mj": "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge"
+    },
+    {
+     "Ga5V42LZ": "1356010",
+     "T7aEx3Mj": "Use certain abilities 4 times"
+    },
+    {
+     "Ga5V42LZ": "1356020",
+     "T7aEx3Mj": "Restore HP and MP and fill LB gauge for all allies"
+    },
+    {
+     "Ga5V42LZ": "1356070",
+     "T7aEx3Mj": "All enemies: light magic damage<br>All enemies: light resistance reduction"
+    },
+    {
+     "Ga5V42LZ": "1356120",
+     "T7aEx3Mj": "All allies: fire/ice/earth/light elemental damage boost(LB/abilities)<br>All allies: fire/ice/earth/light elemental damage boost(LB/magic)"
+    },
+    {
+     "Ga5V42LZ": "1356130",
+     "T7aEx3Mj": "MAG boost:200%<br>LB damage boost:150%<br>[When single wielding] equipment MAG boost:300%<br>[With one weapon] equipment SPR boost:100%"
+    },
+    {
+     "Ga5V42LZ": "3000188",
+     "T7aEx3Mj": "カテゴリ「光」の攻防魔精アップ:300%"
+    }
+   ]
+  },
+  "F_MAGIC_EXPLAIN_MST": {
+   "key": "QV1HE7Wq",
+   "rows": [
+    {
+     "QV1HE7Wq": "30540",
+     "T7aEx3Mj": "味方全体:光属性付与<br>味方全体:光属性ダメージアップ(LB/アビリティ)<br>味方全体:光属性ダメージアップ(LB/魔法)"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "100000367",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "638,47,21,26,36,38",
+     "KCk8u0am": "20:250026700:50",
+     "q4mpoKz2": "I think I finally understand.<br>My true power,<br>and what I must do...",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "100000367",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "491,36,16,20,28,29",
+     "KCk8u0am": "20:250026700:75",
+     "q4mpoKz2": "I think I finally understand.<br>My true power,<br>and what I must do...",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "100000367",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "344,25,11,14,20,20",
+     "KCk8u0am": "20:250026700:100",
+     "q4mpoKz2": "I think I finally understand.<br>My true power,<br>and what I must do...",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "100000367",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250026700:50,20:293000200:4",
+     "MXuR3e9H": "20:250026700:3:1,20:250026700:2:19,20:250026700:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100000306",
+     "t74crqAL": "100000307",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:300006000:1",
+     "9kzo8vjW": "null"
+    },
+    {
+     "3HriTp6B": "100000307",
+     "t74crqAL": "100000367",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250026700:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100000307",
+     "G4L0YIB2": "Fina",
+     "cnLF6Cz1": "Fina",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "2",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000302",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2574",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,7,15,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1339,4058,900,450",
+     "L0MX7edB": "70,211,150,75",
+     "o7Ynu1XP": "41,125,65,32",
+     "6tyb58Kc": "51,156,65,32",
+     "Y9H6TWnv": "54,164,65,32",
+     "sa8Ewx3H": "56,171,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,4,0",
+     "PR2HIc71": "100000307",
+     "ENwn42DV": "30",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "0",
+     "rZhG3M4b": "0",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3089",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "95:100:3:2",
+     "5A8SmwyC": "93:1000101:1&53:7000080:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000302",
+     "GPUkhv72": "10000007,20000005,20000006,30011001,40000001,40000021,40000028,40000032,40000036",
+     "IWv3u1xX": "22",
+     "27GkYdEu": "5,6",
+     "b42ICFMc": "4:31:150",
+     "7KYufEd5": "58:103:70:89",
+     "w04FtZqB": "-4:-13",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "0",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "0"
+    },
+    {
+     "3HriTp6B": "100000367",
+     "G4L0YIB2": "Fina",
+     "cnLF6Cz1": "Fina",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "2",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000302",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2575",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,7,15,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1621,4911,900,450",
+     "L0MX7edB": "118,359,150,75",
+     "o7Ynu1XP": "54,163,65,32",
+     "6tyb58Kc": "67,203,65,32",
+     "Y9H6TWnv": "92,279,65,32",
+     "sa8Ewx3H": "96,291,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,7,0",
+     "PR2HIc71": "100000367",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "100000367",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3090",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "95:100:3:2",
+     "5A8SmwyC": "93:1000101:1&53:7000080:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000302",
+     "GPUkhv72": "10000007,20000005,20000006,30011001,40000001,40000021,40000015,40000028,40000032,40000036",
+     "IWv3u1xX": "22",
+     "27GkYdEu": "5,6",
+     "b42ICFMc": "4:31:150",
+     "7KYufEd5": "58:103:70:89",
+     "w04FtZqB": "-4:-13",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000192"
+    },
+    {
+     "3HriTp6B": "100000377",
+     "G4L0YIB2": "Fina",
+     "cnLF6Cz1": "Fina",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "2",
+     "a9qg8vnP": "5",
+     "woghJa61": "100000377",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2575",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "5,7,15,40,50,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "0",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1621,4911,900,450",
+     "L0MX7edB": "118,359,150,75",
+     "o7Ynu1XP": "54,163,65,32",
+     "6tyb58Kc": "67,203,65,32",
+     "Y9H6TWnv": "92,279,65,32",
+     "sa8Ewx3H": "96,291,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,7,0",
+     "PR2HIc71": "100000377",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "",
+     "C74EmZ1I": "",
+     "hr2noe4M": "0",
+     "JPW8Vs40": "100000367",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3091",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "0:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "95:100:3:2",
+     "5A8SmwyC": "93:1000101:1&53:7000080:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100000302",
+     "GPUkhv72": "10000007,20000005,20000006,30011001,40000001,40000021,40000015,40000028,40000032,40000036",
+     "IWv3u1xX": "22",
+     "27GkYdEu": "5,6",
+     "b42ICFMc": "4:31:150",
+     "7KYufEd5": "58:103:70:89",
+     "w04FtZqB": "-4:-13",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000192"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "7",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108038,108161,108170,243833,1356150",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "10020",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "213300",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "5",
+     "i6kc1jN0": "10030",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "6",
+     "i6kc1jN0": "10040",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "13",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200060",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "15",
+     "i6kc1jN0": "30140",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "18",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200390",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "20",
+     "i6kc1jN0": "10050",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "22",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100170,100040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "26",
+     "i6kc1jN0": "30090",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "28",
+     "i6kc1jN0": "10070",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "31",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100050",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "34",
+     "i6kc1jN0": "10060",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "39",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "213290",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "3",
+     "7wV3QZ80": "40",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100160",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "42",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200470",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "44",
+     "i6kc1jN0": "10150",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "4",
+     "7wV3QZ80": "55",
+     "i6kc1jN0": "10140",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "63",
+     "i6kc1jN0": "10160,10100,10110",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "5",
+     "7wV3QZ80": "72",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "200450",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "82",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "213310",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "6",
+     "7wV3QZ80": "100",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "213280",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1356130",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1356000,1356010,1356020,1356070,1356120",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "221130,239080",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "221020,150300,1004110,1179070",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000377",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30540",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30540",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111040",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1356130",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1356000,1356010,1356020,1356070,1356120",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "221130,239080",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "100000302",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "221020,150300,1004110,1179070",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1356150": [
+    "Use certain abilities 3 times",
+    "Use certain abilities 3 times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356000": [
+    "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge",
+    "[Attack] <br>One enemy: physical damage<br>Self: Fill LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356010": [
+    "Use certain abilities 4 times",
+    "Use certain abilities 4 times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356020": [
+    "Restore HP and MP and fill LB gauge for all allies",
+    "Restore HP and MP and fill LB gauge for all allies"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356070": [
+    "All enemies: light magic damage<br>All enemies: light resistance reduction",
+    "All enemies: light magic damage<br>All enemies: light resistance reduction"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356120": [
+    "All allies: fire/ice/earth/light elemental damage boost(LB/abilities)<br>All allies: fire/ice/earth/light elemental damage boost(LB/magic)",
+    "All allies: fire/ice/earth/light elemental damage boost(LB/abilities)<br>All allies: fire/ice/earth/light elemental damage boost(LB/magic)"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1356130": [
+    "MAG boost:200%<br>LB damage boost:150%<br>[When single wielding] equipment MAG boost:300%<br>[With one weapon] equipment SPR boost:100%",
+    "MAG boost:200%<br>LB damage boost:150%<br>[When single wielding] equipment MAG boost:300%<br>[With one weapon] equipment SPR boost:100%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_3000188": [
+    "Increase ATK, DEF, MAG and SPR by 300% for Light units",
+    "Increase ATK, DEF, MAG and SPR by 300% for Light units"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1356000": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1356010": [
+    "Quadruple Ability",
+    "Quadruple Ability"
+   ],
+   "MST_ABILITY_NAME_1356020": [
+    "Pure Charge",
+    "Pure Charge"
+   ],
+   "MST_ABILITY_NAME_1356070": [
+    "Sparkling Arrow",
+    "Sparkling Arrow"
+   ],
+   "MST_ABILITY_NAME_1356120": [
+    "Elemental Aura",
+    "Elemental Aura"
+   ],
+   "MST_ABILITY_NAME_1356130": [
+    "Sealed Power",
+    "Sealed Power"
+   ],
+   "MST_ABILITY_NAME_1356150": [
+    "Triple Ability",
+    "Triple Ability"
+   ],
+   "MST_ABILITY_NAME_3000188": [
+    "Crystal Maiden",
+    "Crystal Maiden"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_100000307": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_100000367": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_100000377": [
+    "Deal physical damage to one enemy",
+    "Deal physical damage to one enemy"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_100000307": [
+    "Heaven's Judgment",
+    "Heaven's Judgment"
+   ],
+   "MST_LIMITBURST_NAME_100000367": [
+    "Heaven's Judgment",
+    "Heaven's Judgment"
+   ],
+   "MST_LIMITBURST_NAME_100000377": [
+    "Divine Judgment",
+    "Divine Judgment"
+   ]
+  },
+  "F_TEXT_MAGIC_EXPLAIN_SHORT": {
+   "MST_MAGIC_SHORTDESCRIPTION_30540": [
+    "All allies: Light attribute grant<br>All allies: Light damage up (LB/Ability)<br>All allies: Light damage up (LB/Magic)",
+    "All allies: Light attribute grant<br>All allies: Light damage up (LB/Ability)<br>All allies: Light damage up (LB/Magic)"
+   ]
+  },
+  "F_TEXT_MAGIC_NAME": {
+   "MST_MAGIC_NAME_30540": [
+    "Enlighten",
+    "Enlighten"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_100000367_1": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ],
+   "MST_NV_CLASS_UP_100000367_2": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ],
+   "MST_NV_CLASS_UP_100000367_3": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_100000307": [
+    "Fina",
+    "Fina"
+   ],
+   "MST_UNIT_NAME_100000367": [
+    "Fina",
+    "Fina"
+   ],
+   "MST_UNIT_NAME_100000377": [
+    "Fina",
+    "Fina"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_100000307": [
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?",
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?"
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_100000367": [
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?",
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?"
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_100000377": [
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?",
+    "Thank you for fighting by my side all this time. Can I assume you trust me now?"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000307": [
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged.",
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000367": [
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged.",
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100000377": [
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged.",
+    "A young girl who emerged from an earth crystal. As a warrior of Hess, Fina once used her immense magical powers as a weapon, but currently channels them as white magic to help others for reasons unknown. Although her new personality is much more innocent and kind than that of her past, the desire for peace she has felt since ancient times remains unchanged."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000307": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000367": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_100000377": [
+    "I think I finally understand.<br>My true power,<br>and what I must do...",
+    "I think I finally understand.<br>My true power,<br>and what I must do..."
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_100000307": [
+    "With this power, I want to protect everyone together.",
+    "With this power, I want to protect everyone together."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_100000367": [
+    "With this power, I want to protect everyone together.",
+    "With this power, I want to protect everyone together."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_100000377": [
+    "With this power, I want to protect everyone together.",
+    "With this power, I want to protect everyone together."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_300006000": [
+    "Fina's Luminescence",
+    "Fina's Luminescence"
+   ],
+   "MST_ITEM_NAME_250026700": [
+    "Fina's Fragment",
+    "Fina's Fragment"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_300006000": [
+    "A rainbow colored stone that holds a mysterious power.",
+    "A rainbow colored stone that holds a mysterious power."
+   ],
+   "MST_ITEM_SHORTDESCRIPTION_250026700": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_300006000": [
+    "A colorful crystal imbued with mysterious power. It is a conglomerate of immense energy that has crystallized, constantly emitting a mystical glow. When the right individual touches this stone, it bestows upon them great 'awakening power'.",
+    "A colorful crystal imbued with mysterious power. It is a conglomerate of immense energy that has crystallized, constantly emitting a mystical glow. When the right individual touches this stone, it bestows upon them great 'awakening power'."
+   ],
+   "MST_ITEM_LONGDESCRIPTION_250026700": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ },
+ "_note": "Leader skill ability 3000188 (Crystal Maiden) explain row and text added 2026-12-01: it is in our F_ABILITY_MST with no F_ABILITY_EXPLAIN_MST row, and tapping the NV unit crashed the app (crash log x1 = the ability id). Name from the fork; description rewritten from the fork's machine translation."
+}

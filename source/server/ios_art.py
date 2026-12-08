@@ -185,6 +185,11 @@ def plan(*roots):
     if not src:
         return None
     adds = [(n, p) for n in art_names() for p in [_loose(n, *roots)] if p]
+    try:
+        import wov
+        adds += wov.locked_art(*roots)   # World of Visions' chained banners (made once, kept in ios-cache)
+    except Exception as exc:  # noqa: BLE001 -- the pack still builds; the tiles just aren't chained
+        print(f"[ios-art] World of Visions locked banners skipped ({exc!r})", flush=True)
     if not adds:
         return None
     digest = hashlib.sha256()
@@ -192,6 +197,28 @@ def plan(*roots):
     for name, path in adds:
         digest.update(f"|{name}:{os.path.getsize(path)}".encode())
     return src, adds, digest.hexdigest()[:16]
+
+
+def pack_file(src: str, name: str) -> bytes | None:
+    """One file's bytes from a CPK (`name` is its TOC FileName), or None when the pack does not hold it."""
+    import crilayla
+
+    with open(src, "rb") as fh:
+        head16 = fh.read(16)
+        if head16[:4] != b"CPK ":
+            return None
+        _, hrows = _cells(_plain(fh.read(struct.unpack_from("<Q", head16, 8)[0])))
+        toc_off = hrows[0]["TocOffset"][1]
+        fh.seek(toc_off)
+        toc_head = fh.read(16)
+        if toc_head[:4] != b"TOC ":
+            return None
+        _, trows = _cells(_plain(fh.read(struct.unpack_from("<Q", toc_head, 8)[0])))
+        for row in trows:
+            if row["FileName"][1] == name:
+                fh.seek(toc_off + row["FileOffset"][1])
+                return crilayla.decompress(fh.read(row["FileSize"][1]))
+    return None
 
 
 def bump(*roots) -> int:
@@ -207,7 +234,12 @@ def build(src: str, adds, out_path: str) -> dict:
         if head16[:4] != b"CPK ":
             raise ValueError("not a CPK")
         hsize = struct.unpack_from("<Q", head16, 8)[0]
-        header = _plain(fh.read(hsize))
+        header_raw = fh.read(hsize)
+        # Keep each table as the original stores it: the shipped Vortex pack masks its @UTF tables, the fork's
+        # packs (item/unit/visioncard) store them plain with 0xFF in the chunk header. Masking a table the chunk
+        # header calls plain crashed the iPhone app on load (2026-12-03, rebuilt item packs).
+        header_plain = header_raw[:4] == b"@UTF"
+        header = _plain(header_raw)
         _, hrows = _cells(header)
         h = {k: v[1] for k, v in hrows[0].items()}
         toc_off, content_off, content_size = h["TocOffset"], h["ContentOffset"], h["ContentSize"]
@@ -215,7 +247,9 @@ def build(src: str, adds, out_path: str) -> dict:
         toc_head = fh.read(16)
         if toc_head[:4] != b"TOC ":
             raise ValueError("no TOC")
-        toc = _plain(fh.read(struct.unpack_from("<Q", toc_head, 8)[0]))
+        toc_raw = fh.read(struct.unpack_from("<Q", toc_head, 8)[0])
+        toc_plain = toc_raw[:4] == b"@UTF"
+        toc = _plain(toc_raw)
         _, trows = _cells(toc)
         entries = [{k: v[1] for k, v in row.items()} for row in trows]
         if any(e.get("DirName") for e in entries):
@@ -247,10 +281,21 @@ def build(src: str, adds, out_path: str) -> dict:
         header = bytearray(header)
         sum_file = sum(e["size"] for e in out_entries)
         sum_extract = sum(e["extract"] for e in out_entries)
+        # CRI's packer writes EnabledPackedSize = 2 x extract and EnabledDataSize = file + extract; the fork's
+        # packer writes the plain sums. Follow whichever the original pack used.
+        old_file = sum(e["FileSize"] for e in entries)
+        old_extract = sum(e["ExtractSize"] for e in entries)
+        if h.get("EnabledPackedSize") == old_file and h.get("EnabledDataSize") == old_extract:
+            packed, data = sum_file, sum_extract
+        else:
+            packed, data = 2 * sum_extract, sum_file + sum_extract
+        toc_size = 16 + len(toc_table)
+        if h.get("TocSize") == content_off - toc_off:      # the fork's packer: TOC padded up to the content
+            toc_size = new_content_off - toc_off
         values = {"ContentOffset": new_content_off, "ContentSize": tail, "TotalDataSize": tail,
-                  "TocSize": 16 + len(toc_table),
-                  "Files": len(out_entries), "EnabledPackedSize": 2 * sum_extract,
-                  "EnabledDataSize": sum_file + sum_extract}
+                  "TocSize": toc_size,
+                  "Files": len(out_entries), "EnabledPackedSize": packed,
+                  "EnabledDataSize": data}
         cols = {c[0]: c for c in _cells(bytes(header))[0]}
         for name, value in values.items():
             if name in hrows[0]:
@@ -260,13 +305,13 @@ def build(src: str, adds, out_path: str) -> dict:
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         with open(tmp, "wb") as out:
             out.write(head16)
-            out.write(_mask(bytes(header)))
+            out.write(bytes(header) if header_plain else _mask(bytes(header)))
             pad = toc_off - out.tell()
             if pad < 0:
                 raise ValueError("header larger than the original's")
             out.write(b"\0" * (pad - 6) + b"(c)CRI" if pad >= 6 else b"\0" * pad)
-            out.write(b"TOC " + struct.pack("<IQ", 0, len(toc_table)))
-            out.write(_mask(toc_table))
+            out.write(b"TOC " + toc_head[4:8] + struct.pack("<Q", len(toc_table)))
+            out.write(toc_table if toc_plain else _mask(toc_table))
             out.write(b"\0" * (new_content_off - out.tell()))
             fh.seek(content_off)
             remaining = content_size
@@ -288,7 +333,7 @@ def build(src: str, adds, out_path: str) -> dict:
             if "FileSize" in hrows[0]:
                 struct.pack_into(_FMT[cols["FileSize"][2]], header, hrows[0]["FileSize"][0], out.tell())
                 out.seek(16)
-                out.write(_mask(bytes(header)))
+                out.write(bytes(header) if header_plain else _mask(bytes(header)))
         os.replace(tmp, out_path)
     return {"files": len(out_entries), "added": len(new_files), "size": os.path.getsize(out_path)}
 

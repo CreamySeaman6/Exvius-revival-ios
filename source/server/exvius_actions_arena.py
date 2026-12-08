@@ -32,10 +32,18 @@ from ffbe_state import State, _note
 
 AUTHORED_FRIEND_CAPACITY = 100
 AUTHORED_RB_SEASON_STATE = 1
-AUTHORED_RB_RANK_SELECTOR = 0
+# RbRankingInfoList keeps a 3x3 table of lists indexed [term-1][selector-1] (removeList GL 0x1e1f308:
+# this + term*0x48 + selector*0x18 - 0x60). Selector 0 indexed BEFORE the table and the iPhone crashed with
+# bad_alloc parsing YQN6zx3R (2026-12-01). 1 is the first display type.
+AUTHORED_RB_RANK_SELECTOR = 1
 AUTHORED_RB_CANDIDATE_RATE = 100
 OFFLINE_ARENA_WINDOW = ('2026-01-01 00:00:00', '2099-12-31 23:59:59')
 AUTHORED_DEFER_CENTER_UNTIL_COMPLETE = True
+# The ranking list also rides the Arena replies (the screen shows the list it holds).
+import os as _os
+# "1" (default) the whole list, "self" only your own entry, "0" none.
+RANKING_ON_ARENA_REPLIES = _os.environ.get("EXVIUS_ARENA_RANKING_ON_ENTRY", "1") in ("1", "self")
+RANKING_SELF_ONLY = _os.environ.get("EXVIUS_ARENA_RANKING_ON_ENTRY", "1") == "self"
 
 
 def _int(value, default=None):
@@ -83,6 +91,41 @@ def _save_arena(arena):
         State.player.dirty = True
 
 
+def board_groups(arena):
+    """The medal-exchange board groups (H54XvPis, RbTradeBoardGroupMstResponse), each with a time window.
+
+    The arena screen opens the exchange only for a group whose window holds now
+    (`RbTradeBoardGroupMstList::getIsPeriodMst` GL 0x1d1ba64: VjJQ51uG +0x58 <= now <= m8ivD4NX +0x70). Without
+    the dates the button did nothing (2026-12-01)."""
+    rows = copy.deepcopy(arena["groups"])
+    for row in rows:
+        row.setdefault("VjJQ51uG", OFFLINE_ARENA_WINDOW[0])
+        row.setdefault("m8ivD4NX", OFFLINE_ARENA_WINDOW[1])
+    return rows
+
+
+def ranking_rows(arena, self_only=False):
+    """YQN6zx3R (RbRankingListInfo) for both ranking terms. The arena screen shows the list it already holds
+    and asks for it only in some cases (`RbRankingScene::initConnect` GL 0x2411e68), so it rides the arena
+    replies too; without it the screen said "No rank information exists." (2026-12-01)."""
+    from exvius_arena import ladder_on, _party
+    listing = ""
+    if ladder_on():
+        # The weekly leaderboard: the top 100 made-up players and you (arena_ladder.ranking_entries).
+        import arena_ladder
+        party = _party()
+        leader = party[0] if party else {"master_id": 0, "level": 1}
+        identity = State.player.data["identity"]
+        user = {"id": identity["user_id"], "name": identity.get("handle_name", ""),
+                "unit": leader["master_id"], "unit_level": leader["level"],
+                "rank": State.player.data["rank"]["level"]}
+        listing = arena_ladder.ranking_entries(_int(arena["user"].get("UbQ26oH4"), 0), user)
+        if self_only:
+            listing = ",".join(e for e in listing.split(",") if e.split(":")[0] == str(user["id"]))
+    return [{"3HbFrqo5": str(term), "8s9wNSpd": str(AUTHORED_RB_RANK_SELECTOR), "CLg9j1sh": listing}
+            for term in (1, 3)]
+
+
 def _arena_rows(arena):
     sid = arena["season_id"]
     season = _mst("F_RB_SS_MST.ndjson", "6Z9DxQFf").get(sid)
@@ -126,6 +169,8 @@ def rb_entry(spec, req):
     else:
         candidates = []
         for friend in load_friends():
+            if friend.get("mirror"):
+                continue  # your own units are companions, not arena opponents
             # Delimiters in a YAML display name must not create extra packed columns.
             name = friend["display_name"].replace(":", " ").replace(",", " ")
             candidates.append(":".join(map(str, (friend["friend_id"], name,
@@ -137,8 +182,10 @@ def rb_entry(spec, req):
     out["Tr9m32i1"] = [{"TI6deE8P": packed}]
     from exvius_arena import _versus
     out.update(_versus(arena, 2 if arena.get('active') else 0))
-    out['H54XvPis'] = copy.deepcopy(arena['groups'])
-    out['IqkX0gV1'] = State.player._equip_rows()
+    out['H54XvPis'] = board_groups(arena)
+    if RANKING_ON_ARENA_REPLIES:
+        out['YQN6zx3R'] = ranking_rows(arena, RANKING_SELF_ONLY)
+    out['IqkX0gV1'] = State.player._equip_rows(all_parties=True)
     pieces = _mst('F_RB_TRADE_BOARD_PIECE_MST.ndjson', 'AyCR5h7s')
     projected = _board_reply({}, arena, pieces)
     for tag in ('2pJ8F0SK', 'ki9hJ5vq'):
@@ -179,22 +226,9 @@ def rb_ranking(spec, req):
     rows = _arena_rows(arena)
     if rows is None:
         return _refuse(spec, "no shipped arena season")
-    listing = ""
-    from exvius_arena import ladder_on, _party
-    if ladder_on():
-        # The weekly leaderboard: the top 100 made-up players and you (arena_ladder.ranking_entries).
-        import arena_ladder
-        party = _party()
-        leader = party[0] if party else {"master_id": 0, "level": 1}
-        identity = State.player.data["identity"]
-        user = {"id": identity["user_id"], "name": identity.get("handle_name", ""),
-                "unit": leader["master_id"], "unit_level": leader["level"],
-                "rank": State.player.data["rank"]["level"]}
-        listing = arena_ladder.ranking_entries(_int(arena["user"].get("UbQ26oH4"), 0), user)
     out = _out(spec)
     out.update(rows)
-    out["YQN6zx3R"] = [{"3HbFrqo5": str(term), "8s9wNSpd": str(AUTHORED_RB_RANK_SELECTOR),
-                          "CLg9j1sh": listing}]
+    out["YQN6zx3R"] = [r for r in ranking_rows(arena) if r["3HbFrqo5"] == str(term)]
     return out
 
 
@@ -206,7 +240,7 @@ def _csv_ids(value):
 def _board_reply(spec, arena, pieces):
     out = _refresh(spec)
     out["g4Pu8oUt"] = _arena_rows(arena)["g4Pu8oUt"]
-    out["H54XvPis"] = copy.deepcopy(arena["groups"])
+    out["H54XvPis"] = board_groups(arena)
     out["2pJ8F0SK"] = []
     for key, opened in arena["boards"].items():
         group, board = key.split(":")
@@ -216,6 +250,15 @@ def _board_reply(spec, arena, pieces):
             mask[index // 4] |= 1 << (3 - index % 4)
         out["2pJ8F0SK"].append({"CIE1rky2": group, "6m4Rn5jd": board,
                                 "3qJw1vUG": "".join(format(n, "x") for n in mask)})
+    # The exchange screen reads the CURRENT board's opened-pieces row unchecked (RbRewardBoardScene::setUseData
+    # GL 0x2435928 -> UserRbTradePieceInfoList::getObjectAtId, then its mask at +0x30): with no piece opened yet
+    # there was no row and the iPhone crashed reading address 0x47 (2026-12-01). Send an empty one.
+    have = {(r["CIE1rky2"], r["6m4Rn5jd"]) for r in out["2pJ8F0SK"]}
+    for g in arena["groups"]:
+        gid = str(g["CIE1rky2"])
+        current = arena.get('board_paths', {}).get(gid, [str(g["35iR6h0V"]).split(",")[0]])[-1]
+        if (gid, current) not in have:
+            out["2pJ8F0SK"].append({"CIE1rky2": gid, "6m4Rn5jd": current, "3qJw1vUG": "0"})
     out["ki9hJ5vq"] = [{"CIE1rky2": str(g["CIE1rky2"]),
         "N9Aw4kxC": ','.join(arena.get('board_paths', {}).get(str(g['CIE1rky2']),
                             [str(g["35iR6h0V"]).split(",")[0]])), "KA68CYFo": "0"}

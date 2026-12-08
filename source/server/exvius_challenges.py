@@ -152,7 +152,13 @@ def _evaluate(code, ctx, param):
         fields = param.split(':')
         if len(fields) != 2 or not all(x.isdigit() for x in fields):
             return None
-        turns = ctx.get('battle_turns', {}).get(fields[0])
+        battles = ctx.get('battle_turns', {})
+        turns = battles.get(fields[0])
+        if turns is None and len(battles) == 1:
+            # Local change 2026-11-27: a quest rebuilt from the wiki (event_encounters.json) reports its own
+            # battle id (1700000xxx), not the original one the challenge names (e.g. Safer-Sephiroth - EXT's
+            # 994601011). With a single battle in the clear log there is only one fight it can mean.
+            turns = next(iter(battles.values()))
         if turns is None:
             return False
         return turns >= int(fields[1]) + 1 if code == '76' else turns <= int(fields[1])

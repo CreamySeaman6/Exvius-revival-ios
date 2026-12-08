@@ -1,0 +1,6027 @@
+{
+ "_provenance": "Light of Hope Onion Knight: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Light of Hope Onion Knight",
+ "units": [
+  "891000016",
+  "891000018"
+ ],
+ "tables": {
+  "F_ABILITY_EXPLAIN_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "1840010000",
+     "T7aEx3Mj": "Automatically use Preemptive Baraeroga (Physical) at the start of battle."
+    },
+    {
+     "Ga5V42LZ": "1840010013",
+     "T7aEx3Mj": "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+    },
+    {
+     "Ga5V42LZ": "1840010015",
+     "T7aEx3Mj": "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+    },
+    {
+     "Ga5V42LZ": "1840010017",
+     "T7aEx3Mj": "Use eligible abilities up to three times in one turn."
+    },
+    {
+     "Ga5V42LZ": "1840010019",
+     "T7aEx3Mj": "Deal physical damage to all enemies."
+    },
+    {
+     "Ga5V42LZ": "1840010020",
+     "T7aEx3Mj": "Power up certain abilities. Reduce the cooldown of certain abilities after one and two turns."
+    },
+    {
+     "Ga5V42LZ": "1840010027",
+     "T7aEx3Mj": "Power up certain abilities and enable additional abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010030",
+     "T7aEx3Mj": "Power up certain abilities and enable additional abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010036",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010046",
+     "T7aEx3Mj": "Deal physical damage to one enemy and reduce its ATK and MAG."
+    },
+    {
+     "Ga5V42LZ": "1840010047",
+     "T7aEx3Mj": "Cover the selected ally and increase the caster’s DEF and SPR."
+    },
+    {
+     "Ga5V42LZ": "1840010048",
+     "T7aEx3Mj": "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges."
+    },
+    {
+     "Ga5V42LZ": "1840010050",
+     "T7aEx3Mj": "Reduce physical and magic damage taken by all allies from demons and undead."
+    },
+    {
+     "Ga5V42LZ": "1840010062",
+     "T7aEx3Mj": "Increase static ATK by 500 and static DEF by 2,500. Increase HP and DEF by 100%."
+    },
+    {
+     "Ga5V42LZ": "1840010063",
+     "T7aEx3Mj": "Increase Limit Burst damage by 50% and equipment ATK by 100% when dual wielding."
+    },
+    {
+     "Ga5V42LZ": "1840010064",
+     "T7aEx3Mj": "Increase MP by 50%."
+    },
+    {
+     "Ga5V42LZ": "1840010065",
+     "T7aEx3Mj": "Increase the starting chain and elemental chain damage modifiers by 100%."
+    },
+    {
+     "Ga5V42LZ": "1840010066",
+     "T7aEx3Mj": "Power up certain abilities."
+    },
+    {
+     "Ga5V42LZ": "1840010067",
+     "T7aEx3Mj": "Increase static DEF by 5,500 and HP and DEF by 200%."
+    },
+    {
+     "Ga5V42LZ": "1840010068",
+     "T7aEx3Mj": "Increase HP by 100% and DEF by 150%. Increase equipment DEF by 300% while wielding one weapon or dual wielding."
+    },
+    {
+     "Ga5V42LZ": "1840010069",
+     "T7aEx3Mj": "Survive otherwise fatal damage when above the required HP threshold, up to five times."
+    },
+    {
+     "Ga5V42LZ": "1840010070",
+     "T7aEx3Mj": "Increase MP by 50% and draw attacks by 70%."
+    },
+    {
+     "Ga5V42LZ": "1840010071",
+     "T7aEx3Mj": "Increase the caster’s ice, lightning, wind, and light damage from abilities, magic, and Limit Bursts."
+    },
+    {
+     "Ga5V42LZ": "1840010072",
+     "T7aEx3Mj": "Deal ice physical damage to one enemy and reduce its ice resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010073",
+     "T7aEx3Mj": "Deal wind physical damage to one enemy and reduce its wind resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010074",
+     "T7aEx3Mj": "Deal lightning physical damage to one enemy and reduce its lightning resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010075",
+     "T7aEx3Mj": "Deal light physical damage to one enemy and reduce its light resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010060",
+     "T7aEx3Mj": "Reduce one enemy’s ATK and MAG."
+    },
+    {
+     "Ga5V42LZ": "1840010061",
+     "T7aEx3Mj": "Reduce general and physical damage taken by all allies."
+    },
+    {
+     "Ga5V42LZ": "1840010076",
+     "T7aEx3Mj": "Increase MP and ATK by 50%. Power up a specific Limit Burst at the start of battle and after reviving."
+    },
+    {
+     "Ga5V42LZ": "1840010038",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010078",
+     "T7aEx3Mj": "Increase MP and ATK by 50%, static ATK by 500, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving."
+    },
+    {
+     "Ga5V42LZ": "1840010040",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010080",
+     "T7aEx3Mj": "Increase MP and ATK by 50%, static ATK by 1,000, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving."
+    },
+    {
+     "Ga5V42LZ": "1840010042",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010044",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010001",
+     "T7aEx3Mj": "Increase ATK by 70% and physical and magic damage against insects and undead by 50%."
+    },
+    {
+     "Ga5V42LZ": "1840010002",
+     "T7aEx3Mj": "Increase HP, DEF, and SPR by 50%."
+    },
+    {
+     "Ga5V42LZ": "1840010003",
+     "T7aEx3Mj": "Increase static ATK and DEF by 500."
+    },
+    {
+     "Ga5V42LZ": "1840010004",
+     "T7aEx3Mj": "Increase static ATK by 500."
+    },
+    {
+     "Ga5V42LZ": "1840010082",
+     "T7aEx3Mj": "Blessing of the Crystals units gain 1,250% ATK and MAG and 200% DEF and SPR. FFIII units gain 1,000% ATK and MAG and 200% DEF and SPR."
+    },
+    {
+     "Ga5V42LZ": "1840010014",
+     "T7aEx3Mj": "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+    },
+    {
+     "Ga5V42LZ": "1840010029",
+     "T7aEx3Mj": "Restore HP and MP and fill the Limit Burst gauge for one ally."
+    },
+    {
+     "Ga5V42LZ": "1840010032",
+     "T7aEx3Mj": "Power up certain abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010033",
+     "T7aEx3Mj": "Increase fire, water, wind, and earth resistance for all allies."
+    },
+    {
+     "Ga5V42LZ": "1840010034",
+     "T7aEx3Mj": "Remove eight status ailments and certain other status effects from all allies."
+    },
+    {
+     "Ga5V42LZ": "1840010035",
+     "T7aEx3Mj": "Increase physical and magic damage against demons and undead for all allies."
+    },
+    {
+     "Ga5V42LZ": "1840010018",
+     "T7aEx3Mj": "Use eligible abilities up to three times in one turn."
+    },
+    {
+     "Ga5V42LZ": "1840010021",
+     "T7aEx3Mj": "Deal ice physical damage to one enemy and reduce its ice resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010022",
+     "T7aEx3Mj": "Deal wind physical damage to one enemy and reduce its wind resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010025",
+     "T7aEx3Mj": "Deal lightning physical damage to one enemy and reduce its lightning resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010026",
+     "T7aEx3Mj": "Deal light physical damage to one enemy and reduce its light resistance."
+    },
+    {
+     "Ga5V42LZ": "1840010023",
+     "T7aEx3Mj": "Reduce the cooldown of certain abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010024",
+     "T7aEx3Mj": "Reduce the cooldown of certain abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010028",
+     "T7aEx3Mj": "Power up certain abilities and enable additional abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010031",
+     "T7aEx3Mj": "Power up certain abilities and enable additional abilities for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010037",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010016",
+     "T7aEx3Mj": "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+    },
+    {
+     "Ga5V42LZ": "1840010049",
+     "T7aEx3Mj": "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges."
+    },
+    {
+     "Ga5V42LZ": "1840010051",
+     "T7aEx3Mj": "Reduce physical and magic damage taken by all allies from demons and undead."
+    },
+    {
+     "Ga5V42LZ": "1840010005",
+     "T7aEx3Mj": "Increase wind resistance for all allies and enable the caster to cover allies from physical attacks."
+    },
+    {
+     "Ga5V42LZ": "1840010077",
+     "T7aEx3Mj": "Power up a specific Limit Burst for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010039",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010079",
+     "T7aEx3Mj": "Power up a specific Limit Burst for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010041",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010081",
+     "T7aEx3Mj": "Power up a specific Limit Burst for the caster."
+    },
+    {
+     "Ga5V42LZ": "1840010043",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1840010045",
+     "T7aEx3Mj": "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+    },
+    {
+     "Ga5V42LZ": "1820000658",
+     "T7aEx3Mj": "Self: Boost ice, lightning, wind, and light damage (LBs and abilities)<br>Self: Boost ice, lightning, wind, and light damage (LBs and magic)"
+    },
+    {
+     "Ga5V42LZ": "1820000657",
+     "T7aEx3Mj": "Use certain abilities 4 times in one turn"
+    }
+   ]
+  },
+  "F_ABILITY_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "150000",
+     "G4L0YIB2": "ファイアブースト",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "16442",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@3@3@3",
+     "oPD4yL58": "2@0@0@0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "33@95@149@149",
+     "PI18xnkD": "0@0@0@0",
+     "Ha9G5sCS": "-120,0,0,0,0,0,0,0,1,5@100,0,0,0,0,0,0,0,5,1@0,30&0&0&0&0&0&0&0,1,5,1@1,30&0&0&0&0&0&0&0,1,5,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "0:5028062:2:1:0&0:5028071:1:1:0@0:3000241:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000021",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010000",
+     "G4L0YIB2": "Preemptive Baraeroga (Physical)",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "16360",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "103",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010005,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000007",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010013",
+     "G4L0YIB2": "Attack",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010013",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "100",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010014,1,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000130",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010015",
+     "G4L0YIB2": "Attack",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010015",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "100",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010016,1,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000130",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010017",
+     "G4L0YIB2": "Triple Ability",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010017",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "5",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "102",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "3&5,1840010029&1840010032&1840010033&1840010034&1840010035&1840010060&1840010061,1840010072&1840010073&1840010074&1840010075,3,1840010018,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000017",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010019",
+     "G4L0YIB2": "Swift Slash",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010019",
+     "8cY9hejo": "150",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,0,0,0,0,0,30000,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:886004010:1:1:0",
+     "a9DvZ70c": "42:7:2:2-48:7:2:2-54:7:2:2-60:7:2:2-66:7:2:2-72:7:2:2-78:7:2:2-84:7:2:2-90:44:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000019",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010020",
+     "G4L0YIB2": "Growth",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010020",
+     "8cY9hejo": "33",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3",
+     "oPD4yL58": "0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "136@132@132",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "0,1,0,10000,99999,1,111522,0@1840010023,0,1,100,0,195@1840010024,0,2,100,0,196",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5013860:1:3:0&60:5037590:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010027",
+     "G4L0YIB2": "Rapid Growth",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010027",
+     "8cY9hejo": "66",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010028,1,65:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010030",
+     "G4L0YIB2": "Full Growth",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010030",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010031,1,98:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010036",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010036",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010037,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010046",
+     "G4L0YIB2": "Valiant Advance",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010046",
+     "8cY9hejo": "150",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@24",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,30000,0@-87,0,-85,0,3,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:61632000:1:1:0&40:5030832:1:1:0",
+     "a9DvZ70c": "42:7:2:2-48:7:2:2-54:7:2:2-60:7:2:2-66:7:2:2-72:7:2:2-78:7:2:2-84:7:2:2-90:44:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000019",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010047",
+     "G4L0YIB2": "Targeted Cover",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010047",
+     "8cY9hejo": "150",
+     "6p90IFnC": "",
+     "a4hXTIm0": "5@3",
+     "oPD4yL58": "1@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "118@3",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "80,80,100,1,1,0@0,200,0,200,1,1,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5037660:2:3:0&40:5021881:2:3:0&40:5021891:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000069",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010048",
+     "G4L0YIB2": "Knight Cover",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010048",
+     "8cY9hejo": "400",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010049,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010050",
+     "G4L0YIB2": "Did I Get Stronger?",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010050",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2",
+     "oPD4yL58": "2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010051,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010062",
+     "G4L0YIB2": "Limitless Potential",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010062",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89@1",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "500,2500,0,0,0,0@0,100,0,0,100,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "6@22:881000080@1,6@21:880000138@1",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010063",
+     "G4L0YIB2": "Power to Banish the Darkness",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010063",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "68@69",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "50@1,100,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000072",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010064",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,0,0,0,0,50,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010065",
+     "G4L0YIB2": "Ultimate Onion",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010065",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "84@85",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "100@100",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000128",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010066",
+     "G4L0YIB2": "Strength Rise",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010066",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "73",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010021&1840010022&1840010025&1840010026,0,0,90000",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010067",
+     "G4L0YIB2": "Swordsman of the Light",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010067",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89@1",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,5500,0,0,0,0@0,200,0,0,200,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "6@22:881000080@1,6@21:880000138@1",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010068",
+     "G4L0YIB2": "Frontline Knight",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010068",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3",
+     "oPD4yL58": "0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@99@69",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "0,150,0,0,100,0,0@2,300,1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16@2,300,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000072",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010069",
+     "G4L0YIB2": "Indomitable Spirit",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010069",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "51",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "29,100,30,5",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000041",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010070",
+     "G4L0YIB2": "A Shield for My Friends",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010070",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@24",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,50,0@70",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000083",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010071",
+     "G4L0YIB2": "Ice, Lightning, Wind and Light Elemental Burst",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010071",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "157",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1820000658,1,1,1,1,1,0,1,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010072",
+     "G4L0YIB2": "Blizzard Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010021",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "Jn6BbR2P": "0,1,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010021,1,0:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010073",
+     "G4L0YIB2": "Aero Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010022",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "Jn6BbR2P": "0,0,0,0,1,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010022,1,0:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010074",
+     "G4L0YIB2": "Thunder Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010025",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "Jn6BbR2P": "0,0,1,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010025,1,0:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010075",
+     "G4L0YIB2": "Banish Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010026",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "Jn6BbR2P": "0,0,0,0,0,0,1,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010026,1,0:0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010060",
+     "G4L0YIB2": "I Won't Give In!",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010060",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "24",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "-89,0,-87,0,3,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5030832:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000039",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010061",
+     "G4L0YIB2": "Protect My Friends",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010061",
+     "8cY9hejo": "250",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@2",
+     "oPD4yL58": "2@2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "2",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "101@18",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "75,3,1,1@75,3,1,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:886003200:1:2:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000043",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010076",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@56",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "50,0,0,0,0,50,0@1840010077",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "1",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010038",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010038",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010039,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "1",
+     "iUIxB65H": "1840010036",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010078",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3@3",
+     "oPD4yL58": "0@0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89@1@69@56",
+     "PI18xnkD": "0@0@0@0",
+     "Ha9G5sCS": "500,0,0,0,0,0@50,0,0,0,0,50,0@1,100,0@1840010079",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000072",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "2",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010040",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010040",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010041,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "2",
+     "iUIxB65H": "1840010036",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010080",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3@3",
+     "oPD4yL58": "0@0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89@1@69@56",
+     "PI18xnkD": "0@0@0@0",
+     "Ha9G5sCS": "1000,0,0,0,0,0@50,0,0,0,0,50,0@1,100,0@1840010081",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000072",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "3",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010042",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010042",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010043,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "3",
+     "iUIxB65H": "1840010036",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010044",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010044",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "130",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010045,1,5:5,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "4",
+     "iUIxB65H": "1840010036",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010001",
+     "G4L0YIB2": "Remarkable Potential",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "18253",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@11",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "70,0,0,0,0,0,0@9&12,50&50,50&50",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000079",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010002",
+     "G4L0YIB2": "Armor from the Dwarven Vault",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "18254",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,50,0,50,50,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010003",
+     "G4L0YIB2": "Stalwart Knight",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "18255",
+     "8cY9hejo": "0",
+     "6p90IFnC": "891000016,891000017,891000018,891000019",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "500,500,0,0,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010004",
+     "G4L0YIB2": "Essence of the Onion Knight",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "18256",
+     "8cY9hejo": "0",
+     "6p90IFnC": "2@8027",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "89",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "500,0,0,0,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010082",
+     "G4L0YIB2": "Onion Leader",
+     "52KBR9qV": "1",
+     "Z0EN6jSh": "1840010082",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1001@1001",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "1250,200,1250,200,0,0@1000,200,1000,200,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000137",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010014",
+     "G4L0YIB2": "Attack",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010014",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@3",
+     "oPD4yL58": "1@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@125",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,10000,0@600,600",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "24:1000480:1:1:0&28:1000480:1:1:0&32:1000480:1:1:0&51:1000480:1:1:0&55:1000480:1:1:0&59:1000480:1:1:0@83:5017841:1:7:0&83:5017831:2:7:0",
+     "a9DvZ70c": "24:10:2:2-28:10:2:2-32:10:2:2-51:10:2:2-55:10:2:2-59:50:2:2@83:100:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000130",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010029",
+     "G4L0YIB2": "Onion Cure",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1465068",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@2",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "3",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "65@125",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "5000,150@1500,1500",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5015661:2:1:0&40:5015671:1:1:0&60:5017711:2:1:0&60:5017721:1:1:0",
+     "a9DvZ70c": "40:100:2:2@60:100:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000004",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010032",
+     "G4L0YIB2": "Onion Stance",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1465052",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "136",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "1840010021&1840010022&1840010025&1840010026,0,0,500000,2,1,111529,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5013860:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010033",
+     "G4L0YIB2": "Onion Guard",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010033",
+     "8cY9hejo": "80",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2",
+     "oPD4yL58": "2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "33",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "60,0,0,60,60,60,0,0,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5003442:1:1:0&40:5003443:2:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000018",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010034",
+     "G4L0YIB2": "Onion Esuna",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010029",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@2",
+     "oPD4yL58": "2@2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "3",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "5@59",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "1,2,3,4,5,6,7,8@2,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5017360:2:1:0&40:5017370:1:1:0&80:5031281:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000003",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010035",
+     "G4L0YIB2": "I Won't Lose to the Void!",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010035",
+     "8cY9hejo": "150",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@2",
+     "oPD4yL58": "2@2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "92@93",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "4&160,12&160,-1,-1,-1,-1,-1,-1,3,1@4&160,12&160,-1,-1,-1,-1,-1,-1,3,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5036340:2:1:0&40:5036350:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000079",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010018",
+     "G4L0YIB2": "Triple Ability",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010018",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "5",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "102",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "3&5,1840010029&1840010032&1840010033&1840010034&1840010035&1840010060&1840010061,1840010072&1840010073&1840010074&1840010075,3,1840010018,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000017",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010021",
+     "G4L0YIB2": "Blizzard Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010021",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,1,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@33",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,160000,0@0,-130,0,0,0,0,0,0,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:5003700:2:4:0&40:886004006:1:1:0&40:5027942:2:1:0&40:5027951:1:1:0",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010022",
+     "G4L0YIB2": "Aero Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010022",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,0,0,0,1,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@33",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,160000,0@0,0,0,0,-130,0,0,0,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:5003700:2:4:0&40:886004007:1:1:0&40:5027962:2:1:0&40:5027971:1:1:0",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010025",
+     "G4L0YIB2": "Thunder Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010025",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,0,1,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@33",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,160000,0@0,0,-130,0,0,0,0,0,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:5003700:2:4:0&40:886004008:1:1:0&40:5028102:2:1:0&40:5028111:1:1:0",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010026",
+     "G4L0YIB2": "Banish Slice",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010026",
+     "8cY9hejo": "100",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1",
+     "oPD4yL58": "1@1",
+     "Jn6BbR2P": "0,0,0,0,0,0,1,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@33",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,160000,0@0,0,0,0,0,0,-130,0,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "40:5003700:2:4:0&40:886004009:1:1:0&40:5028082:2:1:0&40:5028091:1:1:0",
+     "a9DvZ70c": "70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-106:3:2:2-112:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-159:3:2:2-165:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:3:2:2-200:3:2:2-206:12:2:2-212:12:2:2-218:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010023",
+     "G4L0YIB2": "Growth",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010020",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "170",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "65,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5037590:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010024",
+     "G4L0YIB2": "Growth",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010020",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "170",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "32,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5037590:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010028",
+     "G4L0YIB2": "Rapid Growth",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010028",
+     "8cY9hejo": "66",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "136@100",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,1,0,20000,99999,1,111523,0@2&2,1840010032&1840010034,99999,99999,1,3",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5013860:1:3:0&60:5037590:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010031",
+     "G4L0YIB2": "Full Growth",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010031",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3",
+     "oPD4yL58": "0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "136@168@100",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "0,1,0,30000,99999,1,111524,0@3&5,1840010029&1840010032&1840010033&1840010034&1840010035&1840010060&1840010061,1840010072&1840010073&1840010074&1840010075,4,1820000657,0,99999,125,99999@2&2&2,1840010033&1840010035&1840010029,99999,99999,1,5",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5013860:1:3:0&60:5037590:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010037",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010037",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "160",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200000412",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5001291:2:4:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010016",
+     "G4L0YIB2": "Attack",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010016",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@3",
+     "oPD4yL58": "1@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@125",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,0,0,7000,0@600,600",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "8",
+     "5A8SmwyC": "8:1000460:1:1:0&14:1000460:1:1:0&19:1000460:1:1:0&42:1000460:1:1:0&47:1000460:1:1:0&52:1000460:1:1:0@85:5017841:1:7:0&85:5017831:2:7:0",
+     "a9DvZ70c": "8:10:2:2-14:10:2:2-19:10:2:2-42:10:2:2-47:10:2:2-52:50:2:2@85:100:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000130",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010049",
+     "G4L0YIB2": "Knight Cover",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "1840010049",
+     "8cY9hejo": "400",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@2",
+     "oPD4yL58": "0@0@2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "96@101@125",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "1,0,75,75,100,100,1,1,0@90,1,1,1@3000,3000",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5037660:2:3:0@60:5003122:1:3:0@80:5017831:2:1:0&80:5017841:1:1:0",
+     "a9DvZ70c": "80:100:2:2@80:100:2:2@80:100:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010051",
+     "G4L0YIB2": "Did I Get Stronger?",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010051",
+     "8cY9hejo": "99",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@2",
+     "oPD4yL58": "2@2",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "153@154",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "4&40,12&40,-1,-1,-1,-1,1,3,1@4&40,12&40,-1,-1,-1,-1,1,3,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5003122:1:1:0&40:886004000:2:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010005",
+     "G4L0YIB2": "Preemptive Baraeroga (Physical)",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "16360",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "2@3",
+     "oPD4yL58": "2@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "33@96",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0,0,0,200,0,0,0,1,2@1,0,40,45,100,100,5,1,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5003690:2:4:0&40:3000380:1:2:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000007",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010077",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "171",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,1,0,30000,99999,111534,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "40:5017711:2:3:0&40:5017721:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "1",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010039",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010039",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "160",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200000413",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5001291:2:4:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "1",
+     "iUIxB65H": "1840010037",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010079",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "171",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,1,0,60000,99999,111535,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "40:5017711:2:3:0&40:5017721:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "2",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010041",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010041",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "160",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200000414",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5001291:2:4:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "2",
+     "iUIxB65H": "1840010037",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010081",
+     "G4L0YIB2": "Onion Swordsmanship",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1840010064",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "171",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,1,0,90000,99999,111536,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "40:5017711:2:3:0&40:5017721:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "3",
+     "iUIxB65H": "1840010064",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010043",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010043",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "160",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200000415",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5001291:2:4:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "3",
+     "iUIxB65H": "1840010037",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1840010045",
+     "G4L0YIB2": "The Light That Illuminates All",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1840010045",
+     "8cY9hejo": "300",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "160",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "200000416",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5001291:2:4:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000105",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "4",
+     "iUIxB65H": "1840010037",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "1",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1820000658",
+     "G4L0YIB2": "Ice, Lightning, Wind and Light Elemental Burst",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "1465351",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "149@149",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "0,0&150&150&0&150&0&150&0,1,2,1@1,0&150&150&0&150&0&150&0,1,2,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5003432:1:3:0&40:5003433:2:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "1820000657",
+     "G4L0YIB2": "Quadruple Ability",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "1465062",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "5",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "168",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "3&5,1840010029&1840010032&1840010033&1840010034&1840010035&1840010060&1840010061,1840010072&1840010073&1840010074&1840010075,4,1820000657,0,99999,125,99999",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000017",
+     "t5Q4wZ7v": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "237892",
+     "G4L0YIB2": "【VC】最後の希望",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "11209",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3",
+     "oPD4yL58": "0@0@0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "1@3@89",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "20,20,20,20,0,0,0@10,0,0,10,10,10,0,0,0@500,0,0,0,0,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000018",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "0",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "0",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0"
+    }
+   ]
+  },
+  "F_CHAIN_FAMILY_DETAIL_MST": {
+   "key": null,
+   "rows": [
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010021",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010022",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010025",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010026",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010072",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010073",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010074",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "2",
+     "ULAYukCb": "1840010075",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "22",
+     "ULAYukCb": "1840010019",
+     "5H4tCuqh": ""
+    },
+    {
+     "wNqUFdyn": "22",
+     "ULAYukCb": "1840010046",
+     "5H4tCuqh": ""
+    }
+   ]
+  },
+  "F_EFFECT_GROUP_MST": {
+   "key": "qIy86WvJ",
+   "rows": [
+    {
+     "qIy86WvJ": "886003200",
+     "h9UFW3qt": "BarrierBall(white200)0fr",
+     "5A8SmwyC": "0:5002914:99999999:1:2:2:0:100",
+     "1fVZ3rKd": "0:81:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886003134",
+     "h9UFW3qt": "lb_rarity_NV_effect_240F_blue",
+     "5A8SmwyC": "0:5031520:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004001",
+     "h9UFW3qt": "FF3_NV_onion_LBA_SE",
+     "5A8SmwyC": "",
+     "1fVZ3rKd": "0:647:1,54:3:1,58:1:1,74:3:1,78:1:1,90:3:1,94:1:1,102:3:1,106:1:1,122:3:1,128:1:1,143:1:1,145:1:1,147:1:1,149:1:1,151:1:1,153:1:1,155:1:1,157:1:1,159:1:1,161:1:1,163:1:1,171:3:1,175:1:1,179:1:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004002",
+     "h9UFW3qt": "FF3_NV_onion_LBA_atk",
+     "5A8SmwyC": "54:5023380:99999999:1:2:2:0:0,74:5023380:99999999:1:2:2:0:0,90:5023380:99999999:1:2:2:0:0,102:5023380:99999999:1:2:2:0:0,122:5023380:99999999:1:2:2:0:0,143:1000460:99999999:1:2:2:0:0,145:1000460:99999999:1:2:2:0:0,147:1000460:99999999:1:2:2:0:0,149:1000460:99999999:1:2:2:0:0,151:1000460:99999999:1:2:2:0:0,153:1000460:99999999:1:2:2:0:0,155:1000460:99999999:1:2:2:0:0,157:1000460:99999999:1:2:2:0:0,159:1000460:99999999:1:2:2:0:0,161:1000460:99999999:1:2:2:0:0,163:1000460:99999999:1:2:2:0:0,171:5023430:99999999:1:2:2:0:0,175:5023430:99999999:1:2:2:0:0,179:5023430:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004003",
+     "h9UFW3qt": "FF3_NV_onion_LBB_SE",
+     "5A8SmwyC": "",
+     "1fVZ3rKd": "0:647:1,55:81:1,88:54:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004004",
+     "h9UFW3qt": "FF3_NV_onion_LBB_atk",
+     "5A8SmwyC": "55:5002840:99999999:1:2:2:0:0,88:5006240:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004005",
+     "h9UFW3qt": "FF3_NV_onion_LBB_back",
+     "5A8SmwyC": "45:5004930:99999999:2:2:2:0:150,55:5001150:99999999:2:2:2:0:150",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004010",
+     "h9UFW3qt": "C16_slash3(orange)",
+     "5A8SmwyC": "0:1000460:99999999:1:2:2:0:0,6:1000460:99999999:1:2:2:0:0,12:1000460:99999999:1:2:2:0:0,18:1000460:99999999:1:2:2:0:0,24:1000460:99999999:1:2:2:0:0,30:1000460:99999999:1:2:2:0:0,36:1000460:99999999:1:2:2:0:0,42:1000460:99999999:1:2:2:0:0,48:1000460:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "0:1:1,6:1:1,12:1:1,18:1:1,24:1:1,30:1:1,36:1:1,42:1:1,48:1:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886003905",
+     "h9UFW3qt": "lb_rarity_NV_effect_240F_green",
+     "5A8SmwyC": "0:5031530:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004000",
+     "h9UFW3qt": "Ball(white)0fr",
+     "5A8SmwyC": "0:5002820:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004006",
+     "h9UFW3qt": "FF3_NV_onion_abi1",
+     "5A8SmwyC": "28:1000980:99999999:1:2:2:0:0,34:1000980:99999999:1:2:2:0:0,40:1000980:99999999:1:2:2:0:0,46:1000980:99999999:1:2:2:0:0,52:1000980:99999999:1:2:2:0:0,58:1000980:99999999:1:2:2:0:0,64:1000980:99999999:1:2:2:0:0,70:1000980:99999999:1:2:2:0:0,81:1000980:99999999:1:2:2:0:0,87:1000980:99999999:1:2:2:0:0,93:1000980:99999999:1:2:2:0:0,99:1000980:99999999:1:2:2:0:0,105:1000980:99999999:1:2:2:0:0,111:1000980:99999999:1:2:2:0:0,117:1000980:99999999:1:2:2:0:0,123:1000980:99999999:1:2:2:0:0,134:1000980:99999999:1:2:2:0:0,140:1000980:99999999:1:2:2:0:0,146:1000980:99999999:1:2:2:0:0,152:1000980:99999999:1:2:2:0:0,158:1000980:99999999:1:2:2:0:0,164:1000980:99999999:1:2:2:0:0,170:1000980:99999999:1:2:2:0:0,176:1000980:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "28:1:1,34:1:1,40:1:1,46:1:1,52:1:1,58:1:1,64:1:1,70:1:1,81:1:1,87:1:1,93:1:1,99:1:1,105:1:1,111:1:1,117:1:1,123:1:1,134:1:1,140:1:1,146:1:1,152:1:1,158:1:1,164:1:1,170:1:1,176:1:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004007",
+     "h9UFW3qt": "FF3_NV_onion_abi2",
+     "5A8SmwyC": "28:1000990:99999999:1:2:2:0:0,34:1000990:99999999:1:2:2:0:0,40:1000990:99999999:1:2:2:0:0,46:1000990:99999999:1:2:2:0:0,52:1000990:99999999:1:2:2:0:0,58:1000990:99999999:1:2:2:0:0,64:1000990:99999999:1:2:2:0:0,70:1000990:99999999:1:2:2:0:0,81:1000990:99999999:1:2:2:0:0,87:1000990:99999999:1:2:2:0:0,93:1000990:99999999:1:2:2:0:0,99:1000990:99999999:1:2:2:0:0,105:1000990:99999999:1:2:2:0:0,111:1000990:99999999:1:2:2:0:0,117:1000990:99999999:1:2:2:0:0,123:1000990:99999999:1:2:2:0:0,134:1000990:99999999:1:2:2:0:0,140:1000990:99999999:1:2:2:0:0,146:1000990:99999999:1:2:2:0:0,152:1000990:99999999:1:2:2:0:0,158:1000990:99999999:1:2:2:0:0,164:1000990:99999999:1:2:2:0:0,170:1000990:99999999:1:2:2:0:0,176:1000990:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "28:1:1,34:1:1,40:1:1,46:1:1,52:1:1,58:1:1,64:1:1,70:1:1,81:1:1,87:1:1,93:1:1,99:1:1,105:1:1,111:1:1,117:1:1,123:1:1,134:1:1,140:1:1,146:1:1,152:1:1,158:1:1,164:1:1,170:1:1,176:1:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004008",
+     "h9UFW3qt": "FF3_NV_onion_abi3",
+     "5A8SmwyC": "28:1001060:99999999:1:2:2:0:0,34:1001060:99999999:1:2:2:0:0,40:1001060:99999999:1:2:2:0:0,46:1001060:99999999:1:2:2:0:0,52:1001060:99999999:1:2:2:0:0,58:1001060:99999999:1:2:2:0:0,64:1001060:99999999:1:2:2:0:0,70:1001060:99999999:1:2:2:0:0,81:1001060:99999999:1:2:2:0:0,87:1001060:99999999:1:2:2:0:0,93:1001060:99999999:1:2:2:0:0,99:1001060:99999999:1:2:2:0:0,105:1001060:99999999:1:2:2:0:0,111:1001060:99999999:1:2:2:0:0,117:1001060:99999999:1:2:2:0:0,123:1001060:99999999:1:2:2:0:0,134:1001060:99999999:1:2:2:0:0,140:1001060:99999999:1:2:2:0:0,146:1001060:99999999:1:2:2:0:0,152:1001060:99999999:1:2:2:0:0,158:1001060:99999999:1:2:2:0:0,164:1001060:99999999:1:2:2:0:0,170:1001060:99999999:1:2:2:0:0,176:1001060:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "28:1:1,34:1:1,40:1:1,46:1:1,52:1:1,58:1:1,64:1:1,70:1:1,81:1:1,87:1:1,93:1:1,99:1:1,105:1:1,111:1:1,117:1:1,123:1:1,134:1:1,140:1:1,146:1:1,152:1:1,158:1:1,164:1:1,170:1:1,176:1:1",
+     "rPHs9p8F": ""
+    },
+    {
+     "qIy86WvJ": "886004009",
+     "h9UFW3qt": "FF3_NV_onion_abi4",
+     "5A8SmwyC": "28:1001050:99999999:1:2:2:0:0,34:1001050:99999999:1:2:2:0:0,40:1001050:99999999:1:2:2:0:0,46:1001050:99999999:1:2:2:0:0,52:1001050:99999999:1:2:2:0:0,58:1001050:99999999:1:2:2:0:0,64:1001050:99999999:1:2:2:0:0,70:1001050:99999999:1:2:2:0:0,81:1001050:99999999:1:2:2:0:0,87:1001050:99999999:1:2:2:0:0,93:1001050:99999999:1:2:2:0:0,99:1001050:99999999:1:2:2:0:0,105:1001050:99999999:1:2:2:0:0,111:1001050:99999999:1:2:2:0:0,117:1001050:99999999:1:2:2:0:0,123:1001050:99999999:1:2:2:0:0,134:1001050:99999999:1:2:2:0:0,140:1001050:99999999:1:2:2:0:0,146:1001050:99999999:1:2:2:0:0,152:1001050:99999999:1:2:2:0:0,158:1001050:99999999:1:2:2:0:0,164:1001050:99999999:1:2:2:0:0,170:1001050:99999999:1:2:2:0:0,176:1001050:99999999:1:2:2:0:0",
+     "1fVZ3rKd": "28:1:1,34:1:1,40:1:1,46:1:1,52:1:1,58:1:1,64:1:1,70:1:1,81:1:1,87:1:1,93:1:1,99:1:1,105:1:1,111:1:1,117:1:1,123:1:1,134:1:1,140:1:1,146:1:1,152:1:1,158:1:1,164:1:1,170:1:1,176:1:1",
+     "rPHs9p8F": ""
+    }
+   ]
+  },
+  "F_EQUIP_ITEM_EXPLAIN_MST": {
+   "key": "J1YX9kmM",
+   "rows": [
+    {
+     "J1YX9kmM": "880000138",
+     "T7aEx3Mj": "Armor brought from a distant realm.",
+     "VC9F3eJn": "Armor brought from a distant realm. Made for knights who often fight on the front lines, it offers strong protection. The dwarves kept it in their vault and are said to have given it to the Warriors of Light for recovering their treasure from a thief."
+    }
+   ]
+  },
+  "F_EQUIP_ITEM_MST": {
+   "key": "J1YX9kmM",
+   "rows": [
+    {
+     "J1YX9kmM": "880000138",
+     "G4L0YIB2": "Knight’s Armor (FFIII)",
+     "cnLF6Cz1": "ナイトノヨロイFF3",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "3628",
+     "znGsI4f8": "4",
+     "8DZGF4Nn": "52",
+     "fUnkv59o": "0",
+     "t5Q4wZ7v": "",
+     "fh31sk7B": "0",
+     "PC97pWQj": "0",
+     "9NBV1XCS": "37",
+     "Pn5w9dfh": "133",
+     "84FJM3PD": "0",
+     "T8xMDAZ4": "78",
+     "ECbv61DK": "0",
+     "74dTs6k1": "100",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "SxREt1M0": "0,0,0,0,0,0,0,0",
+     "hn42BL3Q": "10,10,10,10,10,10,10,10",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "u2I6pR9T": "",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1840010002,1840010003",
+     "5Sx0haBw": "",
+     "82PrpZU6": "",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "300000",
+     "bz6RS3pI": "30000",
+     "0HUPxDf1": "884000777",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3657",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "uj0xM8dH": "0"
+    }
+   ]
+  },
+  "F_FIELD_EFFECT_MST": {
+   "key": "Kj4V1iGe",
+   "rows": [
+    {
+     "Kj4V1iGe": "200000412",
+     "2kq0BpnD": "10@11",
+     "Ha9G5sCS": "0,10,10,0,10,0,10,0@0,10,10,0,10,0,10,0",
+     "k6Y8ysMA": "5",
+     "h5t4yBm2": "0",
+     "EZ6o7rsJ": "40000067",
+     "HrM87jye": "0",
+     "T7aEx3Mj": "氷雷風光属性物理魔法ダメージアップ",
+     "VC9F3eJn": "氷雷風光属性の物理魔法ダメージを10%アップ"
+    },
+    {
+     "Kj4V1iGe": "200000413",
+     "2kq0BpnD": "10@11",
+     "Ha9G5sCS": "0,20,20,0,20,0,20,0@0,20,20,0,20,0,20,0",
+     "k6Y8ysMA": "5",
+     "h5t4yBm2": "0",
+     "EZ6o7rsJ": "40000067",
+     "HrM87jye": "0",
+     "T7aEx3Mj": "氷雷風光属性物理魔法ダメージアップ",
+     "VC9F3eJn": "氷雷風光属性の物理魔法ダメージを20%アップ"
+    },
+    {
+     "Kj4V1iGe": "200000414",
+     "2kq0BpnD": "10@11",
+     "Ha9G5sCS": "0,30,30,0,30,0,30,0@0,30,30,0,30,0,30,0",
+     "k6Y8ysMA": "5",
+     "h5t4yBm2": "0",
+     "EZ6o7rsJ": "40000067",
+     "HrM87jye": "0",
+     "T7aEx3Mj": "氷雷風光属性物理魔法ダメージアップ",
+     "VC9F3eJn": "氷雷風光属性の物理魔法ダメージを30%アップ"
+    },
+    {
+     "Kj4V1iGe": "200000415",
+     "2kq0BpnD": "10@11",
+     "Ha9G5sCS": "0,40,40,0,40,0,40,0@0,40,40,0,40,0,40,0",
+     "k6Y8ysMA": "5",
+     "h5t4yBm2": "0",
+     "EZ6o7rsJ": "40000067",
+     "HrM87jye": "0",
+     "T7aEx3Mj": "氷雷風光属性物理魔法ダメージアップ",
+     "VC9F3eJn": "氷雷風光属性の物理魔法ダメージを40%アップ"
+    },
+    {
+     "Kj4V1iGe": "200000416",
+     "2kq0BpnD": "10@11",
+     "Ha9G5sCS": "0,50,50,0,50,0,50,0@0,50,50,0,50,0,50,0",
+     "k6Y8ysMA": "5",
+     "h5t4yBm2": "0",
+     "EZ6o7rsJ": "40000067",
+     "HrM87jye": "0",
+     "T7aEx3Mj": "氷雷風光属性物理魔法ダメージアップ",
+     "VC9F3eJn": "氷雷風光属性の物理魔法ダメージを50%アップ"
+    }
+   ]
+  },
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360001900",
+     "G4L0YIB2": "Sapphire of the Guardian of Dark Power",
+     "qtkvrS60": "item_1040833.png"
+    },
+    {
+     "0HUPxDf1": "884000447",
+     "G4L0YIB2": "Light of Hope Onion Knight Fragment",
+     "qtkvrS60": "item_882000280.png"
+    },
+    {
+     "0HUPxDf1": "884000777",
+     "G4L0YIB2": "Knight’s Armor (FFIII)",
+     "qtkvrS60": "item_2180033.png"
+    }
+   ]
+  },
+  "F_ITEM_EXPLAIN_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360001900",
+     "T7aEx3Mj": "特定のNeo Visionをいっそう高次元の存在に引き上げる宝珠",
+     "VC9F3eJn": "特定のNeo Visionをいっそう高次元の存在に引き上げる、蒼き光をたたえた宝珠。使用することで、そのNeo Visionに大いなる力を与え、さらなる覚醒へと誘える。"
+    },
+    {
+     "tL6G9egd": "882000280",
+     "T7aEx3Mj": "特定のNeo Visionを覚醒させる欠片",
+     "VC9F3eJn": "特定のNeo Visionを覚醒させるための晶石の欠片。特殊な宝珠とともにNeo Visionに使用することで、その効果を引き出すことができる。この欠片には英雄たちにとって、忘れ得ぬ戦いの記憶が封じられているという。"
+    },
+    {
+     "tL6G9egd": "882000382",
+     "T7aEx3Mj": "特定のNeo Visionの秘めた力を引き出す王冠",
+     "VC9F3eJn": "特定のNeo Visionに対して効果を発揮する、非常に貴重な王冠。使用すると、そのNeo Visionの中に眠っている力を引き出し、アビリティを強化することが可能。頭用の装備として使用することはできない。"
+    }
+   ]
+  },
+  "F_ITEM_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360001900",
+     "G4L0YIB2": "Sapphire of the Guardian of Dark Power",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4438",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "360000000",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4438",
+     "6ZEyK95f": ""
+    },
+    {
+     "tL6G9egd": "882000280",
+     "G4L0YIB2": "Light of Hope Onion Knight Fragment",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4401",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "884000447",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4401",
+     "6ZEyK95f": ""
+    },
+    {
+     "tL6G9egd": "882000382",
+     "G4L0YIB2": "Light of Hope Onion Knight's Master Crown",
+     "52KBR9qV": "9",
+     "Z0EN6jSh": "4944",
+     "H27Vr9UD": "2",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "350000300",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4944",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_LEADER_SKILL_MST": {
+   "key": "Uv6Rj1b0",
+   "rows": [
+    {
+     "Uv6Rj1b0": "1840012001",
+     "SVT5aU9n": "40000018@30010003",
+     "Ga5V42LZ": "1840010082"
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "1",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58000,0",
+     "T3Zcf40Q": "1400"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "2",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58200,0",
+     "T3Zcf40Q": "1450"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "3",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58400,0",
+     "T3Zcf40Q": "1500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "4",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58600,0",
+     "T3Zcf40Q": "1550"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "5",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58800,0",
+     "T3Zcf40Q": "1600"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "6",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,59000,0",
+     "T3Zcf40Q": "1650"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "7",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,59200,0",
+     "T3Zcf40Q": "1700"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "8",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,59400,0",
+     "T3Zcf40Q": "1750"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "9",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,59600,0",
+     "T3Zcf40Q": "1800"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "10",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,59800,0",
+     "T3Zcf40Q": "1850"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "11",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,60000,0",
+     "T3Zcf40Q": "1900"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "12",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,60200,0",
+     "T3Zcf40Q": "1950"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "13",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,60400,0",
+     "T3Zcf40Q": "2000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "14",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,60600,0",
+     "T3Zcf40Q": "2050"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "15",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,60800,0",
+     "T3Zcf40Q": "2100"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "16",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,61000,0",
+     "T3Zcf40Q": "2150"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "17",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,61200,0",
+     "T3Zcf40Q": "2200"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "18",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,61400,0",
+     "T3Zcf40Q": "2250"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "19",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,61600,0",
+     "T3Zcf40Q": "2300"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "20",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,61800,0",
+     "T3Zcf40Q": "2350"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "21",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,62000,0",
+     "T3Zcf40Q": "3350"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "22",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,62200,0",
+     "T3Zcf40Q": "3400"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "23",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,62400,0",
+     "T3Zcf40Q": "3450"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "24",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,62600,0",
+     "T3Zcf40Q": "3500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "25",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,62800,0",
+     "T3Zcf40Q": "3550"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "26",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,63000,0",
+     "T3Zcf40Q": "14500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "27",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,63200,0",
+     "T3Zcf40Q": "18500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "28",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,63400,0",
+     "T3Zcf40Q": "22500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "29",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,63600,0",
+     "T3Zcf40Q": "26500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "30",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,63800,0",
+     "T3Zcf40Q": "30500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "31",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,64000,0",
+     "T3Zcf40Q": "31000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "32",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,64200,0",
+     "T3Zcf40Q": "31500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "33",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,64400,0",
+     "T3Zcf40Q": "32000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "34",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,64600,0",
+     "T3Zcf40Q": "32500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "35",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,64800,0",
+     "T3Zcf40Q": "33000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "36",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,65000,0",
+     "T3Zcf40Q": "33500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "37",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,65200,0",
+     "T3Zcf40Q": "34000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "38",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,65400,0",
+     "T3Zcf40Q": "34500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "39",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,65600,0",
+     "T3Zcf40Q": "35000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "40",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,66000,0",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,66200,0",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,66400,0",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,66600,0",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,66800,0",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,67000,0",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,67200,0",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,67400,0",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,67600,0",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,67800,0",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "844001000",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,68000,0",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "1",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@10000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1400"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "2",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@10500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1450"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "3",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@11000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "4",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@11500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1550"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "5",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@12000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1600"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "6",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@12500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1650"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "7",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@13000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1700"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "8",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@13500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1750"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "9",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@14000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1800"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "10",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@14500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1850"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "11",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@15000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1900"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "12",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@15500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "1950"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "13",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@16000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "14",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@16500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2050"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "15",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@17000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2100"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "16",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@17500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2150"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "17",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@18000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2200"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "18",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@18500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2250"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "19",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@19000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2300"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "20",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@19500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "2350"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "21",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@20000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "3350"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "22",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@20500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "3400"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "23",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@21000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "3450"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "24",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@21500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "3500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "25",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@22000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "3550"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "26",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@22500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "14500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "27",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@23000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "18500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "28",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@23500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "22500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "29",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@24000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "26500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "30",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@24500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "30500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "31",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@25000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "31000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "32",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@25500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "31500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "33",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@26000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "32000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "34",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@26500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "32500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "35",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@27000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "33000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "36",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@27500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "33500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "37",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@28000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "34000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "38",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@28500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "34500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "39",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@29000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "35000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "40",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@30000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@30500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@31000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@31500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@32000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@32500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@33000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@33500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@34000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@34500,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "844001001",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@35000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_LIMITBURST_MST": {
+   "key": "PR2HIc71",
+   "rows": [
+    {
+     "PR2HIc71": "844001000",
+     "G4L0YIB2": "Onion Chop",
+     "g5NCK7Gi": "1",
+     "a4hXTIm0": "1@1@3@3@1",
+     "oPD4yL58": "1@1@0@0@1",
+     "Jn6BbR2P": "0,0,0,0,1,0,0,0",
+     "Isb1GDe2": "1",
+     "J35nicFV": "0",
+     "yjY4GK3X": "1",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "1",
+     "2kq0BpnD": "33@24@3@120@1",
+     "PI18xnkD": "0@0@0@0@0",
+     "Ha9G5sCS": "0,0,0,0,-130,0,0,0,1,3@0,-80,0,0,3,1@200,0,0,0,3,1,0@150,3,1,0@0,0,0,0,0,0,58000,0",
+     "H4zD2IQ5": "0",
+     "q4f9IdMs": "",
+     "5A8SmwyC": "0:886003905:1:4:0&0:5040275:1:4:0&0:5041900:2:4:0&0:886004001:1:1:0&0:886004002:1:1:0&241:5030781:1:1:0&241:5027962:2:1:0&241:5027971:1:1:0&241:5037180:2:7:0&241:5037400:1:7:0&241:5017711:2:7:0&241:5017721:1:7:0",
+     "a9DvZ70c": "206:100:2:2@206:100:2:2@206:100:2:2@206:100:2:2@58:3:2:2-64:3:2:2-70:3:2:2-76:3:2:2-82:3:2:2-88:3:2:2-94:3:2:2-100:3:2:2-111:3:2:2-117:3:2:2-123:3:2:2-129:3:2:2-135:3:2:2-141:3:2:2-147:3:2:2-153:3:2:2-164:3:2:2-170:3:2:2-176:3:2:2-182:3:2:2-188:3:2:2-194:12:2:2-200:12:2:2-206:13:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000000",
+     "6uvHX2JG": "Reduce one enemy’s wind resistance by 130% and DEF by 80%. Increase the caster’s ATK by 200% and Limit Burst damage by 150%. These effects last 3 turns. Deal wind physical damage to that enemy.",
+     "58bfqWsR": "1",
+     "6ZEyK95f": ""
+    },
+    {
+     "PR2HIc71": "844001001",
+     "G4L0YIB2": "I'll Protect Everyone!",
+     "g5NCK7Gi": "1",
+     "a4hXTIm0": "3@3@3@3@3",
+     "oPD4yL58": "0@0@0@0@0",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "3@89@7@127@100",
+     "PI18xnkD": "0@0@0@0@0",
+     "Ha9G5sCS": "400,400,400,400,5,1,0@100,100,100,100,0,0,5,1@100,100,100,100,100,100,100,100,1,5@10000,5,1@2&2,1840010060&1840010061,99999,5,1,7",
+     "H4zD2IQ5": "0",
+     "q4f9IdMs": "",
+     "5A8SmwyC": "0:886003134:1:4:0&0:5040265:1:4:0&0:5041900:2:4:0&0:886004003:1:7:0&0:886004004:1:7:0&0:886004005:2:4:0&0:5037580:2:7:0&196:5013840:1:7:0&196:5017340:2:7:0&196:5017350:1:7:0&196:5037160:2:7:0&196:5037380:1:7:0",
+     "a9DvZ70c": "100:100:2:2@100:100:2:2@100:100:2:2@100:100:2:2",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000000",
+     "6uvHX2JG": "For 5 turns, increase the caster’s ATK, DEF, MAG, and SPR by 400%, grant immunity to stat breaks and status ailments, add an HP barrier, and enable Protect My Friends and I Won’t Give In!",
+     "58bfqWsR": "1",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_MATERIA_MST": {
+   "key": "H5jBL0Vf",
+   "rows": [
+    {
+     "H5jBL0Vf": "881000080",
+     "G4L0YIB2": "Remarkable Potential",
+     "cnLF6Cz1": "キョウイノセンザイノウリョク",
+     "Z0EN6jSh": "2152455",
+     "6m9jvhMF": "1",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1840010001",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "100000",
+     "bz6RS3pI": "10000",
+     "0HUPxDf1": "700000079",
+     "A86KwrGh": "1",
+     "QLfe23bu": "1724",
+     "uR70J6Lr": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "g5bs7Y4j": "0"
+    },
+    {
+     "H5jBL0Vf": "881000081",
+     "G4L0YIB2": "Essence of the Onion Knight",
+     "cnLF6Cz1": "タマネギノシンズイ",
+     "Z0EN6jSh": "2152456",
+     "6m9jvhMF": "2",
+     "GiBvPK84": "",
+     "t42Xb3jV": "1840010004",
+     "9J6uRe8f": "999",
+     "m23vY65S": "0",
+     "E61qF5Lp": "400000",
+     "bz6RS3pI": "40000",
+     "0HUPxDf1": "700000077",
+     "A86KwrGh": "1",
+     "QLfe23bu": "1725",
+     "uR70J6Lr": "",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "g5bs7Y4j": "1"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "891000016",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "673,40,117,86,23,31",
+     "KCk8u0am": "20:882000280:50,20:293000100:1",
+     "q4mpoKz2": "All right! Think I got a little stronger?",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "891000016",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "518,31,90,66,18,24",
+     "KCk8u0am": "20:882000280:100,20:293000100:2",
+     "q4mpoKz2": "All right! Think I got a little stronger?",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1891000016"
+    },
+    {
+     "JPW8Vs40": "891000016",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "362,21,63,46,12,17",
+     "KCk8u0am": "20:882000280:200,20:293000100:2",
+     "q4mpoKz2": "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+     "dX6cor8j": "27:883000028:1:100:1,22:881000081:1:100:1"
+    },
+    {
+     "JPW8Vs40": "891000018",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "673,40,117,86,23,31",
+     "KCk8u0am": "20:882000280:50,20:293000100:1",
+     "q4mpoKz2": "All right! Think I got a little stronger?",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "891000018",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "518,31,90,66,18,24",
+     "KCk8u0am": "20:882000280:100,20:293000100:2",
+     "q4mpoKz2": "All right! Think I got a little stronger?",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1891000016"
+    },
+    {
+     "JPW8Vs40": "891000018",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "362,21,63,46,12,17",
+     "KCk8u0am": "20:882000280:200,20:293000100:2",
+     "q4mpoKz2": "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+     "dX6cor8j": "27:883000028:1:100:1,22:881000081:1:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "891000016",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:882000280:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:882000280:3:1,20:882000280:2:19,20:882000280:1:80"
+    },
+    {
+     "woghJa61": "891000018",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:882000280:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:882000280:3:1,20:882000280:2:19,20:882000280:1:80"
+    }
+   ]
+  },
+  "F_SUBLIMATION_RECIPE_MST": {
+   "key": "SJ56uhz2",
+   "rows": [
+    {
+     "SJ56uhz2": "1840011031",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010064",
+     "Q1n9iYgz": "1840010076",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "1000000",
+     "HS7V6Ww1": "20:235037700:1",
+     "oV3yjI6u": "",
+     "47s39AqP": "<color=0:255:0>ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000</color>"
+    },
+    {
+     "SJ56uhz2": "1840011020",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010036",
+     "Q1n9iYgz": "1840010038",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "100000",
+     "HS7V6Ww1": "20:271001000:15,20:271001100:8",
+     "oV3yjI6u": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 10%",
+     "47s39AqP": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>20%</color>"
+    },
+    {
+     "SJ56uhz2": "1840011032",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010076",
+     "Q1n9iYgz": "1840010078",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "1000000",
+     "HS7V6Ww1": "20:235037700:1",
+     "oV3yjI6u": "ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000",
+     "47s39AqP": "<color=0:255:0>Static ATK increase: 500</color><br>ATK increase: 50%<br><color=0:255:0>[While dual wielding]<br>Equipment ATK increase: 100%</color><br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>60000</color>"
+    },
+    {
+     "SJ56uhz2": "1840011021",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010038",
+     "Q1n9iYgz": "1840010040",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "100000",
+     "HS7V6Ww1": "20:271001000:20,20:271001100:15,20:260000120:10",
+     "oV3yjI6u": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 20%",
+     "47s39AqP": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>30%</color>"
+    },
+    {
+     "SJ56uhz2": "1840011033",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010078",
+     "Q1n9iYgz": "1840010080",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "1000000",
+     "HS7V6Ww1": "20:235037700:2",
+     "oV3yjI6u": "Static ATK increase: 500<br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 60000",
+     "47s39AqP": "Static ATK increase: <color=0:255:0>1000</color><br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>90000</color>"
+    },
+    {
+     "SJ56uhz2": "1840011022",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010040",
+     "Q1n9iYgz": "1840010042",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "150000",
+     "HS7V6Ww1": "20:271001000:35,20:271001100:22,20:271001200:3,20:260000120:15",
+     "oV3yjI6u": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 30%",
+     "47s39AqP": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>40%</color>"
+    },
+    {
+     "SJ56uhz2": "1840011023",
+     "j1z0Nxo9": "1",
+     "59kRbpKz": "0",
+     "hxu12ZFS": "1840010042",
+     "Q1n9iYgz": "1840010044",
+     "25oxcKwN": "891000016",
+     "7UR4J2SE": "300000",
+     "HS7V6Ww1": "20:271001000:75,20:271001100:37,20:271001200:5,20:260000120:20",
+     "oV3yjI6u": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 40%",
+     "47s39AqP": "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>50%</color>"
+    }
+   ]
+  },
+  "F_UNIT_CHARACTER_MST": {
+   "key": "p7esQ2y3",
+   "rows": [
+    {
+     "p7esQ2y3": "203000105",
+     "G4L0YIB2": "Onion Knight"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "891000016",
+     "t74crqAL": "891000018",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360001900:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "891000016",
+     "fYhnz5N9": "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+     "BGWpF0i2": "The Crystal’s light guided me here!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "891000018",
+     "fYhnz5N9": "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+     "BGWpF0i2": "The Crystal’s light guided me here!",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "891000016",
+     "G4L0YIB2": "Light of Hope Onion Knight",
+     "cnLF6Cz1": "キボウノヒカリタマネギケンシ",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "891000016",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2711",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "35",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,2,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1627,4931,900,450",
+     "L0MX7edB": "102,308,150,75",
+     "o7Ynu1XP": "149,450,65,32",
+     "6tyb58Kc": "77,234,65,32",
+     "Y9H6TWnv": "58,176,65,32",
+     "sa8Ewx3H": "60,183,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "844001000",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:881000080:1:1000:10:30:50",
+     "C74EmZ1I": "21:880000138:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "891000016",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3362",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,240:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "24:10:2:2-28:10:2:2-32:10:2:2-51:10:2:2-55:10:2:2-59:50:2:2",
+     "5A8SmwyC": "24:1000480:1&28:1000480:1&32:1000480:1&51:1000480:1&55:1000480:1&59:1000480:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "203000105",
+     "GPUkhv72": "10000002,10000003,10000005,10000007,20000001,30010003,40000018,40000023,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-1:18:150",
+     "7KYufEd5": "40:48:64:99",
+     "w04FtZqB": "-9:-14",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "882000382",
+     "Uv6Rj1b0": "1840012001"
+    },
+    {
+     "3HriTp6B": "891000017",
+     "G4L0YIB2": "Knight",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "891000017",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2711",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "35",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,2,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1709,5178,900,450",
+     "L0MX7edB": "102,308,150,75",
+     "o7Ynu1XP": "149,450,65,32",
+     "6tyb58Kc": "109,330,65,32",
+     "Y9H6TWnv": "58,176,65,32",
+     "sa8Ewx3H": "79,238,65,32",
+     "hn42BL3Q": "30,50,50,30,50,30,50,30",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "844001001",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:881000080:1:1000:10:30:50",
+     "C74EmZ1I": "21:880000138:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "891000016",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3363",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "8:10:2:2-14:10:2:2-19:10:2:2-42:10:2:2-47:10:2:2-52:50:2:2",
+     "5A8SmwyC": "8:1000460:1&14:1000460:1&19:1000460:1&42:1000460:1&47:1000460:1&52:1000460:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "203000105",
+     "GPUkhv72": "10000002,10000003,10000005,10000007,20000001,20000003,30010003,40000018,40000023,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1,3",
+     "b42ICFMc": "3:21:150",
+     "7KYufEd5": "66:66:62:97",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "882000382",
+     "Uv6Rj1b0": "1840012001"
+    },
+    {
+     "3HriTp6B": "891000018",
+     "G4L0YIB2": "Light of Hope Onion Knight",
+     "cnLF6Cz1": "キボウノヒカリタマネギケンシ",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "891000016",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2712",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1790,5425,900,450",
+     "L0MX7edB": "112,339,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "85,258,65,32",
+     "Y9H6TWnv": "64,194,65,32",
+     "sa8Ewx3H": "67,202,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "844001000",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:881000080:1:1000:10:30:50",
+     "C74EmZ1I": "21:880000138:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "891000018",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3364",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,240:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "24:10:2:2-28:10:2:2-32:10:2:2-51:10:2:2-55:10:2:2-59:50:2:2",
+     "5A8SmwyC": "24:1000480:1&28:1000480:1&32:1000480:1&51:1000480:1&55:1000480:1&59:1000480:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "203000105",
+     "GPUkhv72": "10000002,10000003,10000005,10000007,20000001,30010003,40000018,40000023,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-1:18:150",
+     "7KYufEd5": "40:48:64:99",
+     "w04FtZqB": "-9:-14",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "882000382",
+     "Uv6Rj1b0": "1840012001"
+    },
+    {
+     "3HriTp6B": "891000019",
+     "G4L0YIB2": "Knight",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "891000017",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "2712",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,30,31,40,41,50,51,52,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1880,5696,900,450",
+     "L0MX7edB": "112,339,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "120,363,65,32",
+     "Y9H6TWnv": "64,194,65,32",
+     "sa8Ewx3H": "86,262,65,32",
+     "hn42BL3Q": "30,50,50,30,50,30,50,30",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,9,0",
+     "PR2HIc71": "844001001",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:881000080:1:1000:10:30:50",
+     "C74EmZ1I": "21:880000138:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "891000018",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3365",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "40:0,40:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "8:10:2:2-14:10:2:2-19:10:2:2-42:10:2:2-47:10:2:2-52:50:2:2",
+     "5A8SmwyC": "8:1000460:1&14:1000460:1&19:1000460:1&42:1000460:1&47:1000460:1&52:1000460:1",
+     "DjNRx0d6": "2",
+     "p7esQ2y3": "203000105",
+     "GPUkhv72": "10000002,10000003,10000005,10000007,20000001,20000003,30010003,40000018,40000023,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1,3",
+     "b42ICFMc": "3:21:150",
+     "7KYufEd5": "66:66:62:97",
+     "w04FtZqB": "-3:-15",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "882000382",
+     "Uv6Rj1b0": "1840012001"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010013,1840010063,1840010064,1840010065",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010017,1840010019,1840010072,1840010073,1840010074,1840010075,1840010020,1840010027,1840010030,1840010036",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108000,108161,108170,120810,209530,121100",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108102,108117,108123,108120,108111,108132",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300,153350,152470",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010062",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "152700,1840010066",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "1",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234,1840010071",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000016",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111150",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "0",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010015,1840010068,1840010069,1840010070",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010017,1840010046,1840010047,1840010048,1840010050",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108000,108161,108170,120810,209530,121100",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108102,108117,108123,108120,108111,108132",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300,153350,152470,243392,1840010000,1100140",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30320,30820,30800",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1840010067",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "152700",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "1",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "241234,1840010071",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "2",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "891000017",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "111150",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    }
+   ]
+  },
+  "F_UNIT_SUB_CATEGORY_MST": {
+   "key": "SVT5aU9n",
+   "rows": [
+    {
+     "G4L0YIB2": "剣の道を征く者",
+     "SVT5aU9n": "40000033",
+     "Z0EN6jSh": "10020020",
+     "zF6QIY2r": "20"
+    }
+   ]
+  },
+  "F_VISION_CARD_ABILITY_ACT_COND_MST": {
+   "key": null,
+   "rows": [
+    {
+     "5giCMUd2": "883000028",
+     "9qQg2zjH": "7903",
+     "6uvHX2JG": "MST_VISION_CARD_ABILITY_ACT_COND_883000028",
+     "YWF08vZS": "24",
+     "a4hXTIm0": "237892"
+    }
+   ]
+  },
+  "F_VISION_CARD_EXPLAIN_MST": {
+   "key": "5giCMUd2",
+   "rows": [
+    {
+     "5giCMUd2": "883000028",
+     "MkrpdP61": "",
+     "T7aEx3Mj": "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+     "VC9F3eJn": "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+     "LwS0a8xn": "",
+     "fYhnz5N9": "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+     "J5QKLzW7": "Vision Card gained EXP!",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "Crystal's Revelation",
+     "ShTbN3q9": "Crystal's Revelation",
+     "1ux5sP4L": "♪Into The Crystal Cave",
+     "Y4PER0gB": "401005"
+    }
+   ]
+  },
+  "F_VISION_CARD_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "5giCMUd2": "883000028",
+     "7wV3QZ80": "4",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "237890",
+     "4JZgSr3A": "0"
+    },
+    {
+     "5giCMUd2": "883000028",
+     "7wV3QZ80": "7",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "237891",
+     "4JZgSr3A": "0"
+    },
+    {
+     "5giCMUd2": "883000028",
+     "7wV3QZ80": "10",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "237892",
+     "4JZgSr3A": "0"
+    }
+   ]
+  },
+  "F_VISION_CARD_MST": {
+   "key": "5giCMUd2",
+   "rows": [
+    {
+     "5giCMUd2": "883000028",
+     "G4L0YIB2": "Crystal's Revelation",
+     "cnLF6Cz1": "クリスタルノケイジ",
+     "9fW0TePj": "1",
+     "efb6J8AZ": "203000101",
+     "taQ69cIx": "10003",
+     "Z0EN6jSh": "25",
+     "aU3o2D4t": "10",
+     "0W7g6YXS": "110",
+     "uk6Wh8mw": "100",
+     "em5hx4FX": "0,0,0,0",
+     "L0MX7edB": "0,0,0,0",
+     "o7Ynu1XP": "65,130,0,0",
+     "6tyb58Kc": "0,0,0,0",
+     "Y9H6TWnv": "0,0,0,0",
+     "sa8Ewx3H": "0,0,0,0",
+     "hn42BL3Q": "0,0,0,0,0,0,0,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "u18nfD7p": "6000",
+     "0W93YZvw": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "25",
+     "2odVXyT8": "0",
+     "N85uJT1d": "400",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "8s9wNSpd": "0"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_150000": [
+    "Reduce fire resistance of all enemies. Imbue caster with fire and increase fire damage of the caster's limit bursts, abilities and magic.",
+    "Reduce fire resistance of all enemies. Imbue caster with fire and increase fire damage of the caster's limit bursts, abilities and magic."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010000": [
+    "Automatically use Preemptive Baraeroga (Physical) at the start of battle.",
+    "Automatically use Preemptive Baraeroga (Physical) at the start of battle."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010001": [
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%.",
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010002": [
+    "Increase HP, DEF, and SPR by 50%.",
+    "Increase HP, DEF, and SPR by 50%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010003": [
+    "Increase static ATK and DEF by 500.",
+    "Increase static ATK and DEF by 500."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010004": [
+    "Increase static ATK by 500.",
+    "Increase static ATK by 500."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010013": [
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge.",
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010015": [
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge.",
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010017": [
+    "Use eligible abilities up to three times in one turn.",
+    "Use eligible abilities up to three times in one turn."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010019": [
+    "Deal physical damage to all enemies.",
+    "Deal physical damage to all enemies."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010020": [
+    "Power up certain abilities. Reduce the cooldown of certain abilities after one and two turns.",
+    "Power up certain abilities. Reduce the cooldown of certain abilities after one and two turns."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010027": [
+    "Power up certain abilities and enable additional abilities for the caster.",
+    "Power up certain abilities and enable additional abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010030": [
+    "Power up certain abilities and enable additional abilities for the caster.",
+    "Power up certain abilities and enable additional abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010036": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010046": [
+    "Deal physical damage to one enemy and reduce its ATK and MAG.",
+    "Deal physical damage to one enemy and reduce its ATK and MAG."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010047": [
+    "Cover the selected ally and increase the caster’s DEF and SPR.",
+    "Cover the selected ally and increase the caster’s DEF and SPR."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010048": [
+    "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges.",
+    "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010050": [
+    "Reduce physical and magic damage taken by all allies from demons and undead.",
+    "Reduce physical and magic damage taken by all allies from demons and undead."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010062": [
+    "Increase static ATK by 500 and static DEF by 2,500. Increase HP and DEF by 100%.",
+    "Increase static ATK by 500 and static DEF by 2,500. Increase HP and DEF by 100%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010063": [
+    "Increase Limit Burst damage by 50% and equipment ATK by 100% when dual wielding.",
+    "Increase Limit Burst damage by 50% and equipment ATK by 100% when dual wielding."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010064": [
+    "Increase MP by 50%.",
+    "Increase MP by 50%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010065": [
+    "Increase the starting chain and elemental chain damage modifiers by 100%.",
+    "Increase the starting chain and elemental chain damage modifiers by 100%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010066": [
+    "Power up certain abilities.",
+    "Power up certain abilities."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010067": [
+    "Increase static DEF by 5,500 and HP and DEF by 200%.",
+    "Increase static DEF by 5,500 and HP and DEF by 200%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010068": [
+    "Increase HP by 100% and DEF by 150%. Increase equipment DEF by 300% while wielding one weapon or dual wielding.",
+    "Increase HP by 100% and DEF by 150%. Increase equipment DEF by 300% while wielding one weapon or dual wielding."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010069": [
+    "Survive otherwise fatal damage when above the required HP threshold, up to five times.",
+    "Survive otherwise fatal damage when above the required HP threshold, up to five times."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010070": [
+    "Increase MP by 50% and draw attacks by 70%.",
+    "Increase MP by 50% and draw attacks by 70%."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010071": [
+    "Increase the caster’s ice, lightning, wind, and light damage from abilities, magic, and Limit Bursts.",
+    "Increase the caster’s ice, lightning, wind, and light damage from abilities, magic, and Limit Bursts."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010072": [
+    "Deal ice physical damage to one enemy and reduce its ice resistance.",
+    "Deal ice physical damage to one enemy and reduce its ice resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010073": [
+    "Deal wind physical damage to one enemy and reduce its wind resistance.",
+    "Deal wind physical damage to one enemy and reduce its wind resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010074": [
+    "Deal lightning physical damage to one enemy and reduce its lightning resistance.",
+    "Deal lightning physical damage to one enemy and reduce its lightning resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010075": [
+    "Deal light physical damage to one enemy and reduce its light resistance.",
+    "Deal light physical damage to one enemy and reduce its light resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010082": [
+    "Blessing of the Crystals units gain 1,250% ATK and MAG and 200% DEF and SPR. FFIII units gain 1,000% ATK and MAG and 200% DEF and SPR.",
+    "Blessing of the Crystals units gain 1,250% ATK and MAG and 200% DEF and SPR. FFIII units gain 1,000% ATK and MAG and 200% DEF and SPR."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010014": [
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge.",
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010029": [
+    "Restore HP and MP and fill the Limit Burst gauge for one ally.",
+    "Restore HP and MP and fill the Limit Burst gauge for one ally."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010032": [
+    "Power up certain abilities for the caster.",
+    "Power up certain abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010033": [
+    "Increase fire, water, wind, and earth resistance for all allies.",
+    "Increase fire, water, wind, and earth resistance for all allies."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010034": [
+    "Remove eight status ailments and certain other status effects from all allies.",
+    "Remove eight status ailments and certain other status effects from all allies."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010035": [
+    "Increase physical and magic damage against demons and undead for all allies.",
+    "Increase physical and magic damage against demons and undead for all allies."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010060": [
+    "Reduce one enemy’s ATK and MAG.",
+    "Reduce one enemy’s ATK and MAG."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010061": [
+    "Reduce general and physical damage taken by all allies.",
+    "Reduce general and physical damage taken by all allies."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010018": [
+    "Use eligible abilities up to three times in one turn.",
+    "Use eligible abilities up to three times in one turn."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010021": [
+    "Deal ice physical damage to one enemy and reduce its ice resistance.",
+    "Deal ice physical damage to one enemy and reduce its ice resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010022": [
+    "Deal wind physical damage to one enemy and reduce its wind resistance.",
+    "Deal wind physical damage to one enemy and reduce its wind resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010025": [
+    "Deal lightning physical damage to one enemy and reduce its lightning resistance.",
+    "Deal lightning physical damage to one enemy and reduce its lightning resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010026": [
+    "Deal light physical damage to one enemy and reduce its light resistance.",
+    "Deal light physical damage to one enemy and reduce its light resistance."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010023": [
+    "Reduce the cooldown of certain abilities for the caster.",
+    "Reduce the cooldown of certain abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010024": [
+    "Reduce the cooldown of certain abilities for the caster.",
+    "Reduce the cooldown of certain abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010028": [
+    "Power up certain abilities and enable additional abilities for the caster.",
+    "Power up certain abilities and enable additional abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010031": [
+    "Power up certain abilities and enable additional abilities for the caster.",
+    "Power up certain abilities and enable additional abilities for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010037": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010016": [
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge.",
+    "Deal physical damage to one enemy and fill the caster’s Limit Burst gauge."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010049": [
+    "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges.",
+    "Enable the caster to cover allies and reduce incoming damage. Fill all allies’ Limit Burst gauges."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010051": [
+    "Reduce physical and magic damage taken by all allies from demons and undead.",
+    "Reduce physical and magic damage taken by all allies from demons and undead."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010005": [
+    "Increase wind resistance for all allies and enable the caster to cover allies from physical attacks.",
+    "Increase wind resistance for all allies and enable the caster to cover allies from physical attacks."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010076": [
+    "Increase MP and ATK by 50%. Power up a specific Limit Burst at the start of battle and after reviving.",
+    "Increase MP and ATK by 50%. Power up a specific Limit Burst at the start of battle and after reviving."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010038": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010077": [
+    "Power up a specific Limit Burst for the caster.",
+    "Power up a specific Limit Burst for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010039": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010078": [
+    "Increase MP and ATK by 50%, static ATK by 500, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving.",
+    "Increase MP and ATK by 50%, static ATK by 500, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010040": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010079": [
+    "Power up a specific Limit Burst for the caster.",
+    "Power up a specific Limit Burst for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010041": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010080": [
+    "Increase MP and ATK by 50%, static ATK by 1,000, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving.",
+    "Increase MP and ATK by 50%, static ATK by 1,000, and equipment ATK by 100% while dual wielding. Power up a specific Limit Burst at the start of battle and after reviving."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010042": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010081": [
+    "Power up a specific Limit Burst for the caster.",
+    "Power up a specific Limit Burst for the caster."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010043": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010044": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1840010045": [
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage.",
+    "Create an allied field that increases physical and magic ice, lightning, wind, and light damage."
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1820000657": [
+    "Use certain abilities 4 times in one turn",
+    "Use certain abilities 4 times in one turn"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1820000658": [
+    "Self: Boost ice, lightning, wind, and light damage (LBs and abilities)<br>Self: Boost ice, lightning, wind, and light damage (LBs and magic)",
+    "Self: Boost ice, lightning, wind, and light damage (LBs and abilities)<br>Self: Boost ice, lightning, wind, and light damage (LBs and magic)"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_150000": [
+    "Fire Boost",
+    "Fire Boost"
+   ],
+   "MST_ABILITY_NAME_1840010000": [
+    "Preemptive Baraeroga (Physical)",
+    "Preemptive Baraeroga (Physical)"
+   ],
+   "MST_ABILITY_NAME_1840010001": [
+    "Remarkable Potential",
+    "Remarkable Potential"
+   ],
+   "MST_ABILITY_NAME_1840010002": [
+    "Armor from the Dwarven Vault",
+    "Armor from the Dwarven Vault"
+   ],
+   "MST_ABILITY_NAME_1840010003": [
+    "Stalwart Knight",
+    "Stalwart Knight"
+   ],
+   "MST_ABILITY_NAME_1840010004": [
+    "Essence of the Onion Knight",
+    "Essence of the Onion Knight"
+   ],
+   "MST_ABILITY_NAME_1840010013": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1840010015": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1840010017": [
+    "Triple Ability",
+    "Triple Ability"
+   ],
+   "MST_ABILITY_NAME_1840010019": [
+    "Swift Slash",
+    "Swift Slash"
+   ],
+   "MST_ABILITY_NAME_1840010020": [
+    "Growth",
+    "Growth"
+   ],
+   "MST_ABILITY_NAME_1840010027": [
+    "Rapid Growth",
+    "Rapid Growth"
+   ],
+   "MST_ABILITY_NAME_1840010030": [
+    "Full Growth",
+    "Full Growth"
+   ],
+   "MST_ABILITY_NAME_1840010036": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010046": [
+    "Valiant Advance",
+    "Valiant Advance"
+   ],
+   "MST_ABILITY_NAME_1840010047": [
+    "Targeted Cover",
+    "Targeted Cover"
+   ],
+   "MST_ABILITY_NAME_1840010048": [
+    "Knight Cover",
+    "Knight Cover"
+   ],
+   "MST_ABILITY_NAME_1840010050": [
+    "Did I Get Stronger?",
+    "Did I Get Stronger?"
+   ],
+   "MST_ABILITY_NAME_1840010062": [
+    "Limitless Potential",
+    "Limitless Potential"
+   ],
+   "MST_ABILITY_NAME_1840010063": [
+    "Power to Banish the Darkness",
+    "Power to Banish the Darkness"
+   ],
+   "MST_ABILITY_NAME_1840010064": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010065": [
+    "Ultimate Onion",
+    "Ultimate Onion"
+   ],
+   "MST_ABILITY_NAME_1840010066": [
+    "Strength Rise",
+    "Strength Rise"
+   ],
+   "MST_ABILITY_NAME_1840010067": [
+    "Swordsman of the Light",
+    "Swordsman of the Light"
+   ],
+   "MST_ABILITY_NAME_1840010068": [
+    "Frontline Knight",
+    "Frontline Knight"
+   ],
+   "MST_ABILITY_NAME_1840010069": [
+    "Indomitable Spirit",
+    "Indomitable Spirit"
+   ],
+   "MST_ABILITY_NAME_1840010070": [
+    "A Shield for My Friends",
+    "A Shield for My Friends"
+   ],
+   "MST_ABILITY_NAME_1840010071": [
+    "Ice, Lightning, Wind and Light Elemental Burst",
+    "Ice, Lightning, Wind and Light Elemental Burst"
+   ],
+   "MST_ABILITY_NAME_1840010072": [
+    "Blizzard Slice",
+    "Blizzard Slice"
+   ],
+   "MST_ABILITY_NAME_1840010073": [
+    "Aero Slice",
+    "Aero Slice"
+   ],
+   "MST_ABILITY_NAME_1840010074": [
+    "Thunder Slice",
+    "Thunder Slice"
+   ],
+   "MST_ABILITY_NAME_1840010075": [
+    "Banish Slice",
+    "Banish Slice"
+   ],
+   "MST_ABILITY_NAME_1840010082": [
+    "Onion Leader",
+    "Onion Leader"
+   ],
+   "MST_ABILITY_NAME_1840010014": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1840010029": [
+    "Onion Cure",
+    "Onion Cure"
+   ],
+   "MST_ABILITY_NAME_1840010032": [
+    "Onion Stance",
+    "Onion Stance"
+   ],
+   "MST_ABILITY_NAME_1840010033": [
+    "Onion Guard",
+    "Onion Guard"
+   ],
+   "MST_ABILITY_NAME_1840010034": [
+    "Onion Esuna",
+    "Onion Esuna"
+   ],
+   "MST_ABILITY_NAME_1840010035": [
+    "I Won't Lose to the Void!",
+    "I Won't Lose to the Void!"
+   ],
+   "MST_ABILITY_NAME_1840010060": [
+    "I Won't Give In!",
+    "I Won't Give In!"
+   ],
+   "MST_ABILITY_NAME_1840010061": [
+    "Protect My Friends",
+    "Protect My Friends"
+   ],
+   "MST_ABILITY_NAME_1840010018": [
+    "Triple Ability",
+    "Triple Ability"
+   ],
+   "MST_ABILITY_NAME_1840010021": [
+    "Blizzard Slice",
+    "Blizzard Slice"
+   ],
+   "MST_ABILITY_NAME_1840010022": [
+    "Aero Slice",
+    "Aero Slice"
+   ],
+   "MST_ABILITY_NAME_1840010025": [
+    "Thunder Slice",
+    "Thunder Slice"
+   ],
+   "MST_ABILITY_NAME_1840010026": [
+    "Banish Slice",
+    "Banish Slice"
+   ],
+   "MST_ABILITY_NAME_1840010023": [
+    "Growth",
+    "Growth"
+   ],
+   "MST_ABILITY_NAME_1840010024": [
+    "Growth",
+    "Growth"
+   ],
+   "MST_ABILITY_NAME_1840010028": [
+    "Rapid Growth",
+    "Rapid Growth"
+   ],
+   "MST_ABILITY_NAME_1840010031": [
+    "Full Growth",
+    "Full Growth"
+   ],
+   "MST_ABILITY_NAME_1840010037": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010016": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1840010049": [
+    "Knight Cover",
+    "Knight Cover"
+   ],
+   "MST_ABILITY_NAME_1840010051": [
+    "Did I Get Stronger?",
+    "Did I Get Stronger?"
+   ],
+   "MST_ABILITY_NAME_1840010005": [
+    "Preemptive Baraeroga (Physical)",
+    "Preemptive Baraeroga (Physical)"
+   ],
+   "MST_ABILITY_NAME_1840010076": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010038": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010077": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010039": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010078": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010040": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010079": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010041": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010080": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010042": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010081": [
+    "Onion Swordsmanship",
+    "Onion Swordsmanship"
+   ],
+   "MST_ABILITY_NAME_1840010043": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010044": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1840010045": [
+    "The Light That Illuminates All",
+    "The Light That Illuminates All"
+   ],
+   "MST_ABILITY_NAME_1820000657": [
+    "Quadruple Ability",
+    "Quadruple Ability"
+   ],
+   "MST_ABILITY_NAME_1820000658": [
+    "Ice, Lightning, Wind and Light Elemental Burst",
+    "Ice, Lightning, Wind and Light Elemental Burst"
+   ]
+  },
+  "F_TEXT_FIELD_EFFECT_EXPLAIN_LONG": {
+   "FIELD_EFFECT_EXPLAIN_LONG_200000412": [
+    "Boost ice, lightning, wind, and light physical and magic damage by 10%",
+    "Boost ice, lightning, wind, and light physical and magic damage by 10%"
+   ],
+   "FIELD_EFFECT_EXPLAIN_LONG_200000413": [
+    "Boost ice, lightning, wind, and light physical and magic damage by 20%",
+    "Boost ice, lightning, wind, and light physical and magic damage by 20%"
+   ],
+   "FIELD_EFFECT_EXPLAIN_LONG_200000414": [
+    "Boost ice, lightning, wind, and light physical and magic damage by 30%",
+    "Boost ice, lightning, wind, and light physical and magic damage by 30%"
+   ],
+   "FIELD_EFFECT_EXPLAIN_LONG_200000415": [
+    "Boost ice, lightning, wind, and light physical and magic damage by 40%",
+    "Boost ice, lightning, wind, and light physical and magic damage by 40%"
+   ],
+   "FIELD_EFFECT_EXPLAIN_LONG_200000416": [
+    "Boost ice, lightning, wind, and light physical and magic damage by 50%",
+    "Boost ice, lightning, wind, and light physical and magic damage by 50%"
+   ]
+  },
+  "F_TEXT_FIELD_EFFECT_EXPLAIN_SHORT": {
+   "FIELD_EFFECT_EXPLAIN_SHORT_200000412": [
+    "Boost ice, lightning, wind, and light physical and magic damage",
+    "Boost ice, lightning, wind, and light physical and magic damage"
+   ],
+   "FIELD_EFFECT_EXPLAIN_SHORT_200000413": [
+    "Boost ice, lightning, wind, and light physical and magic damage",
+    "Boost ice, lightning, wind, and light physical and magic damage"
+   ],
+   "FIELD_EFFECT_EXPLAIN_SHORT_200000414": [
+    "Boost ice, lightning, wind, and light physical and magic damage",
+    "Boost ice, lightning, wind, and light physical and magic damage"
+   ],
+   "FIELD_EFFECT_EXPLAIN_SHORT_200000415": [
+    "Boost ice, lightning, wind, and light physical and magic damage",
+    "Boost ice, lightning, wind, and light physical and magic damage"
+   ],
+   "FIELD_EFFECT_EXPLAIN_SHORT_200000416": [
+    "Boost ice, lightning, wind, and light physical and magic damage",
+    "Boost ice, lightning, wind, and light physical and magic damage"
+   ]
+  },
+  "F_TEXT_ITEM_EQUIP_LONG": {
+   "MST_EQUIP_ITEM_LONGDESCRIPTION_880000138": [
+    "Armor brought from a distant realm. Made for knights who often fight on the front lines, it offers strong protection. The dwarves kept it in their vault and are said to have given it to the Warriors of Light for recovering their treasure from a thief.",
+    "Armor brought from a distant realm. Made for knights who often fight on the front lines, it offers strong protection. The dwarves kept it in their vault and are said to have given it to the Warriors of Light for recovering their treasure from a thief."
+   ]
+  },
+  "F_TEXT_ITEM_EQUIP_NAME": {
+   "MST_EQUIP_ITEM_NAME_880000138": [
+    "Knight’s Armor (FFIII)",
+    "Knight’s Armor (FFIII)"
+   ]
+  },
+  "F_TEXT_ITEM_EQUIP_SHORT": {
+   "MST_EQUIP_ITEM_SHORTDESCRIPTION_880000138": [
+    "Armor brought from a distant realm.",
+    "Armor brought from a distant realm."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360001900": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ],
+   "MST_ITEM_LONGDESCRIPTION_882000280": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ],
+   "MST_ITEM_LONGDESCRIPTION_882000382": [
+    "A very rare Crown that enhances abilities when used on a specific Neo Vision. It can unlock the hidden power within the Neo Vision, thereby strengthening the ability. Cannot be equipped as headgear.",
+    "A very rare Crown that enhances abilities when used on a specific Neo Vision. It can unlock the hidden power within the Neo Vision, thereby strengthening the ability. Cannot be equipped as headgear."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360001900": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ],
+   "MST_ITEM_SHORTDESCRIPTION_882000280": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ],
+   "MST_ITEM_SHORTDESCRIPTION_882000382": [
+    "A crown that brings forth the power contained within specific Neo Visions.",
+    "A crown that brings forth the power contained within specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360001900": [
+    "Sapphire of the Guardian of Dark Power",
+    "Sapphire of the Guardian of Dark Power"
+   ],
+   "MST_ITEM_NAME_882000280": [
+    "Light of Hope Onion Knight Fragment",
+    "Light of Hope Onion Knight Fragment"
+   ],
+   "MST_ITEM_NAME_882000382": [
+    "Light of Hope Onion Knight's Master Crown",
+    "Light of Hope Onion Knight's Master Crown"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_844001000": [
+    "Reduce one enemy’s wind resistance by 130% and DEF by 80%. Increase the caster’s ATK by 200% and Limit Burst damage by 150%. These effects last 3 turns. Deal wind physical damage to that enemy.",
+    "Reduce one enemy’s wind resistance by 130% and DEF by 80%. Increase the caster’s ATK by 200% and Limit Burst damage by 150%. These effects last 3 turns. Deal wind physical damage to that enemy."
+   ],
+   "MST_LIMITBURST_DESCRIPTION_844001001": [
+    "For 5 turns, increase the caster’s ATK, DEF, MAG, and SPR by 400%, grant immunity to stat breaks and status ailments, add an HP barrier, and enable Protect My Friends and I Won’t Give In!",
+    "For 5 turns, increase the caster’s ATK, DEF, MAG, and SPR by 400%, grant immunity to stat breaks and status ailments, add an HP barrier, and enable Protect My Friends and I Won’t Give In!"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_844001000": [
+    "Onion Chop",
+    "Onion Chop"
+   ],
+   "MST_LIMITBURST_NAME_844001001": [
+    "I'll Protect Everyone!",
+    "I'll Protect Everyone!"
+   ]
+  },
+  "F_TEXT_MATERIA_EXPLAIN_LONG": {
+   "MST_MATERIA_LONGDESCRIPTION_881000080": [
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%.",
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%."
+   ],
+   "MST_MATERIA_LONGDESCRIPTION_881000081": [
+    "Increase static ATK by 500.",
+    "Increase static ATK by 500."
+   ]
+  },
+  "F_TEXT_MATERIA_EXPLAIN_SHORT": {
+   "MST_MATERIA_SHORTDESCRIPTION_881000080": [
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%.",
+    "Increase ATK by 70% and physical and magic damage against insects and undead by 50%."
+   ],
+   "MST_MATERIA_SHORTDESCRIPTION_881000081": [
+    "Increase static ATK by 500.",
+    "Increase static ATK by 500."
+   ]
+  },
+  "F_TEXT_MATERIA_NAME": {
+   "MST_MATERIA_NAME_881000080": [
+    "Remarkable Potential",
+    "Remarkable Potential"
+   ],
+   "MST_MATERIA_NAME_881000081": [
+    "Essence of the Onion Knight",
+    "Essence of the Onion Knight"
+   ]
+  },
+  "F_TEXT_MONSTER_NAME": {
+   "MST_MONSTER_NAME_1840012001": [
+    "Starlight Elena",
+    "Starlight Elena"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_891000016_1": [
+    "All right! Think I got a little stronger?",
+    "All right! Think I got a little stronger?"
+   ],
+   "MST_NV_CLASS_UP_891000016_2": [
+    "All right! Think I got a little stronger?",
+    "All right! Think I got a little stronger?"
+   ],
+   "MST_NV_CLASS_UP_891000016_3": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ],
+   "MST_NV_CLASS_UP_891000018_1": [
+    "All right! Think I got a little stronger?",
+    "All right! Think I got a little stronger?"
+   ],
+   "MST_NV_CLASS_UP_891000018_2": [
+    "All right! Think I got a little stronger?",
+    "All right! Think I got a little stronger?"
+   ],
+   "MST_NV_CLASS_UP_891000018_3": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ]
+  },
+  "F_TEXT_SUBLIMATION_EXPLAIN": {
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011031": [
+    "<blank>",
+    "<blank>"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011031": [
+    "<color=0:255:0>ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000</color>",
+    "<color=0:255:0>ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011020": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 10%",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 10%"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011020": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>20%</color>",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>20%</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011032": [
+    "ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000",
+    "ATK increase: 50%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 30000"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011032": [
+    "<color=0:255:0>Static ATK increase: 500</color><br>ATK increase: 50%<br><color=0:255:0>[While dual wielding]<br>Equipment ATK increase: 100%</color><br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>60000</color>",
+    "<color=0:255:0>Static ATK increase: 500</color><br>ATK increase: 50%<br><color=0:255:0>[While dual wielding]<br>Equipment ATK increase: 100%</color><br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>60000</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011021": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 20%",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 20%"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011021": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>30%</color>",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>30%</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011033": [
+    "Static ATK increase: 500<br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 60000",
+    "Static ATK increase: 500<br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: 60000"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011033": [
+    "Static ATK increase: <color=0:255:0>1000</color><br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>90000</color>",
+    "Static ATK increase: <color=0:255:0>1000</color><br>ATK increase: 50%<br>[While dual wielding]<br>Equipment ATK increase: 100%<br>[At the start of battle and after reviving]<br>Specific Limit Burst power increase: <color=0:255:0>90000</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011022": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 30%",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 30%"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011022": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>40%</color>",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>40%</color>"
+   ],
+   "MST_SUBLIMATION_BEFORE_EXPLAIN_1840011023": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 40%",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: 40%"
+   ],
+   "MST_SUBLIMATION_AFTER_EXPLAIN_1840011023": [
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>50%</color>",
+    "[Allied field]<br>Increased ice, lightning, wind, and light physical and magic damage: <color=0:255:0>50%</color>"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_891000016": [
+    "Light of Hope Onion Knight",
+    "Light of Hope Onion Knight"
+   ],
+   "MST_UNIT_NAME_891000017": [
+    "Knight",
+    "Knight"
+   ],
+   "MST_UNIT_NAME_891000018": [
+    "Light of Hope Onion Knight",
+    "Light of Hope Onion Knight"
+   ],
+   "MST_UNIT_NAME_891000019": [
+    "Knight",
+    "Knight"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_891000016": [
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_891000017": [
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_891000018": [
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_891000019": [
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing.",
+    "One of four orphans from the legend of the Warriors of Light in another world. Chosen by the Crystal, he fought to save a world threatened by a flood of darkness. After losing friends he met on his journey, he defeated Xande, who sought eternal life and dominion over the world. He then ventured into the World of Darkness to stop the Cloud of Darkness from reducing the world to nothing."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_891000016": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_891000017": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_891000018": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_891000019": [
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!",
+    "I won’t lose to the Void!<br>Not as long as hope is there to light the way!"
+   ]
+  },
+  "F_TEXT_UNIT_SUB_CATEGORY_NAME": {
+   "MST_UNIT_SUB_CATEGORY_NAME_40000033": [
+    "Those Who Walk the Sword's Path",
+    "Those Who Walk the Sword's Path"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_891000016": [
+    "The Crystal’s light guided me here!",
+    "The Crystal’s light guided me here!"
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_891000017": [
+    "The Crystal’s light guided me here!",
+    "The Crystal’s light guided me here!"
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_891000018": [
+    "The Crystal’s light guided me here!",
+    "The Crystal’s light guided me here!"
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_891000019": [
+    "The Crystal’s light guided me here!",
+    "The Crystal’s light guided me here!"
+   ]
+  },
+  "F_TEXT_VISION_CARD_ABILITY_ACT_COND": {
+   "MST_VISION_CARD_ABILITY_ACT_COND_883000028": [
+    "Requirement: FFIII Category Unit",
+    "Requirement: FFIII Category Unit"
+   ]
+  },
+  "F_TEXT_VISION_CARD_BGM": {
+   "MST_VISION_CARD_BGM_NAME_883000028": [
+    "Into the Crystal Cave",
+    "Into the Crystal Cave"
+   ]
+  },
+  "F_TEXT_VISION_CARD_DICTIONARY": {
+   "MST_VISION_CARD_DICTIONARY_883000028": [
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world."
+   ]
+  },
+  "F_TEXT_VISION_CARD_EXPLAIN_LONG": {
+   "MST_VISION_CARD_EXPLAIN_LONG_883000028": [
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world."
+   ]
+  },
+  "F_TEXT_VISION_CARD_EXPLAIN_SHORT": {
+   "MST_VISION_CARD_EXPLAIN_SHORT_883000028": [
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world.",
+    "Luneth, Arc, Refia, and Ingus being chosen by the Wind Crystal to become Warriors of Light. Blessed with the Crystal's power, the four embark on a journey to save the world."
+   ]
+  },
+  "F_TEXT_VISION_CARD_MIX": {
+   "MST_VISION_CARD_MIX_883000028": [
+    "The vision card has gained experience!",
+    "The vision card has gained experience!"
+   ]
+  },
+  "F_TEXT_VISION_CARD_NAME": {
+   "MST_VISION_CARD_NAME_883000028": [
+    "Crystal's Revelation",
+    "Crystal's Revelation"
+   ]
+  },
+  "F_TEXT_VISION_CARD_SHOP": {
+   "MST_VISION_CARD_SHOP_883000028": [
+    "Crystal's Revelation",
+    "Crystal's Revelation"
+   ]
+  },
+  "F_TEXT_VISION_CARD_SUMMON": {
+   "MST_VISION_CARD_SUMMON_883000028": [
+    "Crystal's Revelation",
+    "Crystal's Revelation"
+   ]
+  }
+ },
+ "_note": "Fixed by hand 2026-12-01: Limitless Potential (1840010062) and Swordsman of the Light (1840010067) required JP items 504245646/407008600 that exist nowhere; repointed to his TMR Remarkable Potential 881000080 and STMR Knight's Armor (FFIII) 880000138 (F_UNIT_MST 9mu4boy7/C74EmZ1I). Stalwart Knight (1840010003) was limited to his JP ids 203004607/203004617; now his four port ids. Crown tiers fixed 2026-12-01: F_ABILITY_MST `iUIxB65H` names the tier's base ability (Squall's Pride of SeeD tiers name 1800004216). The fork left JP base ids there (e.g. 1465280 for Onion Swordsmanship, renumbered to 1840010064), so awakening the crown crashed the app (.ips x2 = 1465280) and hid the next tier. Repointed to the fork ids: main tiers to the recipe chain's root, unlocked sub-abilities to the base tier's sub. 2026-12-01: added ability 237892 ([VC] Last Hope, Crystal's Revelation Lv10) with a third effect, +500 flat ATK (type 89), which the JP card has and both the Global and fork data lack."
+}

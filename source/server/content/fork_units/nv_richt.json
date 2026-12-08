@@ -1,0 +1,514 @@
+{
+ "_provenance": "Richt: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline-beta, data r40/r41 over r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Richt",
+ "units": [
+  "401014927",
+  "401014937"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360003100",
+     "G4L0YIB2": "Sapphire of the Warlord Who Claims Demonic Ancestry",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_ITEM_EXPLAIN_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360003100",
+     "T7aEx3Mj": "特定のNeo Visionをいっそう高次元の存在に引き上げる宝珠",
+     "VC9F3eJn": "特定のNeo Visionをいっそう高次元の存在に引き上げる、蒼き光をたたえた宝珠。使用することで、そのNeo Visionに大いなる力を与え、さらなる覚醒へと誘える。"
+    }
+   ]
+  },
+  "F_ITEM_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360003100",
+     "G4L0YIB2": "Sapphire of the Warlord Who Claims Demonic Ancestry",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4567",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "360000000",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4567",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014907",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@42000,1,1,500,2,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014917",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "250,1,1,1@2,35,35,1,5,1@0,-88,0,0,3,1@0,0,26500,-50",
+     "T3Zcf40Q": "35500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "401014927",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "696,40,87,36,17,30",
+     "KCk8u0am": "20:310001080:50,20:293000100:1",
+     "q4mpoKz2": "",
+     "dX6cor8j": "20:1209001443:1,27:900020101:3:100:1"
+    },
+    {
+     "JPW8Vs40": "401014927",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "535,31,67,28,13,23",
+     "KCk8u0am": "20:310001080:100,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1401014907,27:900020101:5:100:1,23:110260:1:100,22:1500000230:1"
+    },
+    {
+     "JPW8Vs40": "401014927",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "374,22,47,19,9,16",
+     "KCk8u0am": "20:310001080:200,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "27:401007001:1:100:1,27:900020101:7:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "401014927",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001080:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001080:3:1,20:310001080:2:19,20:310001080:1:80"
+    },
+    {
+     "woghJa61": "401014937",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001080:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001080:3:1,20:310001080:2:19,20:310001080:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014907",
+     "t74crqAL": "401014927",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360003100:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014927",
+     "fYhnz5N9": "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "I've kept you waiting. Now don't worry, I'll take care of the monsters from here.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "401014937",
+     "fYhnz5N9": "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness.",
+     "J5QKLzW7": "",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "I've kept you waiting. Now don't worry, I'll take care of the monsters from here.",
+     "Q1d8m7yt": "",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014927",
+     "G4L0YIB2": "Richt",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "401014907",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8472",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,4,40,50,51,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1881,5701,900,450",
+     "L0MX7edB": "123,372,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "78,235,65,32",
+     "Y9H6TWnv": "53,162,65,32",
+     "sa8Ewx3H": "74,223,65,32",
+     "hn42BL3Q": "0,0,0,0,50,0,50,0",
+     "D9Nb7jgd": "0,100,0,100,0,100,100,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "401014907",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:1100000743:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000744:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401014927",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8472",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "130:0,140:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "10:30:3:2-15:30:3:2-36:40:3:2",
+     "5A8SmwyC": "1:1903061:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000007,20000001,30011001,40000018,90000001,90000008,40000023,40000026,40000028",
+     "IWv3u1xX": "9069",
+     "27GkYdEu": "1",
+     "b42ICFMc": "0:22:150",
+     "7KYufEd5": "70:120:70:100",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000005"
+    },
+    {
+     "3HriTp6B": "401014937",
+     "G4L0YIB2": "Richt",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "401014917",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8473",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "1,2,3,4,40,50,51,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1938,5872,900,450",
+     "L0MX7edB": "129,391,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "82,247,65,32",
+     "Y9H6TWnv": "55,168,65,32",
+     "sa8Ewx3H": "76,230,65,32",
+     "hn42BL3Q": "0,0,0,0,50,0,50,0",
+     "D9Nb7jgd": "0,100,0,100,0,100,100,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "401014917",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:1100000743:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000744:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401014927",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8473",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "130:0,140:-80",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "20:60:3:2-35:40:3:2-60:40:3:2",
+     "5A8SmwyC": "10:1903069:1&16:1903070:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000007,20000001,20000007,30011001,40000018,90000001,90000008,40000023,40000026,40000028",
+     "IWv3u1xX": "9069",
+     "27GkYdEu": "1,7",
+     "b42ICFMc": "0:22:150",
+     "7KYufEd5": "75:70:70:150",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000005"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360003100": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360003100": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360003100": [
+    "Sapphire of the Warlord Who Claims Demonic Ancestry",
+    "Sapphire of the Warlord Who Claims Demonic Ancestry"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_401014927_1": [
+    "I'll show you the power a Warrior of the Crystal possesses!",
+    "I'll show you the power a Warrior of the Crystal possesses!"
+   ],
+   "MST_NV_CLASS_UP_401014927_2": [
+    "I need to become strong...<br>To protect Eithne, and others who might need help...",
+    "I need to become strong...<br>To protect Eithne, and others who might need help..."
+   ],
+   "MST_NV_CLASS_UP_401014927_3": [
+    "I need to grow even stronger...<br>So I don't lose anything else important to me.",
+    "I need to grow even stronger...<br>So I don't lose anything else important to me."
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_401014927": [
+    "Richt",
+    "Richt"
+   ],
+   "MST_UNIT_NAME_401014937": [
+    "Richt",
+    "Richt"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401014927": [
+    "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness.",
+    "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401014937": [
+    "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness.",
+    "A warrior of the Light Crystal who appears in \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. He fulfills his duty as a warrior taking down monsters as he continues on his search for his missing childhood friend. An epic battle awaits Elena and the other Warriors in this tale of light versus darkness."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_401014927": [
+    "<blank>",
+    "<blank>"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_401014937": [
+    "<blank>",
+    "<blank>"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_401014927": [
+    "I've kept you waiting. Now don't worry, I'll take care of the monsters from here.",
+    "I've kept you waiting. Now don't worry, I'll take care of the monsters from here."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_401014937": [
+    "I've kept you waiting. Now don't worry, I'll take care of the monsters from here.",
+    "I've kept you waiting. Now don't worry, I'll take care of the monsters from here."
+   ]
+  }
+ }
+}

@@ -17,7 +17,9 @@ farming chambers came out on top. ios_tables serves `F_AREA_MST` with these prio
      Supercite, Blue Magic, Challenges...), those Global added later lowest (`introduced` in
      content/event_quest_dates.json, from Global's update history; they stay open from the start).
 
-Ties and tiers 3-5 go by area id. `EXVIUS_VORTEX_ORDER=0` serves the table's own priorities.
+Ties and tiers 3-5 go by area id. The World of Visions events (tier 2) are kept together, newest first, where the
+newest one falls (2026-12-01; `EXVIUS_WOV_GROUP=0` leaves them in date order among the others).
+`EXVIUS_VORTEX_ORDER=0` serves the table's own priorities.
 """
 from __future__ import annotations
 
@@ -29,6 +31,14 @@ TIER = 10000
 
 def enabled() -> bool:
     return str(os.environ.get('EXVIUS_VORTEX_ORDER', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
+
+
+def group_wov() -> bool:
+    return str(os.environ.get('EXVIUS_WOV_GROUP', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
+
+
+def is_wov(row) -> bool:
+    return 'world of visions' in str(row.get('kind') or '').lower()
 
 
 def tier(row) -> int:
@@ -57,6 +67,13 @@ def priorities() -> dict:
         group = [r for r in rows if tier(r) == t]
         if t <= 2:
             group.sort(key=lambda r: (first_run(r), -int(r['area'])), reverse=True)
+            if group_wov():
+                # The World of Visions events side by side, newest first, where the newest one falls.
+                wov = [r for r in group if is_wov(r)]
+                if wov:
+                    at = group.index(wov[0])
+                    rest = [r for r in group if not is_wov(r)]
+                    group = rest[:at] + wov + rest[at:]
         elif t == 6:
             added = event_archive.quest_dates().get('introduced') or {}
             group.sort(key=lambda r: (added.get(str(r['area']), ''), int(r['area'])))

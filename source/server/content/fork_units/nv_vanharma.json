@@ -1,0 +1,730 @@
+{
+ "_provenance": "Vanharma NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Vanharma NV",
+ "units": [
+  "100040127",
+  "100040137"
+ ],
+ "tables": {
+  "F_ABILITY_MST": {
+   "key": "Ga5V42LZ",
+   "rows": [
+    {
+     "Ga5V42LZ": "246406",
+     "G4L0YIB2": "フォースアクセレイト【ヴァンヘルマー】",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "19234",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3",
+     "oPD4yL58": "0@0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "1",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "73@56",
+     "PI18xnkD": "0@0",
+     "Ha9G5sCS": "1134061&1239001&1239011&1239021,0,0,945000@517213",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000077",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "246404",
+     "G4L0YIB2": "バーストフォース【ヴァンヘルマー】",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "19230",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "157",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "517211,1,1,1,1,1,0,1,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "246405",
+     "G4L0YIB2": "ブレイクストン【ヴァンヘルマー】",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "19232",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1",
+     "oPD4yL58": "1",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "157",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "517212,1,3,3,1,1,0,1,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "517211",
+     "G4L0YIB2": "バーストフォース【ヴァンヘルマー】",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "19231",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3@3@3",
+     "oPD4yL58": "0@0@0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "149@149@171",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "0,0&0&0&0&0&200&0&0,1,3,1@1,0&0&0&0&0&200&0&0,1,3,1@0,0,21,14500,3,117012,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:3000391:1:3:0&60:5017751:2:3:0&60:5017761:1:3:0&60:5013880:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "517212",
+     "G4L0YIB2": "ブレイクストン【ヴァンヘルマー】",
+     "52KBR9qV": "10",
+     "Z0EN6jSh": "19233",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "1@1@1",
+     "oPD4yL58": "1@1@1",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "24@33@163",
+     "PI18xnkD": "0@0@0",
+     "Ha9G5sCS": "-87,-90,-87,-90,3,1@0,0,0,0,0,-200,0,0,1,3@8,60,60,1,3,1",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "2",
+     "5A8SmwyC": "40:5028002:2:1:0&40:5028011:1:1:0&60:5030791:1:1:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000127",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    },
+    {
+     "Ga5V42LZ": "517213",
+     "G4L0YIB2": "フォースアクセレイト【ヴァンヘルマー】",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "19235",
+     "8cY9hejo": "0",
+     "6p90IFnC": "",
+     "a4hXTIm0": "3",
+     "oPD4yL58": "0",
+     "oL6zdpD0": "3",
+     "Jn6BbR2P": "0,0,0,0,0,0,0,0",
+     "Isb1GDe2": "4",
+     "J35nicFV": "0",
+     "z1q8AIXD": "1",
+     "yjY4GK3X": "4",
+     "aR5i4ewA": "0",
+     "KosY4a18": "2",
+     "Af2Pc0Jz": "4",
+     "2kq0BpnD": "171",
+     "PI18xnkD": "0",
+     "Ha9G5sCS": "0,0,21,30000,99999,117013,0",
+     "H4zD2IQ5": "0",
+     "5w1o9DPV": "3",
+     "5A8SmwyC": "40:5002901:1:3:0",
+     "a9DvZ70c": "",
+     "7irj9hAb": "0,0,1,0",
+     "0HUPxDf1": "700000063",
+     "t5Q4wZ7v": "",
+     "2QoE3PtB": "",
+     "DQ87jGPz": "0",
+     "fwChg17k": "0",
+     "iUIxB65H": "0",
+     "58bfqWsR": "1",
+     "LNjKzg51": "",
+     "Q9uV5zqc": "",
+     "6ZEyK95f": "",
+     "n1eAG69i": "",
+     "juA0Z4m7": "",
+     "5c3dU9nP": "0",
+     "U45hAmrX": "0",
+     "c8UAx3HX": "0"
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,11250,-50",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,11500,-50",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,11750,-50",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,12000,-50",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,12250,-50",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,12500,-50",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,12750,-50",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,13000,-50",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,13250,-50",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "100040107",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,13500,-50",
+     "T3Zcf40Q": "40500"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,23250,-50",
+     "T3Zcf40Q": "36000"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,23500,-50",
+     "T3Zcf40Q": "36500"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,23750,-50",
+     "T3Zcf40Q": "37000"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,24000,-50",
+     "T3Zcf40Q": "37500"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,24250,-50",
+     "T3Zcf40Q": "38000"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,24500,-50",
+     "T3Zcf40Q": "38500"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,24750,-50",
+     "T3Zcf40Q": "39000"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,25000,-50",
+     "T3Zcf40Q": "39500"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,25250,-50",
+     "T3Zcf40Q": "40000"
+    },
+    {
+     "PR2HIc71": "100040117",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "4500",
+     "Ha9G5sCS": "8,35,35,1,3,1@0,0,0,0,0,-130,0,0,1,3@0,0,25500,-50",
+     "T3Zcf40Q": "40500"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "100040137",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:250012700:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:250012700:3:1,20:250012700:2:19,20:250012700:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CHARACTER_MST": {
+   "key": "p7esQ2y3",
+   "rows": [
+    {
+     "p7esQ2y3": "100040107",
+     "G4L0YIB2": "Vanharma"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100040107",
+     "t74crqAL": "100040127",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360000700:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "100040127",
+     "G4L0YIB2": "Vanharma",
+     "cnLF6Cz1": "Vanharma",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "100040107",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2647",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "8,9,15,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1997,6050,900,450",
+     "L0MX7edB": "102,308,150,75",
+     "o7Ynu1XP": "129,390,65,32",
+     "6tyb58Kc": "102,308,65,32",
+     "Y9H6TWnv": "36,108,65,32",
+     "sa8Ewx3H": "56,170,65,32",
+     "hn42BL3Q": "60,60,60,60,60,60,60,60",
+     "D9Nb7jgd": "100,100,100,100,100,100,100,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "100040107",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:407006700:1:1000:10:30:50",
+     "C74EmZ1I": "21:305005100:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "100040127",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3240",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "60:0,60:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "28:100:3:2",
+     "5A8SmwyC": "20:1000322:1&24:1000322:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100040107",
+     "GPUkhv72": "10000006,20000001,30011001,40000004,40000019,40000023,40000027,40000026,40000028",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-16:26:150",
+     "7KYufEd5": "63:42:77:137",
+     "w04FtZqB": "-1:-18",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350003000",
+     "Uv6Rj1b0": "10000132"
+    },
+    {
+     "3HriTp6B": "100040137",
+     "G4L0YIB2": "Vanharma",
+     "cnLF6Cz1": "Vanharma",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "100040117",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "2647",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "8,9,15,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1997,6050,900,450",
+     "L0MX7edB": "102,308,150,75",
+     "o7Ynu1XP": "129,390,65,32",
+     "6tyb58Kc": "102,308,65,32",
+     "Y9H6TWnv": "36,108,65,32",
+     "sa8Ewx3H": "56,170,65,32",
+     "hn42BL3Q": "60,60,60,60,60,60,60,60",
+     "D9Nb7jgd": "100,100,100,100,100,100,100,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "0,0,0,0",
+     "PR2HIc71": "100040117",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:407006700:1:1000:10:30:50",
+     "C74EmZ1I": "21:305005100:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "100040127",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3241",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "60:0,60:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "28:100:3:2",
+     "5A8SmwyC": "20:1000322:1&24:1000322:1",
+     "DjNRx0d6": "12",
+     "p7esQ2y3": "100040107",
+     "GPUkhv72": "10000006,20000001,30011001,40000004,40000019,40000023,40000027,40000026,40000028",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "1",
+     "b42ICFMc": "-16:26:150",
+     "7KYufEd5": "63:42:77:137",
+     "w04FtZqB": "-1:-18",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "350003000",
+     "Uv6Rj1b0": "10000132"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "100040107",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "246404,246405,246406",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "1"
+    },
+    {
+     "woghJa61": "100040117",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "246404,246405,246406",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "1"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_246404": [
+    "Self: earth elemental damage boost(LB/abilities)<br>Self: earth elemental damage boost(LB/magic)<br>Self: Boost certain LBs",
+    "Self: earth elemental damage boost(LB/abilities)<br>Self: earth elemental damage boost(LB/magic)<br>Self: Boost certain LBs"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_246405": [
+    "One enemy: ATK/DEF/MAG/SPR reduction<br>One enemy: earth resistance reduction<br>One enemy: axe resistance reduction",
+    "One enemy: ATK/DEF/MAG/SPR reduction<br>One enemy: earth resistance reduction<br>One enemy: axe resistance reduction"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_246406": [
+    "Boost certain abilities<br>[At battle start] [Upon revival] Self: Boost certain LBs",
+    "Boost certain abilities<br>[At battle start] [Upon revival] Self: Boost certain LBs"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_517211": [
+    "Self: earth elemental damage boost(LB/abilities)<br>Self: earth elemental damage boost(LB/magic)<br>Self: Boost certain LBs",
+    "Self: earth elemental damage boost(LB/abilities)<br>Self: earth elemental damage boost(LB/magic)<br>Self: Boost certain LBs"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_517212": [
+    "One enemy: ATK/DEF/MAG/SPR reduction<br>One enemy: earth resistance reduction<br>One enemy: axe resistance reduction",
+    "One enemy: ATK/DEF/MAG/SPR reduction<br>One enemy: earth resistance reduction<br>One enemy: axe resistance reduction"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_517213": [
+    "Self: Boost certain LBs",
+    "Self: Boost certain LBs"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_246404": [
+    "Burst Force [Vanharma]",
+    "Burst Force [Vanharma]"
+   ],
+   "MST_ABILITY_NAME_246405": [
+    "Earth Break [Vanharma]",
+    "Earth Break [Vanharma]"
+   ],
+   "MST_ABILITY_NAME_246406": [
+    "Force Acceleration [Vanharma]",
+    "Force Acceleration [Vanharma]"
+   ],
+   "MST_ABILITY_NAME_517211": [
+    "Burst Force [Vanharma]",
+    "Burst Force [Vanharma]"
+   ],
+   "MST_ABILITY_NAME_517212": [
+    "Earth Break [Vanharma]",
+    "Earth Break [Vanharma]"
+   ],
+   "MST_ABILITY_NAME_517213": [
+    "Force Acceleration [Vanharma]",
+    "Force Acceleration [Vanharma]"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_100040127": [
+    "Vanharma",
+    "Vanharma"
+   ],
+   "MST_UNIT_NAME_100040137": [
+    "Vanharma",
+    "Vanharma"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_100040127": [
+    "You wish to see my face? Fine. When everything is over, I will show you. But don't be surprised.",
+    "You wish to see my face? Fine. When everything is over, I will show you. But don't be surprised."
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_100040137": [
+    "You wish to see my face? Fine. When everything is over, I will show you. But don't be surprised.",
+    "You wish to see my face? Fine. When everything is over, I will show you. But don't be surprised."
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100040127": [
+    "A mysterious knight with full-body armor who can deflect all sorts of attacks and overwhelm enemies with his strength. Ihana, who stays by his side, has this to say: \"I don't know Vanharma's true identity. But I have no need to. Once I saw his lonesome face, I understood everything. He was hurt deeply in the past, just like me. So I believe in him. No matter what he's trying to do.\"",
+    "A mysterious knight with full-body armor who can deflect all sorts of attacks and overwhelm enemies with his strength. Ihana, who stays by his side, has this to say: \"I don't know Vanharma's true identity. But I have no need to. Once I saw his lonesome face, I understood everything. He was hurt deeply in the past, just like me. So I believe in him. No matter what he's trying to do.\""
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_100040137": [
+    "A mysterious knight with full-body armor who can deflect all sorts of attacks and overwhelm enemies with his strength. Ihana, who stays by his side, has this to say: \"I don't know Vanharma's true identity. But I have no need to. Once I saw his lonesome face, I understood everything. He was hurt deeply in the past, just like me. So I believe in him. No matter what he's trying to do.\"",
+    "A mysterious knight with full-body armor who can deflect all sorts of attacks and overwhelm enemies with his strength. Ihana, who stays by his side, has this to say: \"I don't know Vanharma's true identity. But I have no need to. Once I saw his lonesome face, I understood everything. He was hurt deeply in the past, just like me. So I believe in him. No matter what he's trying to do.\""
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_100040127": [
+    "I am afraid of death more than anyone. Surprised? But it's important to become stronger.",
+    "I am afraid of death more than anyone. Surprised? But it's important to become stronger."
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_100040137": [
+    "I am afraid of death more than anyone. Surprised? But it's important to become stronger.",
+    "I am afraid of death more than anyone. Surprised? But it's important to become stronger."
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_100040127": [
+    "Time and again, humanity repeats its mistakes. There is no shortage of power needed to stop this.",
+    "Time and again, humanity repeats its mistakes. There is no shortage of power needed to stop this."
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_100040137": [
+    "Time and again, humanity repeats its mistakes. There is no shortage of power needed to stop this.",
+    "Time and again, humanity repeats its mistakes. There is no shortage of power needed to stop this."
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_100040127": [
+    "If you wish to know the truth, come with me. I will tell you everything.",
+    "If you wish to know the truth, come with me. I will tell you everything."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_100040137": [
+    "If you wish to know the truth, come with me. I will tell you everything.",
+    "If you wish to know the truth, come with me. I will tell you everything."
+   ]
+  }
+ }
+}

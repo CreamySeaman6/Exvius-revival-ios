@@ -10,16 +10,29 @@ dependency table in `ffbe_pipeline`.
 
 Extracted 2026-09-26 from `capture_server.py` (docs/SERVER_REFACTOR_PLAN.md, Phase 3, last seam).
 """
+
 from __future__ import annotations
 
-import copy, json, os, random, re
+import copy
+import json
+import os
+import random
+import re
 
-from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
-import ffbe_state as st           # the REBOUND runtime state; see ffbe_state's docstring
+import ffbe_state as st  # the REBOUND runtime state; see ffbe_state's docstring
+from ffbe_config import *  # noqa: F401,F403 -- constants; the table has no behaviour
 from ffbe_state import State, _note
-from player_state import (credit_exp, need_unit_exp, mission_open_switch, mission_wave_count, story_beast_for_mission, story_beast_stats,
-                          switch_position, unit_stats, _load_ndjson)
-
+from player_state import (
+    _load_ndjson,
+    credit_exp,
+    mission_open_switch,
+    mission_wave_count,
+    need_unit_exp,
+    story_beast_for_mission,
+    story_beast_stats,
+    switch_position,
+    unit_stats,
+)
 
 __all__ = [
     "CONDITION_CHECKS",
@@ -44,7 +57,11 @@ __all__ = [
     "version_table",
 ]
 
-_CHALLENGE_INFO_LOGGED: set = set()   # reply ids already announced by serve_challenge_clear_all
+_CHALLENGE_INFO_LOGGED: set = (
+    set()
+)  # reply ids already announced by serve_challenge_clear_all
+
+
 def _roll_items(src: str | None) -> str:
     """Roll a `cat:item:count:rate,...` candidate list; never empty (see roll_drops)."""
     src = src or ",".join(DROP_TABLE.split(","))
@@ -72,7 +89,9 @@ def calamity_writ_chance() -> float:
     """`EXVIUS_CALAMITY_WRIT_DROP`: percent chance per enemy drop roll (default 0.5; 0 turns it off). Each enemy
     in a battle wave and each exploration battle rolls once: about 1 Writ per 20 story missions."""
     try:
-        return max(0.0, min(100.0, float(os.environ.get("EXVIUS_CALAMITY_WRIT_DROP", "0.5"))))
+        return max(
+            0.0, min(100.0, float(os.environ.get("EXVIUS_CALAMITY_WRIT_DROP", "0.5")))
+        )
     except ValueError:
         return 0.5
 
@@ -88,20 +107,34 @@ def _seat_drop_rows(spec: dict, rows: list) -> list:
     12 quests' fixed groups, and groups three story quests reach through the per-battle roll (1110703, 1121203,
     1125103). Such a row moves to the place its monster has (else to the group's first monster). Rows that match
     are returned as they are."""
-    group_of = {str(r.get("6v7y3QcJ")): str(r.get("2fY1IomW")) for r in spec.get("an6TB4WS") or []
-                if isinstance(r, dict)}
+    group_of = {
+        str(r.get("6v7y3QcJ")): str(r.get("2fY1IomW"))
+        for r in spec.get("an6TB4WS") or []
+        if isinstance(r, dict)
+    }
     slots: dict[str, list] = {}
     for g in spec.get("Bi6hVv34") or []:
         if isinstance(g, dict):
-            slots.setdefault(str(g.get("2fY1IomW")), []).append((str(g.get("Z0EN6jSh")), str(g.get("xqartN26"))))
+            slots.setdefault(str(g.get("2fY1IomW")), []).append(
+                (str(g.get("Z0EN6jSh")), str(g.get("xqartN26")))
+            )
     out = []
     for row in rows:
-        members = slots.get(group_of.get(str(row.get("6v7y3QcJ")))) if isinstance(row, dict) else None
-        if not members or (str(row.get("Z0EN6jSh")), str(row.get("xqartN26"))) in members:
+        members = (
+            slots.get(group_of.get(str(row.get("6v7y3QcJ"))))
+            if isinstance(row, dict)
+            else None
+        )
+        if (
+            not members
+            or (str(row.get("Z0EN6jSh")), str(row.get("xqartN26"))) in members
+        ):
             out.append(row)
             continue
         same = [m for m in members if m[1] == str(row.get("xqartN26"))]
-        place, monster = min(same or members, key=lambda m: int(m[0]) if m[0].isdigit() else 0)
+        place, monster = min(
+            same or members, key=lambda m: int(m[0]) if m[0].isdigit() else 0
+        )
         out.append(dict(row, **{"Z0EN6jSh": place, "xqartN26": monster}))
     return out
 
@@ -126,7 +159,7 @@ def roll_drops(spec, mid: str | None = None, is_battle_bundle: bool = False):
     if not isinstance(spec, dict):
         return spec
     if not ROLL_DROPS:
-        return spec            # reference state: serve the payload's own candidate list verbatim
+        return spec  # reference state: serve the payload's own candidate list verbatim
     encount = spec.get("6v0LPiRe")
     if isinstance(encount, list) and encount:
         # An exploration's random-encounter rows (battle_content.encount_rows): each row is one
@@ -134,9 +167,12 @@ def roll_drops(spec, mid: str | None = None, is_battle_bundle: bool = False):
         # client reports what it actually fought and picked up at MissionEnd (`xF9Sr1a6`), which
         # is what `credit_mission_rewards` pays, so these rolls never touch LAST_DROPS.
         spec = dict(spec)
-        spec["6v0LPiRe"] = [dict(row, **{DROP_TOKEN: _roll_items(row.get(DROP_TOKEN))})
-                            if isinstance(row, dict) and DROP_TOKEN in row else row
-                            for row in encount]
+        spec["6v0LPiRe"] = [
+            dict(row, **{DROP_TOKEN: _roll_items(row.get(DROP_TOKEN))})
+            if isinstance(row, dict) and DROP_TOKEN in row
+            else row
+            for row in encount
+        ]
     rows = spec.get(DROP_TAG_ROWS)
     if not isinstance(rows, list):
         # This mission's bundle carries no drop rows at all, so it OWNS its slot and claims it empty --
@@ -169,16 +205,22 @@ def roll_drops(spec, mid: str | None = None, is_battle_bundle: bool = False):
     # The legacy authored fragment belongs to Fundamental Forces alone. Gate
     # selection must never add it to King Mog or another unrelated event.
     # Reconstructed Global bundles already carry their own Amethyst currency.
-    fundamental_forces = str(mid).startswith('97001')
+    fundamental_forces = str(mid).startswith("97001")
     has_amethyst = fundamental_forces and any(
-        entry.split(':')[1:2] == ['1209000976']
-        for row in out for entry in row.get(DROP_TOKEN, '').split(',') if entry)
+        entry.split(":")[1:2] == ["1209000976"]
+        for row in out
+        for entry in row.get(DROP_TOKEN, "").split(",")
+        if entry
+    )
     if EVENT_CURRENCY and fundamental_forces and out and not has_amethyst:
         extra = ",".join(p + ":100" for p in EVENT_CURRENCY.split(",") if p)
         if extra:
             first = dict(out[0])
-            first[DROP_TOKEN] = ((first.get(DROP_TOKEN) + "," + extra)
-                                 if first.get(DROP_TOKEN) else extra)
+            first[DROP_TOKEN] = (
+                (first.get(DROP_TOKEN) + "," + extra)
+                if first.get(DROP_TOKEN)
+                else extra
+            )
             out[0] = first
     spec[DROP_TAG_ROWS] = out
     # AGGREGATE, do not de-duplicate. The client folds every phase's drops into ONE list and reports it
@@ -195,10 +237,14 @@ def roll_drops(spec, mid: str | None = None, is_battle_bundle: bool = False):
             key = (f[0], f[1])
             if key not in counts:
                 order.append(key)
-            counts[key] = counts.get(key, 0) + (int(f[2]) if len(f) > 2 and f[2].isdigit() else 1)
+            counts[key] = counts.get(key, 0) + (
+                int(f[2]) if len(f) > 2 and f[2].isdigit() else 1
+            )
     if is_battle_bundle and mid is not None:
         st.LAST_DROPS[str(mid)] = [f"{c}:{i}:{counts[(c, i)]}" for c, i in order]
     return spec
+
+
 def apply_result_drops(spec, mid: str | None = None):
     """Put THIS battle's roll into the result screen's item channels.
 
@@ -220,8 +266,8 @@ def apply_result_drops(spec, mid: str | None = None):
     if not isinstance(spec, dict):
         return spec
     if not MIRROR_DROPS:
-        return spec            # control: serve the payload verbatim (last known-good). The format for this
-                               # channel is NOT established -- see the comment on MIRROR_DROPS.
+        return spec  # control: serve the payload verbatim (last known-good). The format for this
+        # channel is NOT established -- see the comment on MIRROR_DROPS.
     rows = spec.get(RESULT_TAG)
     if not isinstance(rows, list):
         return spec
@@ -229,7 +275,9 @@ def apply_result_drops(spec, mid: str | None = None):
     # ANY battle had ever rolled in the session, so an unrelated battle's drops could be mirrored here.
     rolled_for_this = st.LAST_DROPS.get(str(mid)) if mid is not None else None
     if not rolled_for_this:
-        return spec              # this battle never rolled: keep the payload's own fallback, untouched
+        return (
+            spec  # this battle never rolled: keep the payload's own fallback, untouched
+        )
     # ARITY: the two channels are parsed by DIFFERENT code with DIFFERENT field counts.
     #   `9BetM2Ds` (WaveBattleInfo) -> GameUtils::getMissionDropItemInfo 0x19f7c28: FOUR fields, and the
     #     4th (the rate) is read then discarded -- which is why the roll carries it.
@@ -251,6 +299,8 @@ def apply_result_drops(spec, mid: str | None = None):
         out.append(row)
     spec[RESULT_TAG] = out
     return spec
+
+
 def apply_battle_bgm(spec):
     """SW-105 A/B: drop `MissionPhaseMst.YS9kfCX7` (the battle BGM) when `BATTLE_BGM=0`.
 
@@ -274,9 +324,13 @@ def apply_battle_bgm(spec):
         out.append(row)
     spec = dict(spec)
     spec[PHASE_TAG] = out
-    _note(f"battle-bgm: BATTLE_BGM=0 -- dropped {PHASE_BGM_TOKEN} from {stripped} of {len(rows)} "
-          f"{PHASE_TAG} row(s)")
+    _note(
+        f"battle-bgm: BATTLE_BGM=0 -- dropped {PHASE_BGM_TOKEN} from {stripped} of {len(rows)} "
+        f"{PHASE_TAG} row(s)"
+    )
     return spec
+
+
 def apply_result_item_columns(spec):
     """SW-93(b) A/B: strip the `09HRWXDf` addItem columns when `RESULT_ITEM_COLUMNS=0`.
 
@@ -306,11 +360,19 @@ def apply_result_item_columns(spec):
             if row.pop(tok, None) is not None:
                 stripped += 1
         out.append(row)
-    spec = dict(spec)           # shallow copy: never mutate a shared payload object (the payload must
-    spec[RESULT_TAG] = out      # always remain safe to serve verbatim -- see `apply_result_drops`)
-    _note(f"result-items: RESULT_ITEM_COLUMNS=0 -- stripped {stripped} item column(s) from "
-          f"{len(rows)} {RESULT_TAG} row(s)")
+    spec = dict(
+        spec
+    )  # shallow copy: never mutate a shared payload object (the payload must
+    spec[RESULT_TAG] = (
+        out  # always remain safe to serve verbatim -- see `apply_result_drops`)
+    )
+    _note(
+        f"result-items: RESULT_ITEM_COLUMNS=0 -- stripped {stripped} item column(s) from "
+        f"{len(rows)} {RESULT_TAG} row(s)"
+    )
     return spec
+
+
 def mission_id_from(plaintext: str | None) -> str | None:
     """The mission id a request names, so a battle bundle can be selected per mission.
 
@@ -328,8 +390,10 @@ def mission_id_from(plaintext: str | None) -> str | None:
         # bytes, which is correct regardless of the pad.
         obj = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception as exc:  # noqa: BLE001
-        _note(f"mission_id_from: request body did not parse as JSON ({exc!r}); "
-              f"falling back to the plain replyID key (per-mission dispatch is OFF for this request)")
+        _note(
+            f"mission_id_from: request body did not parse as JSON ({exc!r}); "
+            f"falling back to the plain replyID key (per-mission dispatch is OFF for this request)"
+        )
         return None
     if not isinstance(obj, dict):
         return None
@@ -343,7 +407,9 @@ def mission_id_from(plaintext: str | None) -> str | None:
                     if v:
                         return str(v)
     return None
-def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0) -> str:
+
+
+def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0, ex_lv=0) -> str:
     """One 15-field `Qic38SuC` half — `Lv:LimitExLvNum:Exp:HP:MP:ATK:DEF:MAG:SPR:f9:LbLv:LbExp:a12:0:a14`.
 
     Format read end to end in `docs/notes/result_scene_selection.md` §7 (`UserUnitLvInfo::init`): 15 colon
@@ -369,15 +435,26 @@ def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0) -> str:
     kind of screen (`MissionResultGetUnitExpScene`, `TowerMissionResultUnitExpScene`); fusion and EX
     awakening don't read it.
     """
-    fields = [str(level), "0", str(exp)]
-    fields += [f"{int(s)}-0-0-0" for s in stats]          # HP, MP, ATK, DEF, MAG, SPR
+    fields = [str(level), str(int(ex_lv or 0)), str(exp)]  # field 2 = LimitExLvNum (Over-Level "EX Lvl.")
+    fields += [f"{int(s)}-0-0-0" for s in stats]  # HP, MP, ATK, DEF, MAG, SPR
     # f9 is the unit's TRUST points (client param 27): `MissionResultUnitInfo::init` sets the result copy's
     # trust from the BEFORE half and `ResultUnitExpScene::setTrustExp` animates AFTER minus BEFORE
     # (2026-11-07, quest_trust.py). It was "0", which only zeroed the result copy's trust for the screen.
-    fields += [str(int(trust or 0)), str(lb_level), str(lb_exp), str(int(earned or 0)), "0", "0"]   # f9, LbLv, LbExp, a12=earned, a13, a14
+    fields += [
+        str(int(trust or 0)),
+        str(lb_level),
+        str(lb_exp),
+        str(int(earned or 0)),
+        "0",
+        "0",
+    ]  # f9, LbLv, LbExp, a12=earned, a13, a14
     assert len(fields) == 15, len(fields)
     return ":".join(fields)
-def mission_lv_info(player, exp_gain: int, trust: dict | None = None, lb: dict | None = None) -> str:
+
+
+def mission_lv_info(
+    player, exp_gain: int, trust: dict | None = None, lb: dict | None = None
+) -> str:
     """The `Qic38SuC` value: one row per party member, `KEY@BEFORE_AFTER`.
 
     WHY THE KEY IS THE WHOLE POINT: `UserUnitLvInfo::init` stores the part before `@` as the LOOKUP KEY, and
@@ -389,7 +466,7 @@ def mission_lv_info(player, exp_gain: int, trust: dict | None = None, lb: dict |
     `quest_trust.roll`; a unit not in it shows its current trust in both halves (no change animated).
     """
     trust = trust or {}
-    lb = lb or {}       # instance id -> (lb level, lb exp before, after) from lb_exp.plan
+    lb = lb or {}  # instance id -> (lb level, lb exp before, after) from lb_exp.plan
     rows = []
     for iid in player.party_instance_ids():
         u = player.roster_row(iid)
@@ -406,10 +483,19 @@ def mission_lv_info(player, exp_gain: int, trust: dict | None = None, lb: dict |
         t_before, t_after = trust.get(str(iid), (now, now))
         lbl, lbe, lbl_after, lbe_after = lb.get(str(iid), (lbl, lbe, lbl, lbe))
         before = _lv_half(lv, ex, unit_stats(u["master_id"], lv), lbl, lbe, t_before)
-        after = _lv_half(new_lv, new_ex, unit_stats(u["master_id"], new_lv), lbl_after, lbe_after, t_after,
-                         exp_absorbed(u["master_id"], lv, ex, new_lv, new_ex))
+        after = _lv_half(
+            new_lv,
+            new_ex,
+            unit_stats(u["master_id"], new_lv),
+            lbl_after,
+            lbe_after,
+            t_after,
+            exp_absorbed(u["master_id"], lv, ex, new_lv, new_ex),
+        )
         rows.append(f"{iid}@{before}_{after}")
     return ",".join(rows)
+
+
 def exp_absorbed(master_id, level, exp, new_level, new_exp) -> int:
     """The EXP a unit really took going from (`level`, residual `exp`) to (`new_level`, `new_exp`), walking the
     same steps as `credit_exp`: what the results screen adds to the BEFORE half to land on the AFTER half
@@ -418,6 +504,8 @@ def exp_absorbed(master_id, level, exp, new_level, new_exp) -> int:
     for lv in range(int(level), int(new_level)):
         total += need_unit_exp(master_id, lv + 1)
     return max(0, total)
+
+
 def per_unit_exp(total_exp) -> tuple[int, int, int]:
     """`S4U09svH` is a PARTY TOTAL; each member's share is `total // n`. Returns `(per_unit, n, remainder)`.
 
@@ -439,6 +527,8 @@ def per_unit_exp(total_exp) -> tuple[int, int, int]:
     n = len(State.player.party_instance_ids()) or 1
     per = int(total_exp) // n
     return per, n, int(total_exp) - per * n
+
+
 def mission_end_echo(spec, plaintext: str | None):
     """Make the mission-end reply carry the values the CLIENT computed and reported.
 
@@ -455,8 +545,10 @@ def mission_end_echo(spec, plaintext: str | None):
         # See mission_id_from: the trailing manual-pad byte is variable, so raw_decode, not rstrip.
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception as exc:  # noqa: BLE001
-        _note(f"mission_end_echo: request body did not parse as JSON ({exc!r}); reply left "
-              f"UNMODIFIED, so the client's own EXP/gil/drops are NOT carried back")
+        _note(
+            f"mission_end_echo: request body did not parse as JSON ({exc!r}); reply left "
+            f"UNMODIFIED, so the client's own EXP/gil/drops are NOT carried back"
+        )
         return spec
     rows = req.get("09HRWXDf")
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
@@ -488,6 +580,8 @@ def mission_end_echo(spec, plaintext: str | None):
         # real before/after params, so it is built from the player state in `credit_mission_rewards` (once
         # the exp has been credited). See mission_lv_info.
     return out
+
+
 def credit_mission_rewards(plaintext: str | None, spec=None):
     """Credit original normal drops once per loaded attempt, with save rollback."""
     if not plaintext or not isinstance(spec, dict) or RESULT_TAG not in spec:
@@ -496,14 +590,15 @@ def credit_mission_rewards(plaintext: str | None, spec=None):
         request = json.JSONDecoder().raw_decode(plaintext)[0]
     except (ValueError, TypeError):
         return spec
-    rows = request.get('09HRWXDf') if isinstance(request, dict) else None
+    rows = request.get("09HRWXDf") if isinstance(request, dict) else None
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
         return spec
     from exvius_repeat import claim_mission_rewards
+
     player = State.player
     before, dirty_before = copy.deepcopy(player.data), player.dirty
     if not claim_mission_rewards(player, mission_id_from(plaintext)):
-        _note('normal mission rewards withheld: no unpaid loaded attempt')
+        _note("normal mission rewards withheld: no unpaid loaded attempt")
         return spec
     try:
         return _credit_mission_rewards(plaintext, spec)
@@ -542,29 +637,41 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception as exc:  # noqa: BLE001 - a body that will not parse must never break the reply
-        _note(f"credit_mission_rewards: request body did not parse ({exc!r}); rewards NOT credited")
+        _note(
+            f"credit_mission_rewards: request body did not parse ({exc!r}); rewards NOT credited"
+        )
         return spec
     rows = req.get("09HRWXDf")
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
         return spec
     src = rows[0]
     if isinstance(spec, dict):
-        spec = copy.deepcopy(spec)   # every write below lands on a private copy, never the shared payload
+        spec = copy.deepcopy(
+            spec
+        )  # every write below lands on a private copy, never the shared payload
     # This mutation runs under claim_mission_rewards' durable attempt guard.
     reported = {}
-    archive = req.get('nSG9Jb1s') or []
+    archive = req.get("nSG9Jb1s") or []
     for row in archive if isinstance(archive, list) else []:
-        if isinstance(row, dict) and row.get('NYb0Cri6'):
-            key = str(row['NYb0Cri6'])
-            if key not in {'TOTAL_GIL_GET', 'TOTAL_FRIEND_POINT', 'TOTAL_MISSION_CLEAR'}:
-                reported[key] = row.get('6gAX1BpC', '')
+        if isinstance(row, dict) and row.get("NYb0Cri6"):
+            key = str(row["NYb0Cri6"])
+            if key not in {
+                "TOTAL_GIL_GET",
+                "TOTAL_FRIEND_POINT",
+                "TOTAL_MISSION_CLEAR",
+            }:
+                reported[key] = row.get("6gAX1BpC", "")
     State.player.record_archive(reported)
-    paid: list[str] = []          # only what ACTUALLY changed -- `frozen` refuses and must log nothing
+    paid: list[
+        str
+    ] = []  # only what ACTUALLY changed -- `frozen` refuses and must log nothing
     lvl_before = int(State.player.data["rank"].get("level", 1))
     gil = src.get("Wdi3MAs2")
     if gil is not None and str(gil).isdigit() and int(gil) > 0:
+        import gil_economy
+
         before = int(State.player.currencies.get("gil", 0))
-        if State.player.add_currency("gil", int(gil)) != before:
+        if State.player.add_currency("gil", gil_economy.earned(int(gil))) != before:
             paid.append(f"{int(gil)}gil")
     # Each reported drop goes through `_grant_items`, which puts every kind where the phone reads it. A unit's
     # pot (kind 28, e.g. Reno's Power/Shield/... Pots from The Youngest Turk in History's collection stages) is
@@ -576,19 +683,25 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
         if len(f) < 3 or not f[0].isdigit() or not f[1].isdigit() or not f[2].isdigit():
             continue
         row = {"kind": int(f[0]), "id": int(f[1]), "count": int(f[2])}
-        reported[(row["kind"], str(row["id"]))] = reported.get((row["kind"], str(row["id"])), 0) + row["count"]
+        reported[(row["kind"], str(row["id"]))] = (
+            reported.get((row["kind"], str(row["id"])), 0) + row["count"]
+        )
         if State.player._can_credit(row) and State.player._grant_items([row]) == [row]:
             paid.append(f"{f[0]}:{f[1]}x{f[2]}")
     # Pots the battle dropped that the phone didn't report (its drop list only names kinds 20-23): paid here on
     # a cleared run, from what the bundle placed (exvius_repeat.observe_load keeps it on the attempt).
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         attempt = State.player.data.get("exvius_repeat", {}).get("attempt", {})
         # The same for a unit the battle dropped (kind 10, attempt `unit_drops`): the phone's list can't name it either.
         for kind, kept in ((28, "series_drops"), (10, "unit_drops")):
             for iid, count in (attempt.get(kept) or {}).items():
                 missing = int(count) - reported.get((kind, str(iid)), 0)
                 row = {"kind": kind, "id": int(iid), "count": missing}
-                if missing > 0 and State.player._can_credit(row) and State.player._grant_items([row]) == [row]:
+                if (
+                    missing > 0
+                    and State.player._can_credit(row)
+                    and State.player._grant_items([row]) == [row]
+                ):
                     paid.append(f"{kind}:{iid}x{missing} (not reported)")
     # Rank points come from the REPLY (the request never carries them): `wuUakq71` is the delta granted
     # for this battle. Credit the total into `rank.exp` so the next `3oU9Ktb7` agrees with the client.
@@ -606,40 +719,70 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
     # before `Qic38SuC` is built so its halves carry the before/after values; this whole function runs under
     # claim_mission_rewards' once-per-attempt guard and its rollback.
     trust = {}
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         import quest_trust
+
         trust = quest_trust.roll(State.player, State.player.party_instance_ids())
-        gains = {k: v for k, v in trust.items() if k != '_rewards' and v[1] > v[0]}
+        gains = {k: v for k, v in trust.items() if k != "_rewards" and v[1] > v[0]}
         if gains:
-            paid.append('trust ' + ' '.join(f"{k}:{a / 10:g}%->{b / 10:g}%" for k, (a, b) in gains.items()))
+            paid.append(
+                "trust "
+                + " ".join(
+                    f"{k}:{a / 10:g}%->{b / 10:g}%" for k, (a, b) in gains.items()
+                )
+            )
             from ffbe_player import score_daily
-            score_daily('trust_up', len(gains))
-        for reward in trust.get('_rewards', []):
-            paid.append(f"trust-master {reward['kind']}:{reward['id']}x{reward['count']}")
+
+            score_daily("trust_up", len(gains))
+        for reward in trust.get("_rewards", []):
+            paid.append(
+                f"trust-master {reward['kind']}:{reward['id']}x{reward['count']}"
+            )
     # LB EXP from the quest's stamina/orb cost (lb_exp.py), on a clear only. Planned from the current state so
     # `Qic38SuC` shows the before/after halves, then written.
     lb_gains = {}
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         import lb_exp
+
         lb_gains = lb_exp.plan(State.player, mission_id_from(plaintext))
         lb_exp.apply(State.player, lb_gains)
         if lb_gains:
-            paid.append('lb ' + ' '.join(f"{k}:{a}/{b}->{c}/{d}" for k, (a, b, c, d) in lb_gains.items()))
+            paid.append(
+                "lb "
+                + " ".join(
+                    f"{k}:{a}/{b}->{c}/{d}" for k, (a, b, c, d) in lb_gains.items()
+                )
+            )
     uexp = src.get("S4U09svH")
-    if (lb_gains and isinstance(spec, dict)
-            and not (uexp is not None and str(uexp).isdigit() and int(uexp) > 0)):
+    if (
+        lb_gains
+        and isinstance(spec, dict)
+        and not (uexp is not None and str(uexp).isdigit() and int(uexp) > 0)
+    ):
         lv_info = mission_lv_info(State.player, 0, trust, lb_gains)
         for r in spec.get("09HRWXDf", []):
             if isinstance(r, dict) and lv_info:
                 r["Qic38SuC"] = lv_info
-    if uexp is not None and str(uexp).isdigit() and int(uexp) > 0 and isinstance(spec, dict):
+    if (
+        uexp is not None
+        and str(uexp).isdigit()
+        and int(uexp) > 0
+        and isinstance(spec, dict)
+    ):
         gain, n_members, remainder = per_unit_exp(uexp)
         # The party's TOTAL is logged alongside the share, so a run's exp can be re-derived from the log
         # alone -- and so an over-credit (the pre-2026-09-26 bug) is visible in the transcript rather
         # than only in the roster's levels.
-        print(f"unit-exp: party total {int(uexp)} over {n_members} member(s) -> {gain} each"
-              + (f" (remainder {remainder}, floored)" if remainder else ""), flush=True)
-        lv_info = mission_lv_info(State.player, gain, trust, lb_gains) if gain > 0 or lb_gains else ""
+        print(
+            f"unit-exp: party total {int(uexp)} over {n_members} member(s) -> {gain} each"
+            + (f" (remainder {remainder}, floored)" if remainder else ""),
+            flush=True,
+        )
+        lv_info = (
+            mission_lv_info(State.player, gain, trust, lb_gains)
+            if gain > 0 or lb_gains
+            else ""
+        )
         levels = 0
         for iid in State.player.party_instance_ids():
             was = int((State.player.roster_row(iid) or {}).get("level", 1))
@@ -650,7 +793,8 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
                 paid.append(f"unit{u['master_id']}->Lv{u['level']}")
         if levels:
             from ffbe_player import score_daily
-            score_daily('level_up', levels)
+
+            score_daily("level_up", levels)
         for r in spec.get("09HRWXDf", []):
             if isinstance(r, dict) and lv_info:
                 r["Qic38SuC"] = lv_info
@@ -659,14 +803,19 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
         # reached-and-empty, and the reply half of that question is exactly this string going out.
         if lv_info:
             ids = State.player.party_instance_ids()
-            print(f"unit-exp: served Qic38SuC for {len(ids)} unit(s), +{gain} each: {lv_info[:110]}",
-                  flush=True)
+            print(
+                f"unit-exp: served Qic38SuC for {len(ids)} unit(s), +{gain} each: {lv_info[:110]}",
+                flush=True,
+            )
     if paid:
         rank = State.player.data["rank"]
         items = State.player.data.get("inventory", {}).get("items", [])
-        print(f"rewards: credited {' '.join(paid)} -> gil={State.player.currencies.get('gil', 0)} "
-              f"bag={sum(int(i.get('count', 0)) for i in items)} item(s) over {len(items)} kind(s) "
-              f"rank={rank.get('level')}({rank.get('exp')}pt)", flush=True)
+        print(
+            f"rewards: credited {' '.join(paid)} -> gil={State.player.currencies.get('gil', 0)} "
+            f"bag={sum(int(i.get('count', 0)) for i in items)} item(s) over {len(items)} kind(s) "
+            f"rank={rank.get('level')}({rank.get('exp')}pt)",
+            flush=True,
+        )
         if int(rank.get("level", 1)) > lvl_before:
             # THE RANK-UP BONUS -- the one thing that was missing from a rank-up, and the display reads it
             # from THIS reply. See `RANKUP_BONUS_LAPIS` for why the token is proven and the number authored.
@@ -674,6 +823,7 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
             # reply tells, which is the same rule the challenge awards follow.
             gained = int(rank.get("level", 1)) - lvl_before
             from lapis_economy import earned
+
             bonus = earned(RANKUP_BONUS_LAPIS * gained)
             if bonus > 0:
                 if isinstance(spec, dict):
@@ -682,11 +832,18 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
                             r["GfQmi4h5"] = str(bonus)
                 State.player.add_currency("lapis_free", bonus)
                 paid.append(f"{bonus}rankup-lapis")
-            print(f"rewards: RANK UP {lvl_before} -> {rank.get('level')} "
-                  f"(bonus {bonus} lapis served as GfQmi4h5)", flush=True)
+            print(
+                f"rewards: RANK UP {lvl_before} -> {rank.get('level')} "
+                f"(bonus {bonus} lapis served as GfQmi4h5)",
+                flush=True,
+            )
     return spec
+
+
 _CHALLENGE_TABLE: dict | None = None
 _CHALLENGE_SIG: str | None = None
+
+
 def challenge_table() -> dict:
     """mission id -> {challenge id: (lapis amount, condition spec, display order)} from the SHIPPED table.
 
@@ -707,20 +864,29 @@ def challenge_table() -> dict:
     """
     global _CHALLENGE_TABLE, _CHALLENGE_SIG
     import reward_overrides
-    sig = reward_overrides.signature()     # rebuilt when a first-run-only wiki reward switches (2026-11-10)
+
+    sig = (
+        reward_overrides.signature()
+    )  # rebuilt when a first-run-only wiki reward switches (2026-11-10)
     if _CHALLENGE_TABLE is not None and _CHALLENGE_SIG == sig:
         return _CHALLENGE_TABLE
     _CHALLENGE_SIG = sig
     out: dict = {}
-    clash = {mid for mid, row in _load_ndjson('F_MISSION_MST.ndjson', 'qo3PECw6').items()
-             if str(row.get('gQR24kST')) == '50'}
+    clash = {
+        mid
+        for mid, row in _load_ndjson("F_MISSION_MST.ndjson", "qo3PECw6").items()
+        if str(row.get("gQR24kST")) == "50"
+    }
+
     def _file_rows(fh):
         for line in fh:
             try:
                 yield json.loads(line)
             except Exception:  # noqa: BLE001
                 continue
-    import reward_overrides          # wiki rewards and restored challenges (2026-11-10)
+
+    import reward_overrides  # wiki rewards and restored challenges (2026-11-10)
+
     try:
         with open(CHALLENGE_MST, encoding="utf-8") as fh:
             for row in reward_overrides.challenge_rows(_file_rows(fh)):
@@ -743,12 +909,16 @@ def challenge_table() -> dict:
                         except ValueError:
                             pass
                 if not spec:
-                    continue   # no condition -> can never be witnessed as met
+                    continue  # no condition -> can never be witnessed as met
                 out.setdefault(str(mid), {})[str(cid)] = (amount, spec, order)
     except FileNotFoundError:
-        _note(f"challenge_table: {CHALLENGE_MST} not found -- no challenge can be recorded")
+        _note(
+            f"challenge_table: {CHALLENGE_MST} not found -- no challenge can be recorded"
+        )
     _CHALLENGE_TABLE = out
     return out
+
+
 def party_size(mission_id=None) -> int:
     """Units in the active party, counted from the ONE player state -- the server owns the party.
 
@@ -760,84 +930,136 @@ def party_size(mission_id=None) -> int:
     """
     p = State.player
     if p is None:
-        _note("party_size: no player state loaded -- party-size challenges cannot be evaluated")
+        _note(
+            "party_size: no player state loaded -- party-size challenges cannot be evaluated"
+        )
         return 0
     party = p.battle_party(mission_id)
     active = str(party.get("active_deck"))
     for deck in party.get("decks") or []:
         if str(deck.get("id")) == active:
-            return len([m for m in (deck.get("members") or [])
-                        if str(m.get("instance_id") or "").strip()])
-    _note(f"party_size: no deck row carries the active deck id {active!r} -- cannot be evaluated")
+            return len(
+                [
+                    m
+                    for m in (deck.get("members") or [])
+                    if str(m.get("instance_id") or "").strip()
+                ]
+            )
+    _note(
+        f"party_size: no deck row carries the active deck id {active!r} -- cannot be evaluated"
+    )
     return 0
+
+
 def mission_result_from(plaintext: str | None) -> dict:
     """The client's own mission-end report, as the context the condition evaluators read."""
-    ctx = {"cleared": None, "dead_count": None, "continue_count": None, "party_size": party_size(),
-           "group_present": False, "used_item": None, "used_magic": None, "used_lb": None,
-           "turns": None, "wave_turns": {}, "special_counts": None,
-           "magic_counts": None, "item_counts": None, "beast_counts": None}
+    ctx = {
+        "cleared": None,
+        "dead_count": None,
+        "continue_count": None,
+        "party_size": party_size(),
+        "group_present": False,
+        "used_item": None,
+        "used_magic": None,
+        "used_lb": None,
+        "turns": None,
+        "wave_turns": {},
+        "special_counts": None,
+        "magic_counts": None,
+        "item_counts": None,
+        "beast_counts": None,
+    }
     if not plaintext:
         return ctx
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception:  # noqa: BLE001
-        _note("mission_result_from: request body did not parse as JSON; no condition data available")
+        _note(
+            "mission_result_from: request body did not parse as JSON; no condition data available"
+        )
         return ctx
     if not isinstance(req, dict):
         return ctx
 
     def first_row(group):
         rows = req.get(group)
-        return rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else {}
+        return (
+            rows[0]
+            if isinstance(rows, list) and rows and isinstance(rows[0], dict)
+            else {}
+        )
 
     meta = first_row(CHALLENGE_GROUP)
-    operation = first_row('jQsE54Iz')
-    result_operation = first_row('3uy7DzGB')
-    ctx['mission_id'] = str(operation.get('qo3PECw6') or result_operation.get('qo3PECw6') or '')
-    ctx['party_history'] = first_row('9uzBbMgf')
-    ctx['party_size'] = party_size(ctx['mission_id'])
-    helper = str(operation.get('qLke7K8f') or '')
-    if helper.isdigit() and (operation.get('dUX7Pt5i') or operation.get('w40YsHIz')):
-        ctx['helper_master'] = helper
-        ctx['party_size'] += 1
-    ctx['native_log'] = meta
-    ctx['max_parameters'] = {}
+    operation = first_row("jQsE54Iz")
+    result_operation = first_row("3uy7DzGB")
+    ctx["mission_id"] = str(
+        operation.get("qo3PECw6") or result_operation.get("qo3PECw6") or ""
+    )
+    ctx["party_history"] = first_row("9uzBbMgf")
+    ctx["party_size"] = party_size(ctx["mission_id"])
+    helper = str(operation.get("qLke7K8f") or "")
+    if helper.isdigit() and (operation.get("dUX7Pt5i") or operation.get("w40YsHIz")):
+        ctx["helper_master"] = helper
+        ctx["party_size"] += 1
+    ctx["native_log"] = meta
+    ctx["max_parameters"] = {}
     # GL9 MissionChallengeLog::getMaxParameterInfoCsv uses 1..6 for HP
     # through SPR. encryptStatusEx hex-encodes two salt digits, eight value
     # digits and a two-digit checksum of the preceding decimal digits.
-    for entry in str(meta.get('e6ha3LUX') or '').split(','):
-        stat, _, encoded = entry.partition(':')
-        if stat not in ('1', '2', '3', '4', '5', '6') or not re.fullmatch(r'[0-9a-fA-F]{1,10}', encoded):
+    for entry in str(meta.get("e6ha3LUX") or "").split(","):
+        stat, _, encoded = entry.partition(":")
+        if stat not in ("1", "2", "3", "4", "5", "6") or not re.fullmatch(
+            r"[0-9a-fA-F]{1,10}", encoded
+        ):
             continue
         digits = str(int(encoded, 16))
-        if len(digits) == 12 and int(digits[:2]) >= 10 and sum(map(int, digits[:10])) == int(digits[10:]):
-            ctx['max_parameters'][stat] = int(digits[2:10])
-    ctx['battle_turns'] = {}
-    ctx['achievements'] = {str(r.get('NYb0Cri6')): str(r.get('6gAX1BpC', '0'))
-                           for r in req.get('nSG9Jb1s', []) if isinstance(r, dict)}
+        if (
+            len(digits) == 12
+            and int(digits[:2]) >= 10
+            and sum(map(int, digits[:10])) == int(digits[10:])
+        ):
+            ctx["max_parameters"][stat] = int(digits[2:10])
+    ctx["battle_turns"] = {}
+    ctx["achievements"] = {
+        str(r.get("NYb0Cri6")): str(r.get("6gAX1BpC", "0"))
+        for r in req.get("nSG9Jb1s", [])
+        if isinstance(r, dict)
+    }
     for row in (req.get(CHALLENGE_GROUP) or [])[1:]:
         if isinstance(row, dict):
-            for wire_key, key in (('localChn', 'TOTAL_CHAIN'), ('localElm', 'TOTAL_ELEMENT_CHAIN')):
-                value = str(row.get(wire_key, ''))
-                if re.fullmatch(r'[0-9]{1,9}', value):
-                    ctx['achievements'][key] = value
-    elapsed = str(meta.get('7TyWeg0H') or '')
-    ctx['elapsed_seconds'] = int(elapsed) if elapsed.isdigit() else None
+            for wire_key, key in (
+                ("localChn", "TOTAL_CHAIN"),
+                ("localElm", "TOTAL_ELEMENT_CHAIN"),
+            ):
+                value = str(row.get(wire_key, ""))
+                if re.fullmatch(r"[0-9]{1,9}", value):
+                    ctx["achievements"][key] = value
+    elapsed = str(meta.get("7TyWeg0H") or "")
+    ctx["elapsed_seconds"] = int(elapsed) if elapsed.isdigit() else None
     # The group must be PRESENT before "absent" can mean anything -- a request that sent no battle log
     # would otherwise pass every "pass iff absent" check. Group present 61/61 in the recorded corpus.
     ctx["group_present"] = bool(meta)
-    if ctx['group_present']:
+    if ctx["group_present"]:
         # MissionChallengeLog serializes each action channel as ID:use-count.
         # Pqi5r1TZ was captured after the original King Mog sequence on GL9.
-        for field, token in (('special_counts', 'Pqi5r1TZ'), ('magic_counts', USE_MAGIC_TOKEN),
-                             ('item_counts', USE_ITEM_TOKEN), ('beast_counts', '9JBtk2LE')):
+        for field, token in (
+            ("special_counts", "Pqi5r1TZ"),
+            ("magic_counts", USE_MAGIC_TOKEN),
+            ("item_counts", USE_ITEM_TOKEN),
+            ("beast_counts", "9JBtk2LE"),
+        ):
             counts = {}
-            for entry in str(meta.get(token) or '').split(','):
+            for entry in str(meta.get(token) or "").split(","):
                 if not entry:
                     continue
-                parts = entry.split(':')
-                if (len(parts) != 2 or not all(p.isdigit() for p in parts) or
-                        int(parts[0]) < 1 or int(parts[1]) < 1 or parts[0] in counts):
+                parts = entry.split(":")
+                if (
+                    len(parts) != 2
+                    or not all(p.isdigit() for p in parts)
+                    or int(parts[0]) < 1
+                    or int(parts[1]) < 1
+                    or parts[0] in counts
+                ):
                     counts = None
                     break
                 counts[parts[0]] = int(parts[1])
@@ -852,10 +1074,10 @@ def mission_result_from(plaintext: str | None) -> dict:
                 try:
                     wave, count = int(f[0]) or ordinal, int(f[2])
                     if wave < 1 or count < 0 or wave in ctx["wave_turns"]:
-                        raise ValueError('invalid or duplicate wave result')
+                        raise ValueError("invalid or duplicate wave result")
                     turns.append(count)
                     ctx["wave_turns"][wave] = count
-                    ctx['battle_turns'][f[1]] = count
+                    ctx["battle_turns"][f[1]] = count
                 except ValueError:
                     ctx["wave_turns"] = {}
                     break
@@ -869,9 +1091,9 @@ def mission_result_from(plaintext: str | None) -> dict:
         except (TypeError, ValueError):
             pass
     if ctx["group_present"]:
-        ctx["used_item"] = bool(str(meta.get(USE_ITEM_TOKEN) or '').strip())
-        ctx["used_magic"] = bool(str(meta.get(USE_MAGIC_TOKEN) or '').strip())
-        ctx["used_lb"] = bool(str(meta.get(USE_LB_TOKEN) or '').strip())
+        ctx["used_item"] = bool(str(meta.get(USE_ITEM_TOKEN) or "").strip())
+        ctx["used_magic"] = bool(str(meta.get(USE_MAGIC_TOKEN) or "").strip())
+        ctx["used_lb"] = bool(str(meta.get(USE_LB_TOKEN) or "").strip())
     tail = first_row("L4i4418y")
     if "6q35TL07" in tail:
         try:
@@ -880,24 +1102,35 @@ def mission_result_from(plaintext: str | None) -> dict:
             pass
     # Story-only scenes report MissionEnd without a combat victory log.
     # Their loaded attempt still supplies the existing one-completion boundary.
-    if ctx['cleared'] is not True and mission_wave_count(ctx['mission_id']) == 0:
+    if ctx["cleared"] is not True and mission_wave_count(ctx["mission_id"]) == 0:
         from player_state import mission_row
-        mission = mission_row(ctx['mission_id']) or {}
-        if str(mission.get('gQR24kST')) == '5' and str(mission.get('Y4VoF8yu')) == '1':
-            ctx['cleared'] = True
+
+        mission = mission_row(ctx["mission_id"]) or {}
+        if str(mission.get("gQR24kST")) == "5" and str(mission.get("Y4VoF8yu")) == "1":
+            ctx["cleared"] = True
     return ctx
+
+
 def _cond_clear(ctx, _param):
     return ctx["cleared"]
+
+
 def _cond_no_ally_ko(ctx, _param):
     return None if ctx["dead_count"] is None else ctx["dead_count"] == 0
+
+
 def _cond_no_continue(ctx, _param):
     return None if ctx["continue_count"] is None else ctx["continue_count"] == 0
+
+
 def _cond_party(ctx, param):
     try:
         want = int(param) + 1
     except (TypeError, ValueError):
         want = 1
     return None if not ctx["party_size"] else ctx["party_size"] >= want
+
+
 def _cond_no_items(ctx, _param):
     """type 1: no item used. `None` (cannot judge) unless the group is present AND the absence of the
     token has been witnessed on a run that really used an item -- "absent => zero" is mechanically true,
@@ -905,17 +1138,23 @@ def _cond_no_items(ctx, _param):
     if not ctx["group_present"] or ctx["used_item"] is None:
         return None
     return None if not ABSENCE_WITNESSED else not ctx["used_item"]
+
+
 def _cond_no_magic(ctx, _param):
     """type 6: no magic used. Same guard as _cond_no_items."""
     if not ctx["group_present"] or ctx["used_magic"] is None:
         return None
     return None if not ABSENCE_WITNESSED else not ctx["used_magic"]
+
+
 def _cond_used_lb(ctx, _param):
     """type 16: use a limit burst. "present => used", so a wrong token name can only UNDER-credit --
     no witness needed, unlike the two above."""
     if not ctx["group_present"] or ctx["used_lb"] is None:
         return None
     return bool(ctx["used_lb"])
+
+
 def _cond_turns_within(ctx, param):
     """types 73 (and the same shape in 75/76/77): clear within `param` turns.
 
@@ -932,14 +1171,15 @@ def _cond_turns_within(ctx, param):
         return None
     return ctx["turns"] <= limit
 
+
 def _cond_wave_turns_within(ctx, param):
     """Type 75 carries wave:limit, for example King Mog's 75:1:5."""
-    fields = param.split(':')
+    fields = param.split(":")
     if len(fields) != 2 or not all(value.isdigit() for value in fields):
         return None
     wave, limit = map(int, fields)
-    turns = ctx.get('wave_turns', {}).get(wave)
-    if wave < 1 or limit < 1 or turns is None or ctx.get('cleared') is not True:
+    turns = ctx.get("wave_turns", {}).get(wave)
+    if wave < 1 or limit < 1 or turns is None or ctx.get("cleared") is not True:
         return None
     return turns <= limit
 
@@ -950,62 +1190,65 @@ def _action_count(ctx, field):
 
 
 def _cond_used_magic(ctx, _param):
-    count = _action_count(ctx, 'magic_counts')
+    count = _action_count(ctx, "magic_counts")
     return None if count is None else count > 0
 
 
 def _cond_magic_type(ctx, param):
-    counts = ctx.get('magic_counts')
+    counts = ctx.get("magic_counts")
     if counts is None or not param.isdigit():
         return None
-    spells = _load_ndjson('F_MAGIC_MST.ndjson', 'QV1HE7Wq')
+    spells = _load_ndjson("F_MAGIC_MST.ndjson", "QV1HE7Wq")
     if any(sid not in spells for sid in counts):
         return None
-    return any(str(spells[sid].get('6X0fxsdw')) == param for sid in counts)
+    return any(str(spells[sid].get("6X0fxsdw")) == param for sid in counts)
 
 
 def _cond_used_special(ctx, param):
-    counts = ctx.get('special_counts')
+    counts = ctx.get("special_counts")
     if counts is None or not param.isdigit():
         return None
     return counts.get(param, 0) > 0
 
 
 def _cond_used_beast(ctx, _param):
-    count = _action_count(ctx, 'beast_counts')
+    count = _action_count(ctx, "beast_counts")
     return None if count is None else count > 0
 
 
 def _cond_item_limit(ctx, param):
-    count = _action_count(ctx, 'item_counts')
+    count = _action_count(ctx, "item_counts")
     return None if count is None or not param.isdigit() else count <= int(param)
 
 
 def _cond_magic_count(ctx, param):
-    count = _action_count(ctx, 'magic_counts')
+    count = _action_count(ctx, "magic_counts")
     # Original challenge 73401052 is 41:2, displayed as three or more casts.
     return None if count is None or not param.isdigit() else count >= int(param) + 1
 
 
 CONDITION_CHECKS = {
-    "1": _cond_no_items,      # no items used          (guarded, see _cond_no_items)
+    "1": _cond_no_items,  # no items used          (guarded, see _cond_no_items)
     "5": _cond_used_magic,
-    "6": _cond_no_magic,      # no magic used          (guarded)
+    "6": _cond_no_magic,  # no magic used          (guarded)
     "13": _cond_magic_type,
-    "16": _cond_used_lb,      # use a limit burst
+    "16": _cond_used_lb,  # use a limit burst
     "21": _cond_used_special,
     "28": _cond_used_beast,
-    "33": _cond_no_ally_ko,   # nobody KO'd
-    "34": _cond_party,        # party >= param + 1
+    "33": _cond_no_ally_ko,  # nobody KO'd
+    "34": _cond_party,  # party >= param + 1
     "38": _cond_no_continue,  # no continues
     "40": _cond_item_limit,
     "41": _cond_magic_count,
-    "68": _cond_clear,        # complete the quest
+    "68": _cond_clear,  # complete the quest
     "73": _cond_turns_within,  # clear within `param` turns
     "75": _cond_wave_turns_within,  # clear the named wave within its turn limit
 }
 from exvius_challenges import install as _install_challenge_checks
+
 _install_challenge_checks(CONDITION_CHECKS)
+
+
 def credit_mission_lapis(spec, mid: str | None, plaintext: str | None = None):
     """Record the challenges this mission CLEARED, and pay the first clear's lapis.
 
@@ -1044,7 +1287,9 @@ def credit_mission_lapis(spec, mid: str | None, plaintext: str | None = None):
         verdict = check(ctx, param)
         if verdict is True:
             if amount and LAPIS_AWARD:
-                fresh[cid] = amount          # recorded by `credit_challenge` below (cleared + paid)
+                fresh[cid] = (
+                    amount  # recorded by `credit_challenge` below (cleared + paid)
+                )
             else:
                 State.player.mark_challenge_cleared(str(mid), cid)
         elif verdict is False:
@@ -1052,34 +1297,52 @@ def credit_mission_lapis(spec, mid: str | None, plaintext: str | None = None):
         else:
             unknown.append(f"{cid}(type {ctype})")
     if unknown:
-        _note(f"mission {mid}: condition NOT evaluated, so NOT recorded: {', '.join(unknown)}")
+        _note(
+            f"mission {mid}: condition NOT evaluated, so NOT recorded: {', '.join(unknown)}"
+        )
     if unmet:
-        print(f"    note: mission {mid}: challenge NOT met: {', '.join(unmet)}", flush=True)
+        print(
+            f"    note: mission {mid}: challenge NOT met: {', '.join(unmet)}",
+            flush=True,
+        )
     cleared_no_reward = len(cleared) - cleared_before
     if not fresh:
-        print(f"    award: +0 lapis (mission {mid}) -- {len(table)} challenge(s): "
-              f"{len(cleared)} cleared ({cleared_no_reward} with no reward), "
-              f"{len(unmet)} not met, {len(unknown)} unevaluated "
-              f"-> free={State.player.currencies['lapis_free']}", flush=True)
+        print(
+            f"    award: +0 lapis (mission {mid}) -- {len(table)} challenge(s): "
+            f"{len(cleared)} cleared ({cleared_no_reward} with no reward), "
+            f"{len(unmet)} not met, {len(unknown)} unevaluated "
+            f"-> free={State.player.currencies['lapis_free']}",
+            flush=True,
+        )
         return spec
     # A lapis challenge records CLEARED and PAID together through the op.
     free_before = int(State.player.currencies.get("lapis_free", 0))
     for cid in fresh:
         State.player.credit_challenge(str(mid), cid)
     from lapis_economy import earned
-    amount = earned(sum(fresh.values()))           # earned-Lapis multiplier (lapis_economy.py)
+
+    amount = earned(sum(fresh.values()))  # earned-Lapis multiplier (lapis_economy.py)
     State.player.add_currency("lapis_free", amount)
     State.state_dirty = True
     # Say what actually HAPPENED. `frozen` refuses the op and the balance does not move, so the old
     # "+N lapis -> free=X" line claimed an award the player never received -- a transcript that lies
     # in precisely the run whose log is the evidence.
     moved = int(State.player.currencies.get("lapis_free", 0)) - free_before
-    outcome = "" if moved == amount else f"  ** REFUSED (state mode={State.player.mode}, balance unmoved) **"
-    print(f"    award: +{amount} lapis (mission {mid}, cleared {len(fresh)} "
-          f"[{','.join(sorted(fresh))}], {cleared_no_reward} more with no reward, kind {LAPIS_REWARD_KIND}) -> "
-          f"free={State.player.currencies['lapis_free']} paid={State.player.currencies['lapis_paid']}"
-          f"{outcome}", flush=True)
+    outcome = (
+        ""
+        if moved == amount
+        else f"  ** REFUSED (state mode={State.player.mode}, balance unmoved) **"
+    )
+    print(
+        f"    award: +{amount} lapis (mission {mid}, cleared {len(fresh)} "
+        f"[{','.join(sorted(fresh))}], {cleared_no_reward} more with no reward, kind {LAPIS_REWARD_KIND}) -> "
+        f"free={State.player.currencies['lapis_free']} paid={State.player.currencies['lapis_paid']}"
+        f"{outcome}",
+        flush=True,
+    )
     return spec
+
+
 def serve_challenge_clear(spec, mid: str | None, prior: set | None = None):
     """Tell the client which of this mission's challenges are cleared -- and which were cleared by THIS battle.
 
@@ -1127,10 +1390,14 @@ def serve_challenge_clear(spec, mid: str | None, prior: set | None = None):
     out = copy.deepcopy(spec)
     for row in out["TQ5AJd2K"]:
         if isinstance(row, dict):
-            row["qo3PECw6"] = str(mid)                 # the result scene keys on lastMissionId
-            row["qdhWF7z9"] = ",".join(sorted(now))    # cumulative -> state 2 on a first clear
+            row["qo3PECw6"] = str(mid)  # the result scene keys on lastMissionId
+            row["qdhWF7z9"] = ",".join(
+                sorted(now)
+            )  # cumulative -> state 2 on a first clear
             row["wf5Toh4k"] = ",".join(sorted(fresh))  # provisional (not this path)
     return out
+
+
 def serve_challenge_clear_all(spec, reply_id: str | None = None):
     """Attach `UserChallengeInfoResponse` (`TQ5AJd2K`) carrying EVERY mission's cleared set to a user-state reply.
 
@@ -1165,12 +1432,17 @@ def serve_challenge_clear_all(spec, reply_id: str | None = None):
     # is a candidate, not a proven cause: the same window is also the first rank-up the server has ever
     # driven. Narrowing removes it from the battle/result path while keeping the display data on the
     # state-refresh chain, so the retry tests ONE variable.
-    if not CHALLENGE_INFO_ANY and (not reply_id or reply_id not in CHALLENGE_INFO_ALLOW):
+    if not CHALLENGE_INFO_ANY and (
+        not reply_id or reply_id not in CHALLENGE_INFO_ALLOW
+    ):
         return spec
     if not any(g in spec for g in USER_STATE_GROUPS):
         return spec
-    rows = [{"qo3PECw6": str(mid), "qdhWF7z9": ",".join(sorted(ids)), "wf5Toh4k": ""}
-            for mid, ids in sorted(State.player.cleared_challenges.items()) if ids]
+    rows = [
+        {"qo3PECw6": str(mid), "qdhWF7z9": ",".join(sorted(ids)), "wf5Toh4k": ""}
+        for mid, ids in sorted(State.player.cleared_challenges.items())
+        if ids
+    ]
     if not rows:
         return spec
     out = copy.deepcopy(spec)
@@ -1179,8 +1451,13 @@ def serve_challenge_clear_all(spec, reply_id: str | None = None):
     # identical in the client, and this is what made SW-87's fix checkable rather than merely observed.
     if reply_id and reply_id not in _CHALLENGE_INFO_LOGGED:
         _CHALLENGE_INFO_LOGGED.add(reply_id)
-        print(f"challenge-info: attached TQ5AJd2K ({len(rows)} row(s)) to {reply_id}", flush=True)
+        print(
+            f"challenge-info: attached TQ5AJd2K ({len(rows)} row(s)) to {reply_id}",
+            flush=True,
+        )
     return out
+
+
 def _set_switch_bit(container: str, index: int) -> str:
     """Set `index` in a switch container: 4 bits per hex character, MSB first inside each character."""
     k, rem = divmod(index, 4)
@@ -1189,6 +1466,8 @@ def _set_switch_bit(container: str, index: int) -> str:
         chars.append("0")
     chars[k] = "0123456789abcdef"[int(chars[k], 16) | (8 >> rem)]
     return "".join(chars)
+
+
 def _switch_container(spec, stype: str) -> str | None:
     """The container to serve for ONE switch type, from tracked state, at the width that reply already uses.
 
@@ -1215,6 +1494,8 @@ def _switch_container(spec, stype: str) -> str | None:
     for i in tracked:
         container = _set_switch_bit(container, i)
     return container
+
+
 def grant_cleared_mission(spec, mid: str | None, plaintext: str | None = None):
     """Record that `mid` was cleared (and grant its own switch) -- MISSION-END reply only.
 
@@ -1232,11 +1513,15 @@ def grant_cleared_mission(spec, mid: str | None, plaintext: str | None = None):
     waves = mission_wave_count(mid)
     if waves != 0:
         context = mission_result_from(plaintext)
-        attempt = State.player.data.get('exvius_repeat', {}).get('attempt', {})
-        if (waves is None or context['cleared'] is not True or
-                attempt.get('mid') != mid or attempt.get('status') != 'completed' or
-                attempt.get('cleared') is not True):
-            _note('mission clear withheld: no successful loaded battle for ' + mid)
+        attempt = State.player.data.get("exvius_repeat", {}).get("attempt", {})
+        if (
+            waves is None
+            or context["cleared"] is not True
+            or attempt.get("mid") != mid
+            or attempt.get("status") != "completed"
+            or attempt.get("cleared") is not True
+        ):
+            _note("mission clear withheld: no successful loaded battle for " + mid)
             return spec
     # --- the story's ESPER, when this beat is an esper beat. `player_state.story_beast_for_mission` derives it
     # from the mission's own switch list (`820<EE>100`, 19 shipped beats whose location names agree with the
@@ -1249,30 +1534,44 @@ def grant_cleared_mission(spec, mid: str | None, plaintext: str | None = None):
         rarity, level = story_beast_stats(beast)
         State.player.grant_beast(beast, rarity=rarity, level=level)
         State.state_dirty = True
-        print(f"    beast: mission {mid} cleared -> granted esper {beast} at R{rarity} L{level}", flush=True)
+        print(
+            f"    beast: mission {mid} cleared -> granted esper {beast} at R{rarity} L{level}",
+            flush=True,
+        )
     for next_rarity in (2, 3):
         awakening = story_beast_for_mission(mid, next_rarity)
         if awakening is not None and State.player.awaken_beast(awakening, next_rarity):
             from ffbe_player import score_quest_action
-            score_quest_action('46')
+
+            score_quest_action("46")
             State.state_dirty = True
-            print(f"    beast: mission {mid} cleared -> awakened esper {awakening} to R{next_rarity}", flush=True)
+            print(
+                f"    beast: mission {mid} cleared -> awakened esper {awakening} to R{next_rarity}",
+                flush=True,
+            )
     had = set(State.player.switches.get(SWITCH_TYPE_MISSION, set()))
     sw = State.player.clear_mission(mid)
     if sw is None:
         if mission_open_switch(mid):
-            _note(f"grant_cleared_mission: mission {mid} granted no type-{SWITCH_TYPE_MISSION} switch "
-                  f"(dIPkNn61={mission_open_switch(mid)!r}; the members' individual reasons are printed by "
-                  f"clear_mission)")
+            _note(
+                f"grant_cleared_mission: mission {mid} granted no type-{SWITCH_TYPE_MISSION} switch "
+                f"(dIPkNn61={mission_open_switch(mid)!r}; the members' individual reasons are printed by "
+                f"clear_mission)"
+            )
         return spec
     # A mission's `dIPkNn61` is a COMMA LIST, so diff the type's set instead of mapping the returned ids:
     # the log then names every bit this clear actually placed, and nothing claims a member it skipped.
     new = sorted(set(State.player.switches.get(SWITCH_TYPE_MISSION, set())) - had)
     if new:
         State.state_dirty = True
-        print(f"    switch: mission {mid} cleared -> granting {sw} (type {SWITCH_TYPE_MISSION} "
-              f"index {new})", flush=True)
+        print(
+            f"    switch: mission {mid} cleared -> granting {sw} (type {SWITCH_TYPE_MISSION} "
+            f"index {new})",
+            flush=True,
+        )
     return spec
+
+
 def record_pushed_switches(plaintext: str | None) -> None:
     """Accumulate the switches the CLIENT has granted to ITSELF, so our container stops erasing them.
 
@@ -1287,12 +1586,14 @@ def record_pushed_switches(plaintext: str | None) -> None:
     **wiped** it on the next sync. `update_switch_info_response.md` already established the group is
     one-directional (echoing it back is a no-op), which leaves the container as the only way to honour it.
     """
-    if not plaintext or State.player is None or State.player.mode == 'frozen':
+    if not plaintext or State.player is None or State.player.mode == "frozen":
         return
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception:  # noqa: BLE001
-        _note("record_pushed_switches: request body did not parse as JSON; client-granted switches dropped")
+        _note(
+            "record_pushed_switches: request body did not parse as JSON; client-granted switches dropped"
+        )
         return
     if not isinstance(req, dict):
         return
@@ -1301,21 +1602,26 @@ def record_pushed_switches(plaintext: str | None) -> None:
     # TownUpdateRequest::createBody (GL9 0x19890b8) uses its own node.
     # TownOut and MissionUpdate inherit it, so their earned switches must
     # survive the same replacing UserSwitchInfo response as ordinary pushes.
-    town_rows = req.get('JcxS6A8N')
+    town_rows = req.get("JcxS6A8N")
     if isinstance(town_rows, list):
         rows.extend(town_rows)
     # MissionEndRequest::createBody in GL9 also serializes earned map switches
     # into jQsE54Iz.dIPkNn61. An exploration exit can settle without a clear.
     # Preserve its story and quest switches alongside the chest receipts.
-    attempt = State.player.data.get('exvius_repeat', {}).get('attempt', {})
-    mission_rows = req.get('jQsE54Iz')
+    attempt = State.player.data.get("exvius_repeat", {}).get("attempt", {})
+    mission_rows = req.get("jQsE54Iz")
     if isinstance(mission_rows, list):
-        rows.extend(row for row in mission_rows if isinstance(row, dict)
-                    and str(row.get('qo3PECw6')) == attempt.get('mid')
-                    and attempt.get('status') == 'completed'
-                    and attempt.get('normal_rewards_recorded'))
+        rows.extend(
+            row
+            for row in mission_rows
+            if isinstance(row, dict)
+            and str(row.get("qo3PECw6")) == attempt.get("mid")
+            and attempt.get("status") == "completed"
+            and attempt.get("normal_rewards_recorded")
+        )
     from exvius_field_treasures import catalogue
-    chest_switches = {str(row['switch']) for row in catalogue().values()}
+
+    chest_switches = {str(row["switch"]) for row in catalogue().values()}
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -1327,15 +1633,24 @@ def record_pushed_switches(plaintext: str | None) -> None:
                 continue  # the following treasure transaction owns these flags
             pos = switch_position(sid)
             if not pos:
-                _note(f"record_pushed_switches: {sid} has no F_SWITCH_MST row -- cannot place its bit")
+                _note(
+                    f"record_pushed_switches: {sid} has no F_SWITCH_MST row -- cannot place its bit"
+                )
                 continue
             stype, idx = pos
             got = State.player.switches.setdefault(stype, set())
             if idx not in got:
                 got.add(idx)
                 State.state_dirty = True
-                print(f"    switch: client granted {sid} -> recorded (type {stype} index {idx})", flush=True)
+                print(
+                    f"    switch: client granted {sid} -> recorded (type {stype} index {idx})",
+                    flush=True,
+                )
+
+
 VERSION_TABLE: list = [None, {}]
+
+
 def version_table() -> dict:
     """`F_XXX` -> version, from the SHIPPED client's own persisted table.
 
@@ -1345,17 +1660,25 @@ def version_table() -> dict:
     try:
         mtime = os.path.getmtime(VERSION_TABLE_XML)
     except OSError as exc:  # noqa: BLE001
-        _note(f"version table: cannot read {VERSION_TABLE_XML} ({exc}) -- serving the reply's own rows")
+        _note(
+            f"version table: cannot read {VERSION_TABLE_XML} ({exc}) -- serving the reply's own rows"
+        )
         return {}
     if VERSION_TABLE[0] != mtime:
         with open(VERSION_TABLE_XML, encoding="utf-8") as fh:
             text = fh.read()
         rows = {}
-        for name, ver in re.findall(r'<string name="key(F_[A-Za-z0-9_]+)">(-?\d+)</string>', text):
-            if int(ver) >= 1:  # the client DROPS a row with version < 1 (mst_version_source.md SS3)
+        for name, ver in re.findall(
+            r'<string name="key(F_[A-Za-z0-9_]+)">(-?\d+)</string>', text
+        ):
+            if (
+                int(ver) >= 1
+            ):  # the client DROPS a row with version < 1 (mst_version_source.md SS3)
                 rows[name] = ver
         VERSION_TABLE[0], VERSION_TABLE[1] = mtime, rows
     return VERSION_TABLE[1]
+
+
 def serve_version_table(spec):
     """Answer `c1qYg84Q` with the WHOLE per-table table, not only the handful we hand-authored.
 
@@ -1385,6 +1708,7 @@ def serve_version_table(spec):
     # The Farplane Captain's menu is worked out here, once per login (captain_menu.py), before the bumps.
     try:
         import captain_menu
+
         captain_menu.refresh()
     except Exception as exc:  # noqa: BLE001 -- the phone keeps the menu it has
         _note(f"captain menu: not refreshed ({exc!r})")
@@ -1394,16 +1718,30 @@ def serve_version_table(spec):
         if missing:
             # An unregistered name is inert, so this is a warning rather than a failure -- but it would also
             # be silent, and a silent no-op here looks exactly like the bug being fixed.
-            _note(f"version table: FORCE_TABLE_VERSIONS names {missing}, which the client has NOT registered "
-                  f"(not in {VERSION_TABLE_XML}) -- the row is inert")
-    spec = dict(spec)  # never rewrite the loaded payload -- else the note below drifts on the 2nd request
+            _note(
+                f"version table: FORCE_TABLE_VERSIONS names {missing}, which the client has NOT registered "
+                f"(not in {VERSION_TABLE_XML}) -- the row is inert"
+            )
+    spec = dict(
+        spec
+    )  # never rewrite the loaded payload -- else the note below drifts on the 2nd request
     spec["c1qYg84Q"] = rows
-    sacrifice = next((r.get("wM9AfX6I") for r in rows if r.get("a4hXTIm0") == "F_SACRIFICE_MST"), None)
-    print(f"CONVERT-TABLE advertised F_SACRIFICE_MST version {sacrifice} (Ver{sacrifice}_w5JFGPh3.dat)"
-          if sacrifice else "CONVERT-TABLE F_SACRIFICE_MST is NOT in the version list", flush=True)
-    _note(f"version table: {len(authored)} authored + {len(added)} from {VERSION_TABLE_XML} "
-          f"= {len(rows)} rows" + (f"; forced {forced}" if forced else "")
-          + (f"; every table advertised at +{offset}" if offset else ""))
+    sacrifice = next(
+        (r.get("wM9AfX6I") for r in rows if r.get("a4hXTIm0") == "F_SACRIFICE_MST"),
+        None,
+    )
+    print(
+        f"CONVERT-TABLE advertised F_SACRIFICE_MST version {sacrifice} (Ver{sacrifice}_w5JFGPh3.dat)"
+        if sacrifice
+        else "CONVERT-TABLE F_SACRIFICE_MST is NOT in the version list",
+        flush=True,
+    )
+    _note(
+        f"version table: {len(authored)} authored + {len(added)} from {VERSION_TABLE_XML} "
+        f"= {len(rows)} rows"
+        + (f"; forced {forced}" if forced else "")
+        + (f"; every table advertised at +{offset}" if offset else "")
+    )
     return spec
 
 
@@ -1411,13 +1749,20 @@ def _advertised_rows(authored: list):
     """(rows, added, forced, offset): the version list as the Initialize reply carries it, from the rows its
     payload authors. No side effects, so it can also be asked between logins (`advertised_version`)."""
     have = {r.get("a4hXTIm0") for r in authored}
-    added = [{"a4hXTIm0": n, "wM9AfX6I": v}
-             for n, v in sorted(version_table().items()) if n not in have]
+    added = [
+        {"a4hXTIm0": n, "wM9AfX6I": v}
+        for n, v in sorted(version_table().items())
+        if n not in have
+    ]
     rows = authored + added
     forced = _forced_table_versions()
     if forced:
-        rows = [dict(r, wM9AfX6I=forced[r["a4hXTIm0"]]) if r.get("a4hXTIm0") in forced else r
-                for r in rows]
+        rows = [
+            dict(r, wM9AfX6I=forced[r["a4hXTIm0"]])
+            if r.get("a4hXTIm0") in forced
+            else r
+            for r in rows
+        ]
     offset = table_version_offset()
     if offset:
         # A stock client (the iPhone app) arrives with tables of its own, from its app bundle or an old
@@ -1425,30 +1770,45 @@ def _advertised_rows(authored: list):
         # copies with ours fails at load (MST_LOAD_FAILURE). Advertise every table above anything it can
         # hold, so it replaces all of them with this server's set; `_cdn_fetch` maps the inflated
         # `Ver<N>` file name back to the real file. Stable across launches, so it downloads once.
-        rows = [dict(r, wM9AfX6I=str(int(r["wM9AfX6I"]) + offset))
-                if str(r.get("a4hXTIm0", "")).startswith("F_") and r.get("a4hXTIm0") not in GLOBAL_VERSION_ROWS
-                and str(r.get("wM9AfX6I", "")).isdigit() else r
-                for r in rows]
+        rows = [
+            dict(r, wM9AfX6I=str(int(r["wM9AfX6I"]) + offset))
+            if str(r.get("a4hXTIm0", "")).startswith("F_")
+            and r.get("a4hXTIm0") not in GLOBAL_VERSION_ROWS
+            and str(r.get("wM9AfX6I", "")).isdigit()
+            else r
+            for r in rows
+        ]
     import ios_tables
+
     bumps = ios_tables.version_bumps()
     if bumps:
-        rows = [dict(r, wM9AfX6I=str(int(r["wM9AfX6I"]) + bumps[r.get("a4hXTIm0")]))
-                if r.get("a4hXTIm0") in bumps and str(r.get("wM9AfX6I", "")).isdigit() else r
-                for r in rows]
+        rows = [
+            dict(r, wM9AfX6I=str(int(r["wM9AfX6I"]) + bumps[r.get("a4hXTIm0")]))
+            if r.get("a4hXTIm0") in bumps and str(r.get("wM9AfX6I", "")).isdigit()
+            else r
+            for r in rows
+        ]
     return rows, added, forced, offset
 
 
 def advertised_version(name: str):
     """The version the Initialize reply would give table `name` right now, or None (the table isn't listed)."""
     payload = State.replies.get("75fYdNxq") if isinstance(State.replies, dict) else None
-    authored = [r for r in ((payload or {}).get("c1qYg84Q") or []) if isinstance(r, dict)] \
-        if isinstance(payload, dict) else []
+    authored = (
+        [r for r in ((payload or {}).get("c1qYg84Q") or []) if isinstance(r, dict)]
+        if isinstance(payload, dict)
+        else []
+    )
     rows = _advertised_rows(authored)[0]
-    return next((str(r.get("wM9AfX6I")) for r in rows if r.get("a4hXTIm0") == name), None)
+    return next(
+        (str(r.get("wM9AfX6I")) for r in rows if r.get("a4hXTIm0") == name), None
+    )
 
 
 # The rows that are not per-table versions: the app build and the two global counters.
-GLOBAL_VERSION_ROWS = frozenset({"F_APP_VERSION_IOS", "F_APP_VERSION_AND", "F_RSC_VERSION", "F_MST_VERSION"})
+GLOBAL_VERSION_ROWS = frozenset(
+    {"F_APP_VERSION_IOS", "F_APP_VERSION_AND", "F_RSC_VERSION", "F_MST_VERSION"}
+)
 
 
 def table_version_offset() -> int:
@@ -1470,5 +1830,7 @@ def _forced_table_versions() -> dict:
         if name and ver.isdigit() and int(ver) >= 1:
             out[name] = ver
         elif name:
-            _note(f"version table: FORCE_TABLE_VERSIONS entry {part!r} is not NAME=<int> -- ignored")
+            _note(
+                f"version table: FORCE_TABLE_VERSIONS entry {part!r} is not NAME=<int> -- ignored"
+            )
     return out

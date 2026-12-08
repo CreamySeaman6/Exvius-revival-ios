@@ -1,0 +1,520 @@
+{
+ "_provenance": "Eternal Radiance Elena: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline-beta, data r40/r41 over r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Eternal Radiance Elena",
+ "units": [
+  "401014827",
+  "401014837"
+ ],
+ "tables": {
+  "F_ICON_MST": {
+   "key": "0HUPxDf1",
+   "rows": [
+    {
+     "0HUPxDf1": "360003100",
+     "G4L0YIB2": "Sapphire of the Warlord Who Claims Demonic Ancestry",
+     "qtkvrS60": "item_1040833.png"
+    }
+   ]
+  },
+  "F_ITEM_EXPLAIN_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360003100",
+     "T7aEx3Mj": "特定のNeo Visionをいっそう高次元の存在に引き上げる宝珠",
+     "VC9F3eJn": "特定のNeo Visionをいっそう高次元の存在に引き上げる、蒼き光をたたえた宝珠。使用することで、そのNeo Visionに大いなる力を与え、さらなる覚醒へと誘える。"
+    }
+   ]
+  },
+  "F_ITEM_MST": {
+   "key": "tL6G9egd",
+   "rows": [
+    {
+     "tL6G9egd": "360003100",
+     "G4L0YIB2": "Sapphire of the Warlord Who Claims Demonic Ancestry",
+     "52KBR9qV": "8",
+     "Z0EN6jSh": "4567",
+     "H27Vr9UD": "3",
+     "2odVXyT8": "0",
+     "pv9q8khF": "0,0,0,0,0,0",
+     "a4hXTIm0": "0",
+     "oPD4yL58": "0",
+     "u2I6pR9T": "",
+     "2kq0BpnD": "",
+     "PI18xnkD": "",
+     "Ha9G5sCS": "",
+     "s98Ku6GP": "",
+     "T9HbA3g6": "",
+     "9J6uRe8f": "99999",
+     "DnCP52Jk": "0",
+     "m23vY65S": "0",
+     "AegvG91P": "0,0",
+     "E61qF5Lp": "0",
+     "bz6RS3pI": "0",
+     "0HUPxDf1": "360000000",
+     "A86KwrGh": "1",
+     "QLfe23bu": "4567",
+     "6ZEyK95f": ""
+    }
+   ]
+  },
+  "F_LIMITBURST_LV_MST": {
+   "key": null,
+   "rows": [
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014807",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "0,0,0,0,0,0@0,0,1016,5000,100,5,100,1,4,1,401014807,0@75,4,1,1@75,4,1,1@4&75,5&75,8&75,-1,-1,-1,1,4,1@35000,2,4,300,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "41",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "42",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "43",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "44",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "45",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "46",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "47",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "48",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "49",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    },
+    {
+     "PR2HIc71": "401014817",
+     "7wV3QZ80": "50",
+     "7LIoPpG9": "6000",
+     "Ha9G5sCS": "3,35,35,1,4,1@39500,2,4,125,5,100,1",
+     "T3Zcf40Q": "35500"
+    }
+   ]
+  },
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "401014827",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "728,42,27,34,28,86",
+     "KCk8u0am": "20:310001070:50,20:293000100:1",
+     "q4mpoKz2": "",
+     "dX6cor8j": "27:401006901:1:100:1,27:900020101:3:100:1"
+    },
+    {
+     "JPW8Vs40": "401014827",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "560,32,21,26,22,66",
+     "KCk8u0am": "20:310001070:100,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "10:906000103:1:100:1:0:0:0:1401014807,27:900020101:5:100:1,23:110260:1:100"
+    },
+    {
+     "JPW8Vs40": "401014827",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "392,22,15,18,15,46",
+     "KCk8u0am": "20:310001070:200,20:293000100:2",
+     "q4mpoKz2": "",
+     "dX6cor8j": "27:401007501:1:100:1,27:900020101:7:100:1"
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "401014827",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001070:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001070:3:1,20:310001070:2:19,20:310001070:1:80"
+    },
+    {
+     "woghJa61": "401014837",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "20:310001070:50,20:293000100:1",
+     "q1PJQ3eE": "",
+     "MXuR3e9H": "20:310001070:3:1,20:310001070:2:19,20:310001070:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014807",
+     "t74crqAL": "401014827",
+     "7UR4J2SE": "3000000",
+     "KCk8u0am": "20:360003100:300",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_EXPLAIN_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014827",
+     "fYhnz5N9": "The protagonist of a graphic novel well-known throughout Paladia, and the Warrior of the Azure Crystal who vanquishes evil by bathing the world in light. After joining forces with Yoshikiri, the warrior chosen by the Golden Crystal, they set off on a journey to stop the Dark Crystal and its powers. Yoshikiri has taken to calling her \"Sis,\" but Elena doesn't seem to mind this type of playful behavior.",
+     "J5QKLzW7": "Our Crystals shall vanquish the darkness and bring back the light to this world.",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "Looks like the Azure Crystal has gained new powers. I'm counting on you, Partner.",
+     "Q1d8m7yt": "You're quite the lively one, aren't you? Regardless, I'm glad to call you my friend. Looking forward to more adventures together.",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    },
+    {
+     "3HriTp6B": "401014837",
+     "fYhnz5N9": "The protagonist of a graphic novel well-known throughout Paladia, and the Warrior of the Azure Crystal who vanquishes evil by bathing the world in light. After joining forces with Yoshikiri, the warrior chosen by the Golden Crystal, they set off on a journey to stop the Dark Crystal and its powers. Yoshikiri has taken to calling her \"Sis,\" but Elena doesn't seem to mind this type of playful behavior.",
+     "J5QKLzW7": "Our Crystals shall vanquish the darkness and bring back the light to this world.",
+     "SAh4cnW2": "",
+     "BGWpF0i2": "Looks like the Azure Crystal has gained new powers. I'm counting on you, Partner.",
+     "Q1d8m7yt": "You're quite the lively one, aren't you? Regardless, I'm glad to call you my friend. Looking forward to more adventures together.",
+     "ShTbN3q9": "",
+     "q4mpoKz2": ""
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "401014827",
+     "G4L0YIB2": "Eternal Radiance Elena",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "2",
+     "a9qg8vnP": "5",
+     "woghJa61": "401014807",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8470",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "3,30,31,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1833,5554,900,450",
+     "L0MX7edB": "125,378,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "68,205,65,32",
+     "Y9H6TWnv": "62,189,65,32",
+     "sa8Ewx3H": "77,234,65,32",
+     "hn42BL3Q": "0,50,0,0,0,0,50,50",
+     "D9Nb7jgd": "0,100,0,0,0,100,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "9,0,9,0",
+     "PR2HIc71": "401014807",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:1500000229:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000742:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401014827",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8470",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "175:0,50:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "50:40:2:2-90:60:3:2",
+     "5A8SmwyC": "46:1903045:1",
+     "DjNRx0d6": "6",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000002,20000002,20000004,30011001,40000018,90000001,90000003,40000031,40000026,40000032,40000028",
+     "IWv3u1xX": "9049",
+     "27GkYdEu": "2,4",
+     "b42ICFMc": "2:9:150",
+     "7KYufEd5": "75:95:65:110",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000004"
+    },
+    {
+     "3HriTp6B": "401014837",
+     "G4L0YIB2": "Eternal Radiance Elena BS",
+     "cnLF6Cz1": "",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "2",
+     "a9qg8vnP": "5",
+     "woghJa61": "401014817",
+     "taQ69cIx": "11001",
+     "Z0EN6jSh": "8471",
+     "aU3o2D4t": "130",
+     "0W7g6YXS": "40",
+     "uk6Wh8mw": "7",
+     "yY7U9TsP": "3,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "5",
+     "em5hx4FX": "1805,5469,900,450",
+     "L0MX7edB": "130,393,150,75",
+     "o7Ynu1XP": "155,470,65,32",
+     "6tyb58Kc": "66,201,65,32",
+     "Y9H6TWnv": "68,207,65,32",
+     "sa8Ewx3H": "72,217,65,32",
+     "hn42BL3Q": "0,50,0,0,0,0,50,50",
+     "D9Nb7jgd": "0,100,0,0,0,100,0,100",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "9,0,9,0",
+     "PR2HIc71": "401014817",
+     "ENwn42DV": "50",
+     "rUnq35N9": "0",
+     "9mu4boy7": "22:1500000229:1:1000:10:30:50",
+     "C74EmZ1I": "21:1100000742:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "401014827",
+     "rZhG3M4b": "32",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "8471",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "75:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "35:30:2:1-65:30:2:1-110:40:3:1",
+     "5A8SmwyC": "15:1903046:1",
+     "DjNRx0d6": "4",
+     "p7esQ2y3": "0",
+     "GPUkhv72": "10000002,20000002,30011001,40000018,90000001,90000003,40000031,40000026,40000032,40000028",
+     "IWv3u1xX": "9049",
+     "27GkYdEu": "2",
+     "b42ICFMc": "2:9:150",
+     "7KYufEd5": "75:95:65:110",
+     "w04FtZqB": "0:-20",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "0",
+     "k9GFaWm1": "0",
+     "5Mgpv8hJ": "2",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "190000004"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_190000004": [
+    "Boost ATK, DEF, MAG, and SPR by 300% for Clash of Wills category units, or boost ATK, DEF, MAG, and SPR by 750% for Clash of Wills category units in morale battles",
+    "Boost ATK, DEF, MAG, and SPR by 300% for Clash of Wills category units, or boost ATK, DEF, MAG, and SPR by 750% for Clash of Wills category units in morale battles"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_360003100": [
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening.",
+    "A crystal imbued with azure light that elevates a specific Neo Vision to a higher-dimensional entity. Upon use, it grants immense power to the Neo Vision, potentially leading to further awakening."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_360003100": [
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+    "A pearl with the ability to awaken specific Neo Visions to a new dimension of power."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_360003100": [
+    "Sapphire of the Warlord Who Claims Demonic Ancestry",
+    "Sapphire of the Warlord Who Claims Demonic Ancestry"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_401014827_1": [
+    "Allow me to show you this newfound strength.",
+    "Allow me to show you this newfound strength."
+   ],
+   "MST_NV_CLASS_UP_401014827_2": [
+    "Until now, my only companion was my blade.<br>But having comrades... is not so bad.",
+    "Until now, my only companion was my blade.<br>But having comrades... is not so bad."
+   ],
+   "MST_NV_CLASS_UP_401014827_3": [
+    "Now, I walk with the Crystal...<br>We've still got plenty of work to do, Partner.",
+    "Now, I walk with the Crystal...<br>We've still got plenty of work to do, Partner."
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_401014827": [
+    "Eternal Radiance Elena",
+    "Eternal Radiance Elena"
+   ],
+   "MST_UNIT_NAME_401014837": [
+    "Eternal Radiance Elena",
+    "Eternal Radiance Elena"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401014827": [
+    "Warrior of the Azure Crystal and protagonist of \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. In order to destroy the Dark Crystal, she was granted a new power by the Azure Crystal, and she fights together with her comrades as her legend continues.",
+    "Warrior of the Azure Crystal and protagonist of \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. In order to destroy the Dark Crystal, she was granted a new power by the Azure Crystal, and she fights together with her comrades as her legend continues."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_401014837": [
+    "Warrior of the Azure Crystal and protagonist of \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. In order to destroy the Dark Crystal, she was granted a new power by the Azure Crystal, and she fights together with her comrades as her legend continues.",
+    "Warrior of the Azure Crystal and protagonist of \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. In order to destroy the Dark Crystal, she was granted a new power by the Azure Crystal, and she fights together with her comrades as her legend continues."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_401014827": [
+    "<blank>",
+    "<blank>"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_401014837": [
+    "<blank>",
+    "<blank>"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_401014827": [
+    "I want to protect as many people as I can. It's for that reason I obtained this new power.",
+    "I want to protect as many people as I can. It's for that reason I obtained this new power."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_401014837": [
+    "I want to protect as many people as I can. It's for that reason I obtained this new power.",
+    "I want to protect as many people as I can. It's for that reason I obtained this new power."
+   ]
+  }
+ }
+}

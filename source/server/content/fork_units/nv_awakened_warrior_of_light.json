@@ -1,0 +1,865 @@
+{
+ "_provenance": "Awakened Warrior of Light NV: rows and English text from the Exvius Offline fork's game data (github.com/Elvlin/exvius-offline, data r36/r39), built by ios-server/devtools/fork_units_build.py (local change 2026-11-30). Served by fork_units.py.",
+ "label": "Awakened Warrior of Light NV",
+ "units": [
+  "201000417",
+  "201000427"
+ ],
+ "tables": {
+  "F_NV_EX_CLASS_UP_MST": {
+   "key": null,
+   "rows": [
+    {
+     "JPW8Vs40": "201000417",
+     "f8vk4JrD": "1",
+     "7UR4J2SE": "250000",
+     "3X2V5mxS": "746,42,29,38,26,34",
+     "KCk8u0am": "20:250022700:50,20:293000200:2",
+     "q4mpoKz2": "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "201000417",
+     "f8vk4JrD": "2",
+     "7UR4J2SE": "500000",
+     "3X2V5mxS": "574,32,22,29,20,26",
+     "KCk8u0am": "20:250022700:75,20:293000200:3",
+     "q4mpoKz2": "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+     "dX6cor8j": ""
+    },
+    {
+     "JPW8Vs40": "201000417",
+     "f8vk4JrD": "3",
+     "7UR4J2SE": "750000",
+     "3X2V5mxS": "402,23,15,21,14,18",
+     "KCk8u0am": "20:250022700:100,20:293000200:3,20:293000100:1",
+     "q4mpoKz2": "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+     "dX6cor8j": ""
+    }
+   ]
+  },
+  "F_SACRIFICE_MST": {
+   "key": "woghJa61",
+   "rows": [
+    {
+     "woghJa61": "201000417",
+     "jBVop84T": "7",
+     "tL6G9egd": "0",
+     "1swM3H4T": "",
+     "q1PJQ3eE": "20:250022700:50,20:293000200:4",
+     "MXuR3e9H": "20:250022700:3:1,20:250022700:2:19,20:250022700:1:80"
+    }
+   ]
+  },
+  "F_UNIT_CLASS_UP_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "201000407",
+     "t74crqAL": "201000417",
+     "7UR4J2SE": "250000",
+     "KCk8u0am": "20:250022700:25,20:293000200:1",
+     "9kzo8vjW": "null"
+    }
+   ]
+  },
+  "F_UNIT_MST": {
+   "key": "3HriTp6B",
+   "rows": [
+    {
+     "3HriTp6B": "201000417",
+     "G4L0YIB2": "Awakened Warrior of Light",
+     "cnLF6Cz1": "Awakened Warrior of Light",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "201000405",
+     "taQ69cIx": "10001",
+     "Z0EN6jSh": "2538",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,2,3,4,5,6,7,8,9,10,15,16,30,31,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1893,5736,900,450",
+     "L0MX7edB": "107,324,150,75",
+     "o7Ynu1XP": "72,219,65,32",
+     "6tyb58Kc": "96,292,65,32",
+     "Y9H6TWnv": "65,197,65,32",
+     "sa8Ewx3H": "86,260,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,100,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,6,0",
+     "PR2HIc71": "201000417",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:302009000:1:1000:10:30:50",
+     "C74EmZ1I": "21:402003900:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "201000417",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "0",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3019",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "22:20:3:2-35:20:3:2-66:20:3:2-90:20:3:2-137:20:3:2",
+     "5A8SmwyC": "20:1000290:1&33:1000290:1&64:1000290:1&88:1000290:1&135:1000290:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "201000405",
+     "GPUkhv72": "10000007,20000003,20000006,30010001,40000018,40000026,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "3,6",
+     "b42ICFMc": "-5:22:150",
+     "7KYufEd5": "83:99:84:136",
+     "w04FtZqB": "-7:-17",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000227"
+    },
+    {
+     "3HriTp6B": "201000427",
+     "G4L0YIB2": "Awakened Warrior of Light",
+     "cnLF6Cz1": "Awakened Warrior of Light",
+     "9fW0TePj": "7",
+     "UbSL8C7i": "1",
+     "a9qg8vnP": "5",
+     "woghJa61": "201000427",
+     "taQ69cIx": "10001",
+     "Z0EN6jSh": "2538",
+     "aU3o2D4t": "120",
+     "0W7g6YXS": "30",
+     "uk6Wh8mw": "4",
+     "yY7U9TsP": "1,2,3,4,5,6,7,8,9,10,15,16,30,31,40,41,50,51,52,53,60",
+     "wSB84Usi": "1",
+     "2odVXyT8": "0",
+     "Fzmtn2Q5": "1",
+     "19ykfMgL": "4",
+     "em5hx4FX": "1893,5736,900,450",
+     "L0MX7edB": "107,324,150,75",
+     "o7Ynu1XP": "72,219,65,32",
+     "6tyb58Kc": "96,292,65,32",
+     "Y9H6TWnv": "65,197,65,32",
+     "sa8Ewx3H": "86,260,65,32",
+     "hn42BL3Q": "0,0,0,0,0,0,100,0",
+     "D9Nb7jgd": "0,0,0,0,0,0,0,0",
+     "f67khsQZ": "0",
+     "Q1qLbx93": "0",
+     "zPu2iUK8": "0",
+     "Y9Vz8WNH": "0",
+     "5VtY0SIU": "8,0,6,0",
+     "PR2HIc71": "201000427",
+     "ENwn42DV": "40",
+     "rUnq35N9": "0",
+     "9mu4boy7": "21:302009000:1:1000:10:30:50",
+     "C74EmZ1I": "21:402003900:1:1000:0:0:1000",
+     "hr2noe4M": "1",
+     "JPW8Vs40": "201000417",
+     "rZhG3M4b": "38",
+     "I3SKJ4q0": "1",
+     "5giCMUd2": "0",
+     "A86KwrGh": "1",
+     "QLfe23bu": "3020",
+     "H4zD2IQ5": "0",
+     "rtw4F6hn": "1",
+     "rB70Ls63": "5",
+     "LBye01Wi": "80:0,0:0",
+     "1AXeT8Hg": "1",
+     "a9DvZ70c": "22:20:3:2-35:20:3:2-66:20:3:2-90:20:3:2-137:20:3:2",
+     "5A8SmwyC": "20:1000290:1&33:1000290:1&64:1000290:1&88:1000290:1&135:1000290:1",
+     "DjNRx0d6": "3",
+     "p7esQ2y3": "201000405",
+     "GPUkhv72": "10000007,20000003,20000006,30010001,40000018,40000026,40000028,40000031,40000033",
+     "IWv3u1xX": "1",
+     "27GkYdEu": "3,6",
+     "b42ICFMc": "-5:22:150",
+     "7KYufEd5": "83:99:84:136",
+     "w04FtZqB": "-7:-17",
+     "u18nfD7p": "0",
+     "0W93YZvw": "0",
+     "Y2X8d5R7": "0,0,0,0,0,0",
+     "N85uJT1d": "6000",
+     "1Rf2VDoI": "0",
+     "Q1RJvK7r": "1",
+     "k9GFaWm1": "1",
+     "5Mgpv8hJ": "1",
+     "Ew8e6BAc": "0",
+     "Uv6Rj1b0": "10000227"
+    }
+   ]
+  },
+  "F_UNIT_SERIES_LV_ACQUIRE_MST": {
+   "key": null,
+   "rows": [
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231328",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "103400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "11",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231318",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "25",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231327",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "34",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231315",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "50",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "101060",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "62",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231311",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "71",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231330",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "80",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231319",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "8",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231312",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "16",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231332",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "23",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231313",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "30",
+     "i6kc1jN0": "10290",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "38",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231310",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "47",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231329",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "52",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231316",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "61",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231331",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "69",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231314",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "77",
+     "i6kc1jN0": "10210",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "82",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231317",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "93",
+     "i6kc1jN0": "10180",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "100",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231320",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "101",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231334,231323,230407",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "105",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231325,231324",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "110",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231322,231333",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "115",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "100140",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "120",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "231335",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1297170,1297180",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1297000,1297005,1297010,1297060,1297110,1297160",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,209530",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108130,108116,108119,108124,108100,108103",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300,231321",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30320",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000427",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "10170",
+     "1Zsh27mS": "231326,100740,800126,800127",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "30320",
+     "1Zsh27mS": "",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "103400",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "3",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1297170,1297180",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "1297000,1297005,1297010,1297060,1297110,1297160",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "239080,209530",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "108130,108116,108119,108124,108100,108103",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    },
+    {
+     "woghJa61": "201000405",
+     "2EusAP6T": "0",
+     "7wV3QZ80": "1",
+     "i6kc1jN0": "",
+     "1Zsh27mS": "150300,231321",
+     "eAM5B1qt": "",
+     "5Mgpv8hJ": "1",
+     "f8vk4JrD": "0",
+     "59kRbpKz": "0"
+    }
+   ]
+  },
+  "F_UNIT_SUB_CATEGORY_MST": {
+   "key": "SVT5aU9n",
+   "rows": [
+    {
+     "G4L0YIB2": "剣の道を征く者",
+     "SVT5aU9n": "40000033",
+     "Z0EN6jSh": "10020020",
+     "zF6QIY2r": "20"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "F_TEXT_ABILITY_EXPLAIN_SHORT": {
+   "MST_ABILITY_SHORTDESCRIPTION_1297000": [
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge",
+    "[Normal Attack]<br>Deal physical damage to one enemy and fill own LB gauge"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297005": [
+    "【Chain】<br>Specific abilities: 3 times",
+    "【Chain】<br>Specific abilities: 3 times"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297010": [
+    "Deal light physical damage and reduce light resistance for one enemy",
+    "Deal light physical damage and reduce light resistance for one enemy"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297060": [
+    "Deal light physical damage and reduce light resistance for one enemy",
+    "Deal light physical damage and reduce light resistance for one enemy"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297110": [
+    "Deal physical damage to all enemies",
+    "Deal physical damage to all enemies"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297160": [
+    "[Usable once every 5 turns]<br>Light damage up<br>+DEF up<br>+LB damage up<br>+Specific LB's power up",
+    "[Usable once every 5 turns]<br>Light damage up<br>+DEF up<br>+LB damage up<br>+Specific LB's power up"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297170": [
+    "LB Damage Up: 100%<br>[When equipping 1 weapon]<br>equipment DEF Up: 200%",
+    "LB Damage Up: 100%<br>[When equipping 1 weapon]<br>equipment DEF Up: 200%"
+   ],
+   "MST_ABILITY_SHORTDESCRIPTION_1297180": [
+    "HP Recovery Up: 50%<br>ATK Up: 100%",
+    "HP Recovery Up: 50%<br>ATK Up: 100%"
+   ]
+  },
+  "F_TEXT_ABILITY_NAME": {
+   "MST_ABILITY_NAME_1297000": [
+    "Attack",
+    "Attack"
+   ],
+   "MST_ABILITY_NAME_1297005": [
+    "THoly War Skill",
+    "THoly War Skill"
+   ],
+   "MST_ABILITY_NAME_1297010": [
+    "Radiant Rush",
+    "Radiant Rush"
+   ],
+   "MST_ABILITY_NAME_1297060": [
+    "Radiant Thrust",
+    "Radiant Thrust"
+   ],
+   "MST_ABILITY_NAME_1297110": [
+    "Noble Saber",
+    "Noble Saber"
+   ],
+   "MST_ABILITY_NAME_1297160": [
+    "Guiding Light",
+    "Guiding Light"
+   ],
+   "MST_ABILITY_NAME_1297170": [
+    "Face Your Fears",
+    "Face Your Fears"
+   ],
+   "MST_ABILITY_NAME_1297180": [
+    "Protector's Style",
+    "Protector's Style"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_DES": {
+   "MST_LIMITBURST_DESCRIPTION_201000417": [
+    "Increase defense for all allies<br>Deal physical damage to all enemies<br>Grant HP Barrier to all Allies<br>Reduce Damage Received",
+    "Increase defense for all allies<br>Deal physical damage to all enemies<br>Grant HP Barrier to all Allies<br>Reduce Damage Received"
+   ],
+   "MST_LIMITBURST_DESCRIPTION_201000427": [
+    "Increase defense for all allies<br>Deal physical damage to all enemies<br>Grant HP Barrier to all Allies<br>Reduce Damage Received",
+    "Increase defense for all allies<br>Deal physical damage to all enemies<br>Grant HP Barrier to all Allies<br>Reduce Damage Received"
+   ]
+  },
+  "F_TEXT_LIMIT_BURST_NAME": {
+   "MST_LIMITBURST_NAME_201000417": [
+    "Crystal Braver",
+    "Crystal Braver"
+   ],
+   "MST_LIMITBURST_NAME_201000427": [
+    "True Crystal Braver",
+    "True Crystal Braver"
+   ]
+  },
+  "F_TEXT_NV_UNIT_CLASS_UP": {
+   "MST_NV_CLASS_UP_201000417_1": [
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!"
+   ],
+   "MST_NV_CLASS_UP_201000417_2": [
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!"
+   ],
+   "MST_NV_CLASS_UP_201000417_3": [
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!"
+   ]
+  },
+  "F_TEXT_UNITS_NAME": {
+   "MST_UNIT_NAME_201000417": [
+    "Awakened Warrior of Light",
+    "Awakened Warrior of Light"
+   ],
+   "MST_UNIT_NAME_201000427": [
+    "Awakened Warrior of Light",
+    "Awakened Warrior of Light"
+   ]
+  },
+  "F_TEXT_UNIT_AFFINITY": {
+   "MST_UNIT_EXPLAIN_AFFINITY_201000417": [
+    "As long as you do not lose your light,<br>I will keep fighting at your side.<br>Move forward without hesitation!",
+    "As long as you do not lose your light,<br>I will keep fighting at your side.<br>Move forward without hesitation!"
+   ],
+   "MST_UNIT_EXPLAIN_AFFINITY_201000427": [
+    "As long as you do not lose your light,<br>I will keep fighting at your side.<br>Move forward without hesitation!",
+    "As long as you do not lose your light,<br>I will keep fighting at your side.<br>Move forward without hesitation!"
+   ]
+  },
+  "F_TEXT_UNIT_DESCRIPTION": {
+   "MST_UNIT_EXPLAIN_DESCRIPTION_201000417": [
+    "A figure from a tale of the Warriors of Light told in another world. One of the legendary warriors blessed by the crystals who fight against darkness. While traveling to restore his crystal's radiance, he learns of Chaos, a being intent on shrouding the world in darkness. After defeating the four fiends of earth, fire, water, and wind created by Chaos, the warriors travel two thousand years into the past to confront the foe behind it all.",
+    "A figure from a tale of the Warriors of Light told in another world. One of the legendary warriors blessed by the crystals who fight against darkness. While traveling to restore his crystal's radiance, he learns of Chaos, a being intent on shrouding the world in darkness. After defeating the four fiends of earth, fire, water, and wind created by Chaos, the warriors travel two thousand years into the past to confront the foe behind it all."
+   ],
+   "MST_UNIT_EXPLAIN_DESCRIPTION_201000427": [
+    "A figure from a tale of the Warriors of Light told in another world. One of the legendary warriors blessed by the crystals who fight against darkness. While traveling to restore his crystal's radiance, he learns of Chaos, a being intent on shrouding the world in darkness. After defeating the four fiends of earth, fire, water, and wind created by Chaos, the warriors travel two thousand years into the past to confront the foe behind it all.",
+    "A figure from a tale of the Warriors of Light told in another world. One of the legendary warriors blessed by the crystals who fight against darkness. While traveling to restore his crystal's radiance, he learns of Chaos, a being intent on shrouding the world in darkness. After defeating the four fiends of earth, fire, water, and wind created by Chaos, the warriors travel two thousand years into the past to confront the foe behind it all."
+   ]
+  },
+  "F_TEXT_UNIT_EVO": {
+   "MST_UNIT_EXPLAIN_EVOLUTION_201000417": [
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!"
+   ],
+   "MST_UNIT_EXPLAIN_EVOLUTION_201000427": [
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!",
+    "This light will guide me to greater heights!<br>The power to destroy darkness is in my hands!"
+   ]
+  },
+  "F_TEXT_UNIT_FUSION": {
+   "MST_UNIT_EXPLAIN_FUSION_201000417": [
+    "As long as there's light, I will fight!<br>Whatever obstacles may lie ahead,<br>I'll ne'er stop, until I'm dead!",
+    "As long as there's light, I will fight!<br>Whatever obstacles may lie ahead,<br>I'll ne'er stop, until I'm dead!"
+   ],
+   "MST_UNIT_EXPLAIN_FUSION_201000427": [
+    "As long as there's light, I will fight!<br>Whatever obstacles may lie ahead,<br>I'll ne'er stop, until I'm dead!",
+    "As long as there's light, I will fight!<br>Whatever obstacles may lie ahead,<br>I'll ne'er stop, until I'm dead!"
+   ]
+  },
+  "F_TEXT_UNIT_SUB_CATEGORY_NAME": {
+   "MST_UNIT_SUB_CATEGORY_NAME_40000033": [
+    "Those Who Walk the Sword's Path",
+    "Those Who Walk the Sword's Path"
+   ]
+  },
+  "F_TEXT_UNIT_SUMMON": {
+   "MST_UNIT_EXPLAIN_SUMMON_201000417": [
+    "I have no name or memories.<br>However, I have the will to move forward.<br>Let us cut a path forward.",
+    "I have no name or memories.<br>However, I have the will to move forward.<br>Let us cut a path forward."
+   ],
+   "MST_UNIT_EXPLAIN_SUMMON_201000427": [
+    "I have no name or memories.<br>However, I have the will to move forward.<br>Let us cut a path forward.",
+    "I have no name or memories.<br>However, I have the will to move forward.<br>Let us cut a path forward."
+   ]
+  },
+  "F_TEXT_ITEM_NAME": {
+   "MST_ITEM_NAME_250022700": [
+    "Light Warrior Fragments",
+    "Light Warrior Fragments"
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_SHORT": {
+   "MST_ITEM_SHORTDESCRIPTION_250022700": [
+    "A fragment with the power to awaken specific Neo Visions.",
+    "A fragment with the power to awaken specific Neo Visions."
+   ]
+  },
+  "F_TEXT_ITEM_EXPLAIN_LONG": {
+   "MST_ITEM_LONGDESCRIPTION_250022700": [
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget.",
+    "A crystal shard to awaken a specific Neo Vision. By using this fragment along with a special gem in the Neo Vision, its effects can be triggered. This shard contains memories of battles that heroes will never forget."
+   ]
+  }
+ }
+}

@@ -102,6 +102,82 @@ def ensure(feature, dungeon):
     return event
 
 
+def renew(player, f, did):
+    """Start the season over when its turn in the Clash rotation came back (ranked_rotation.py).
+
+    Fortuna rewards picked in the earlier run but never collected are mailed first (once)."""
+    import ranked_rotation
+
+    area = str(missions(did)[0]['uv60hgDW'])
+    if f.get('active') or not ranked_rotation.stale(f, area):
+        ranked_rotation.renew(f, area)   # stamps the current run
+        return False
+    name = level_rewards()[area]['name']
+    count = _mail_picks(player, f, did, name)
+    ranked_rotation.renew(f, area)
+    print(f"[ranked-rotation] {name} ({area}) starts over"
+          + (f"; {count} uncollected Fortuna reward(s) mailed" if count else ""), flush=True)
+    player.dirty = True
+    return True
+
+
+def _slot_items(slots):
+    import re
+    items = []
+    for part in str(slots or '').split('/', 1)[-1].split(','):
+        m = re.fullmatch(r'(\d+):(\d+):(\d+)(?:-\d+)?', part)
+        if m and int(m.group(3)) > 0:
+            items.append(tuple(int(x) for x in m.groups()))
+    return items
+
+
+def _mail_picks(player, scope, did, name):
+    """Mail `scope`'s picked, uncollected Fortuna rewards once (per season run) and mark them collected."""
+    items = [] if scope.get('claimed') else _slot_items(scope.get('slots'))
+    if not items:
+        return 0
+    marker = f"tfa:{did}:{scope.get('ranked_run', 'legacy')}"
+    rescued = player.data.setdefault('exvius_ranked_rescued', [])
+    if marker not in rescued:
+        rescued.append(marker)
+        player.deliver_mail(name + ': Fortuna Rewards', items, icon_type=2, attach_type=1,
+                            message='Your Fortuna rewards from ' + name + ', sent at the end of the event.')
+    scope.update(slots='', candidates='', candidate_queue=[], pending=False, selection=False, claimed=True)
+    player.dirty = True
+    return len(items)
+
+
+def mail_ended(spec, reply_id):
+    """At the end of a Clash of Wills season's run (ranked_rotation.py), mail the Fortuna rewards picked but
+    not collected, as the Clash screen promises ("sent to your mailbox at the end of the event").
+
+    Runs on every reply; it stops early unless some season holds uncollected picks. A season with a fight in
+    progress waits until the fight ends."""
+    from ffbe_state import State
+    player = State.player
+    f = player.data.get('exvius_tfa') if player is not None else None
+    if not f or player.mode == 'frozen':
+        return spec
+    live = str(f.get('dungeon') or '')
+    scopes = [(live, f)] + [(str(d), s) for d, s in (f.get('seasons') or {}).items()
+                            if str(d) != live and isinstance(s, dict)]
+    waiting = [(d, s) for d, s in scopes if d and s.get('slots') and not s.get('claimed') and not s.get('active')]
+    if not waiting:
+        return spec
+    try:
+        import ranked_rotation
+        for did, scope in waiting:
+            area = str(missions(did)[0]['uv60hgDW'])
+            if ranked_rotation.ended(scope, area):
+                name = level_rewards()[area]['name']
+                count = _mail_picks(player, scope, did, name)
+                print(f"[ranked-rotation] {name} ({area}) ended: {count} uncollected Fortuna reward(s) mailed",
+                      flush=True)
+    except Exception as exc:  # noqa: BLE001 -- never break a reply over this; it is retried on the next one
+        print(f"[ranked-rotation] Fortuna mail skipped ({exc!r})", flush=True)
+    return spec
+
+
 def draw(tier, multiplier=1000):
     pool = policy()['tiers'][str(max(1, min(5, int(tier))))]
     available = list(pool)
@@ -143,6 +219,7 @@ def complete(player, mid, sequence, context):
         f.setdefault('seasons', {})[str(f['dungeon'])] = {k: deepcopy(v) for k, v in f.items() if k != 'seasons'}
         history = f.get('seasons', {})
         f = {**deepcopy(history.get(did, {})), 'seasons': history}
+    renew(player, f, did)
     event = ensure(f, did)
     f['dungeon'] = did
     key = str(mid) + ':' + str(sequence)
