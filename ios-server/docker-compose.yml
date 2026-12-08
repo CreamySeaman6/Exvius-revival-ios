@@ -43,10 +43,7 @@ services:
       EXVIUS_CLIENT_REPORTS: "0"
       # Weekly summon rotation (see source/server/gacha_rotation.py). Set to 0 to show every banner at once;
       # that also turns the historic replay below off. Then run: docker compose up -d
-      EXVIUS_SUMMON_ROTATION: "0"
-      GACHA_CAMPAIGN: "all"
-      GACHA_ONLY: "all"
-      EXVIUS_FEATURED_RATE_BOOST: "2"
+      EXVIUS_SUMMON_ROTATION: "1"
       EXVIUS_ROTATION_TZ: America/New_York
       EXVIUS_ROTATION_DAY: "6"        # 0 = Monday ... 6 = Sunday
       EXVIUS_ROTATION_HOUR: "22"      # 10 PM
@@ -74,11 +71,11 @@ services:
       MARQUEE_FLAG: "1"
       # The Vortex follows the summons: permanent dungeons, the events that launched with this week's sets,
       # and EXVIUS_VORTEX_EXTRA undated recurring events. "0" opens every archived event at once.
-      EXVIUS_VORTEX_ROTATION: "0"
+      EXVIUS_VORTEX_ROTATION: "1"
       EXVIUS_VORTEX_EXTRA: "2"
       # With EXVIUS_VORTEX_ROTATION "0": "1" shows one Clash of Wills and one Dark Visions tile, the next run of each
       # every week, instead of all 35 and 32 at once. Other events stay open.
-      EXVIUS_VORTEX_RANKED_ROTATION: "1"
+      EXVIUS_VORTEX_RANKED_ROTATION: "0"
       # Adjusting that rotation (then run `docker compose up -d`). SEASON switches to a season now: its place in
       # Global's order (Clash 1-35, Dark Visions 1-32) or its area id (e.g. 9507); the rotation carries on from
       # it, so it can stay set. WEEKS is how long each season lasts; "0" holds the current season.
@@ -104,7 +101,7 @@ services:
       EXVIUS_VORTEX_ORDER: "1"
       # With EXVIUS_SUMMON_ROTATION "0": "newest" lists fork-ported banners right after the permanent summons,
       # then Season 4 down to Season 1, Collab and Standard, each newest first. "oldest" is the old order.
-      EXVIUS_SUMMON_ORDER: "newest"
+      EXVIUS_SUMMON_ORDER: "oldest"
       # Resource packs downloaded before the tutorial (the first battle needs them). "all" or "0" also work.
       EXVIUS_EARLY_RESOURCES: "resources_common.cpk,resources.cpk"
       # Sound banks for the iPhone: "1" removes the Android banks' HCA cipher, "0" serves them as shipped.
@@ -135,24 +132,23 @@ services:
       EXVIUS_DAILY_ALL_BONUS: "200"       # extra Lapis for finishing all of a day's dailies
       EXVIUS_DAILY_CUSTOM: "1"            # custom daily quests (source/server/daily_quests_custom.json); 0 = shipped only
       EXVIUS_DAILY_QUEST_COUNT: "5"       # daily quests a day while the custom ones are on
-      EXVIUS_WEEKLY_GIFT: "23:50:100,23:70:10"   # mailed each week: 10 Rare Summon Tickets + a Guaranteed Ticket; "" = off
+      EXVIUS_WEEKLY_GIFT: "23:50:10,23:70:1"   # mailed each week: 10 Rare Summon Tickets + a Guaranteed Ticket; "" = off
       EXVIUS_FIRST_CLEAR: "1"             # pay each quest's first-clear reward once (source/server/first_clear.py); 0 = off
       EXVIUS_FIRST_CLEAR_BACKPAY: "1"     # one mail with the first-clear rewards of quests cleared before that; 0 = off
-      EXVIUS_EVENT_CURRENCY_RUNS: "300"    # event currency drops x multiplier: the event's gear/materia/units in ~30 top-quest runs; 0 = Global's amounts
-      EXVIUS_WIKI_DROP_RATE: "100"        # % chance for enemy drops only the FFBE wiki lists (Global); 0 = leave them out
+      EXVIUS_EVENT_CURRENCY_RUNS: "30"    # event currency drops x multiplier: the event's gear/materia/units in ~30 top-quest runs; 0 = Global's amounts
+      EXVIUS_WIKI_DROP_RATE: "30"        # % chance for enemy drops only the FFBE wiki lists (Global); 0 = leave them out
       # "0" = King Mog always runs Star Quartz, the Minister always runs Auracite Shards, every exchange
       # always open (no date/replay gating). "1" (default) limits each to this week's event currency.
       #EXVIUS_EXCHANGE_SCHEDULE: "0"
       # Trust from clearing quests (source/server/quest_trust.py). Japan's rule: each of your party's units has a
       # 30% chance of +1% trust per clear. Global's rule: CHANCE "10", POINTS "1" (10% chance of +0.1%).
       EXVIUS_QUEST_TRUST: "1"             # 0 = off
-      EXVIUS_QUEST_TRUST_CHANCE: "100"     # percent chance per unit per clear
-      EXVIUS_QUEST_TRUST_POINTS: "100"     # trust per hit in tenths of a percent (1 = 0.1%, 10 = 1%)
+      EXVIUS_QUEST_TRUST_CHANCE: "30"     # percent chance per unit per clear
+      EXVIUS_QUEST_TRUST_POINTS: "10"     # trust per hit in tenths of a percent (1 = 0.1%, 10 = 1%)
       EXVIUS_QUEST_TRUST_BIG_CHANCE: "5"  # percent of hits that give EXVIUS_QUEST_TRUST_BIG_POINTS instead; 0 = none
-      EXVIUS_QUEST_TRUST_BIG_POINTS: "500" # 50 = +5%
+      EXVIUS_QUEST_TRUST_BIG_POINTS: "50" # 50 = +5%
       # Products kept out of the exchange shops that sell for Lapis (kind:id). Default: King Metal Minituar.
       EXVIUS_LAPIS_SHOP_EXCLUDE: "10:900020401"
-      EXVIUS_IOS_BANNER_FIT_NAMES: "1"
     volumes:
       - ${FFBE_DIR}/data:/srv/ffbe/data
       - ${FFBE_DIR}/server:/srv/ffbe/server-root
