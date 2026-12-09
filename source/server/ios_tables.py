@@ -75,6 +75,10 @@ RESOURCE_CHECKSUM = ("F_RESOURCE_CHECKSUM_MST", "9Hwur83G", "92SkMNAx")
 QUEST = ("F_QUEST_MST", "2Px75LpY", "20mEeKo3")
 QUEST_REWARD_FIELD = "dX6cor8j"
 URL = ("F_URL_MST", "9wmd4iua", "UREmi85S")
+# F_BANNER_MST (token and key read from libgame.so, 2026-11-22). The installed table carries the Android build's
+# raid-reward rows, whose address is http://127.0.0.1/exvius/raid-rewards/<dungeon>.html: on an iPhone 127.0.0.1 is
+# the phone itself, so the Rewards button showed "Network Error ... unable to load the page".
+BANNER = ("F_BANNER_MST", "oB0YVw67", "C6ci5pfG")
 # Wiki rewards and restored challenges (reward_overrides.py, 2026-11-10): served so the challenge list and the
 # first-clear reward the phone shows are what the server pays. Tokens/keys from libgame (v0.1.18).
 CHALLENGE = ("F_CHALLENGE_MST", "GL9t6cMF", "8Dx2QUZS")
@@ -215,11 +219,57 @@ def fix_web_urls(raw: bytes) -> tuple[bytes, int]:
         if row.get(URL_KEY_FIELD) == "GACHA_RATE_URL":
             fixed = {k: (WEB_HOST + DROP_RATE_PATH if k not in (URL_KEY_FIELD, "G4L0YIB2") and v else v)
                      for k, v in row.items()}
-            if fixed != row:
-                row = fixed
-                line = _encrypt(URL[2], row, double)
-                changed += 1
+        else:
+            # 2026-11-22: every other `<WEB>/...` row (event info, ranking and rewards pages) has the same
+            # problem: the phone has no `<WEB>` value, so the page request never left it (no WEB-PAGE line in
+            # the server log; the game showed "Network Error ... unable to load the page").
+            fixed = {k: (v.replace("<WEB>", WEB_HOST) if isinstance(v, str) and "<WEB>" in v else v)
+                     for k, v in row.items()}
+        if fixed != row:
+            row = fixed
+            line = _encrypt(URL[2], row, double)
+            changed += 1
         out.append(line)
+    return ("\n".join(out) + "\n").encode("ascii"), changed
+
+
+def fix_banner_urls(raw: bytes) -> tuple[bytes, int]:
+    """`F_BANNER_MST` with the raid-reward rows' local address (`http://127.0.0.1/...`) made a full address on this
+    server, so the Rewards button on a raid's quest list opens `/exvius/raid-rewards/<dungeon>.html` here."""
+    out, changed, seen, last_double = [], 0, set(), False
+    for line, row, double in _rows(raw, BANNER[2]):
+        url = row.get("1X65WPLU")
+        if isinstance(url, str) and url.startswith("http://127.0.0.1/"):
+            path = url[len("http://127.0.0.1"):]
+            if path.startswith("/exvius/raid-rewards/"):
+                # Every raid's Rewards banner opens ONE page; the server shows the raid on screen (the phone picks
+                # one banner from the schedule list, whatever raid you are in). 2026-11-22.
+                path = "/exvius/raid-rewards/current.html"
+            row = dict(row, **{"1X65WPLU": WEB_HOST + path})
+            line = _encrypt(BANNER[2], row, double)
+            changed += 1
+        out.append(line)
+        seen.add(str(row.get("fSxqkF10")))
+        last_double = double
+    # A Rewards row for every raid in the archive the shipped table lacks (raids merged in later), in the shape
+    # the Android build adds them (source/exvius/prepare_offline_cache.py), pointed at the shared page.
+    for filename in ("raid_rewards.json", "raid_archive.json"):
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), filename), encoding="utf-8") as fh:
+                events = json.load(fh).get("events", [])
+        except (OSError, ValueError):
+            continue
+        for event in events:
+            bid = str(event.get("reward_banner_id") or "")
+            if not bid or bid in seen:
+                continue
+            row = {"fSxqkF10": bid, "w2A76noc": "3", "G4L0YIB2": event["name"] + " Personal Rewards",
+                   "T4o9heqC": "1,2,3,101,102,103", "Z0EN6jSh": "61100", "6Dgaqir0": "home_icon",
+                   "1X65WPLU": WEB_HOST + "/exvius/raid-rewards/current.html",
+                   "xHZj7Va5": "", "2odVXyT8": "0", "rUP3Gix0": "1"}
+            out.append(_encrypt(BANNER[2], row, last_double))
+            seen.add(bid)
+            changed += 1
     return ("\n".join(out) + "\n").encode("ascii"), changed
 
 
@@ -253,6 +303,18 @@ def _art_signature(*roots) -> str:
 
 
 def table_bump(spec, *roots) -> int:
+    """How much higher `spec` is advertised: its own patches (`_base_bump`) plus the fork units' rows and art
+    packs (fork_units.py, 2026-11-30), which keep it above every version it had before."""
+    import fork_units
+    extra = fork_units.bump(spec[0])
+    if spec in (RESOURCE_VERSION, RESOURCE_CHECKSUM):
+        extra += fork_units.pack_bump()
+        import tfa_art
+        extra += tfa_art.table_bump(*roots)   # the Clash of Wills background pack (tfa_art.py)
+    return _base_bump(spec, *roots) + extra
+
+
+def _base_bump(spec, *roots) -> int:
     import sound_compat
     if spec == RESOURCE_VERSION:
         # Kept above the sound-only bump (1000-1999) that phones may already hold: a table advertised at a
@@ -268,11 +330,22 @@ def table_bump(spec, *roots) -> int:
         return _bump(_art_signature(*roots))
     if spec == QUEST:
         return 1000 if quest_rewards_shown() else 0
+    if spec == BANNER:
+        return 1002     # 1000: own-page addresses; 1001: one shared raid-rewards page; 1002: rows for merged raids. Raise it whenever the rows change
     if spec == URL:
-        return 1001     # 1000: first build (v900 address); raise it whenever the served rows change
+        return 1002     # 1000: first build (v900 address); 1001: Drop Rates; 1002: every <WEB> row. Raise it whenever the served rows change
     if spec in (CHALLENGE, MISSION):
         import reward_overrides
         held = sorted(scheduled_missions()) if spec == MISSION else []
+        if spec == MISSION:
+            import wov
+            stages = wov.typed_stages()
+            if stages:
+                # 3000, above every version the first-clear and held-back patches gave (1000-2999). Changes with
+                # the active World of Visions event (its stages are served as type 0).
+                signature = reward_overrides.signature() if reward_overrides.enabled() else ""
+                return 3000 + zlib.crc32((spec[0] + signature + ",".join(held) + "|wov:"
+                                          + ",".join(stages)).encode()) % 1000
         if held:
             # 2000, above every version the first-clear patch alone gave (1000-1999), so a phone asks again.
             signature = reward_overrides.signature() if reward_overrides.enabled() else ""
@@ -311,16 +384,29 @@ def table_bump(spec, *roots) -> int:
     if spec == AREA:
         import vortex_order
         order = vortex_order.priorities()
-        return 1000 + zlib.crc32(json.dumps(order, sort_keys=True).encode()) % 1000 if order else 0
+        # Off (EXVIUS_VORTEX_ORDER=0, 2026-11-30) still serves the table, with the shipped priorities, at 2000: above
+        # every sorted version phones were given (1000-1999), so a phone that has the sorted tiles takes the shipped
+        # order back. Sorted again later: 3000+, above that.
+        return 3000 + zlib.crc32(json.dumps(order, sort_keys=True).encode()) % 1000 if order else 2000
     return 0
+
+
+BASE_SPECS = (RESOURCE_VERSION, RESOURCE_MAP_VERSION, RESOURCE_CHECKSUM, QUEST, URL, BANNER, CHALLENGE, MISSION, UNIT,
+              AREA, MAP_CHECKSUM, SELECT_UNIT, VISION_CARD, MAP_EXT, ABILITY_EXPLAIN, MEDAL_EXCHANGE)
+
+
+def _specs():
+    """Every table served patched: the fixed list, then the fork units' other tables (fork_units.native_tables)."""
+    import fork_units
+    names = {spec[0] for spec in BASE_SPECS}
+    return BASE_SPECS + tuple(spec for spec in fork_units.native_tables() if spec[0] not in names)
 
 
 def version_bumps() -> dict[str, int]:
     """Table name -> amount to add to its advertised version (only tables served patched)."""
     import ios_texts
     out = {RESOURCE[0]: version_bump(), ios_texts.INDEX[0]: ios_texts.index_bump()}
-    for spec in (RESOURCE_VERSION, RESOURCE_MAP_VERSION, RESOURCE_CHECKSUM, QUEST, URL, CHALLENGE, MISSION, UNIT, AREA,
-                 MAP_CHECKSUM, SELECT_UNIT, VISION_CARD, MAP_EXT, ABILITY_EXPLAIN, MEDAL_EXCHANGE):
+    for spec in _specs():
         out[spec[0]] = table_bump(spec)
     return {name: bump for name, bump in out.items() if bump}
 
@@ -331,15 +417,15 @@ def _path(token: str):
 
 def wants(rel: str) -> bool:
     import ios_texts, ios_art, story_text, captain_menu
+    import fork_units
     return (_which(rel) is not None or ios_texts.wants(rel) or ios_art.wants(rel) or story_text.wants(rel)
-            or captain_menu.wants(rel))
+            or captain_menu.wants(rel) or fork_units.wants_pack(rel) or __import__("tfa_art").wants(rel))
 
 
 def _which(rel: str):
     if version_bump() and _path(RESOURCE[1]).search(rel):
         return RESOURCE
-    for spec in (RESOURCE_VERSION, RESOURCE_MAP_VERSION, RESOURCE_CHECKSUM, QUEST, URL, CHALLENGE, MISSION, UNIT, AREA,
-                 MAP_CHECKSUM, SELECT_UNIT, VISION_CARD, MAP_EXT, ABILITY_EXPLAIN, MEDAL_EXCHANGE):
+    for spec in _specs():
         if _path(spec[1]).search(rel) and table_bump(spec):
             return spec
     return None
@@ -459,7 +545,9 @@ def patch_first_clears(raw: bytes) -> tuple[bytes, int]:
     """`F_MISSION_MST` with the active wiki first-clear rewards (`1x4bG2J8`), and, with
     EXVIUS_EVENT_RUN_QUESTS_TABLE=1, the held-back quests given a schedule type (`scheduled_missions`)."""
     import reward_overrides
+    import wov
     held = scheduled_missions()
+    wov_stages = set(wov.typed_stages())
     out, changed = [], 0
     for line, row, double in _rows(raw, MISSION[2]):
         value = str(row.get("1x4bG2J8") or "")
@@ -468,6 +556,8 @@ def patch_first_clears(raw: bytes) -> tuple[bytes, int]:
         fields = {"1x4bG2J8": new} if new != value else {}
         if str(row.get("qo3PECw6")) in held and str(row.get("69fVGgcI") or "0") == "0":
             fields["69fVGgcI"] = "1"
+        if str(row.get("qo3PECw6")) in wov_stages:
+            fields["gQR24kST"] = "0"   # World of Visions stages the map can open (wov.typed_stages)
         if fields:
             line = _encrypt(MISSION[2], dict(row, **fields), double)
             changed += 1
@@ -663,7 +753,34 @@ def patch_versions(raw: bytes, spec, ids: set[str], bump: int, sets=None,
 
 
 def serve(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
-    """(table bytes, CDN log note) when `rel` is one of the tables served patched, else (None, None)."""
+    """(table bytes, CDN log note) when `rel` is one of the tables served patched, else (None, None).
+    The fork units' rows (fork_units.py) go into whatever `_serve_base` made of the table, or the shipped table."""
+    import fork_units
+    if fork_units.wants_pack(rel):
+        return fork_units.serve_pack(rel)
+    data, how = _serve_base(rel, *roots)
+    spec = None if ios_texts_wants(rel) else _which(rel)
+    if spec is None or not fork_units.tables().get(spec[0]):
+        return data, how
+    try:
+        if data is None:
+            src = source_table(*roots, token=spec[1])
+            if not src:
+                return data, how
+            data, how = open(src, "rb").read(), os.path.basename(src)
+        data, added = fork_units.patch_native(spec[0], data)
+        return data, f"{how}; {added} fork unit row(s)"
+    except Exception as exc:  # noqa: BLE001 -- the table without the fork rows is still a working table
+        print(f"[fork-units] {spec[0]} not patched ({exc!r})", flush=True)
+        return _serve_base(rel, *roots)
+
+
+def ios_texts_wants(rel: str) -> bool:
+    import ios_texts
+    return ios_texts.wants(rel)
+
+
+def _serve_base(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
     import ios_texts, ios_art, story_text, captain_menu
     if ios_texts.wants(rel):
         return ios_texts.serve(rel, *roots)
@@ -675,6 +792,9 @@ def serve(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
         except Exception as exc:  # noqa: BLE001 -- the phone keeps asking; the shipped menu is better than none
             print(f"[captain-menu] pack not built ({exc!r})", flush=True)
             return None, None
+    import tfa_art
+    if tfa_art.wants(rel):
+        return tfa_art.serve(rel, *roots)
     if ios_art.wants(rel):
         built = art(*roots)
         m = re.search(r"Ver(\d+)_", os.path.basename(rel))
@@ -683,8 +803,8 @@ def serve(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
         with open(built[0], "rb") as fh:
             return fh.read(), f"Vortex banner pack {os.path.basename(built[0])} for the iPhone"
     spec = _which(rel)
-    if spec is None:
-        return None, None
+    if spec is None or spec not in BASE_SPECS and spec != RESOURCE:
+        return None, None   # not patched here (a fork-units table: `serve` adds its rows)
     src = source_table(*roots, token=spec[1])
     if not src:
         return None, None
@@ -704,9 +824,11 @@ def serve(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
             data, changed = patch_challenges(open(src, "rb").read())
             return data, f"{os.path.basename(src)}, {changed} challenge row(s) from the wiki"
         if spec == MISSION:
+            import wov
             data, changed = patch_first_clears(open(src, "rb").read())
             return data, (f"{os.path.basename(src)}, {changed} row(s): first-clear rewards from the wiki"
-                          + (", held-back quests given a schedule type" if scheduled_missions() else ""))
+                          + (", held-back quests given a schedule type" if scheduled_missions() else "")
+                          + (", World of Visions stages served as type 0" if wov.typed_stages() else ""))
         if spec == UNIT:
             data, changed = patch_unit_sell(open(src, "rb").read())
             return data, f"{os.path.basename(src)}, {changed} story-unit row(s) given a sell price"
@@ -736,18 +858,27 @@ def serve(rel: str, *roots: str | None) -> tuple[bytes | None, str | None]:
             sets = {captain_menu.RESOURCE_ID: {"JwbkKrjA": size}} if size else {}
             data, changed = patch_versions(open(src, "rb").read(), spec, set(), 0, sets, id_field="Nnb20keZ")
             return data, f"{os.path.basename(src)}, Farplane pack size set to {size} ({changed} row)"
+        if spec == BANNER:
+            data, changed = fix_banner_urls(open(src, "rb").read())
+            return data, f"{os.path.basename(src)}, {changed} raid reward address(es) pointed at this server"
         if spec == URL:
             data, changed = fix_web_urls(open(src, "rb").read())
-            return data, f"{os.path.basename(src)}, Drop Rates address set ({changed} row)"
+            return data, f"{os.path.basename(src)}, web page addresses set ({changed} row)"
         import ios_art
         built = art(*roots)
+        import fork_units
         if spec == RESOURCE_CHECKSUM:
             sets = {ios_art.RESOURCE_ID: {ios_art.SIZE_FIELD: built[2]}} if built else {}
+            sets.update(fork_units.size_sets())
+            sets.update(__import__("tfa_art").size_sets(*roots))
             data, changed = patch_versions(open(src, "rb").read(), spec, set(), 0, sets, id_field="9ZCEWn0z")
             return data, f"{os.path.basename(src)}, Vortex banner pack size set ({changed} row)"
         sets = {}
         if spec == RESOURCE_VERSION and built:
             sets = {ios_art.RESOURCE_ID: {ios_art.VERSION_FIELD: built[1]}}
+        if spec == RESOURCE_VERSION:
+            sets.update(fork_units.version_sets())
+            sets.update(__import__("tfa_art").version_sets(*roots))
         raw = open(src, "rb").read()
         if spec == RESOURCE_MAP_VERSION:
             import story_text

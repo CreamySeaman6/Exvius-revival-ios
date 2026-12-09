@@ -6,19 +6,19 @@ day. Timed crafting exposes four independent slots per unlocked category.
 Feature state is persisted in exvius_<feature> dictionaries; inventory/profile,
 mailbox and switches retain their established PlayerState locations.
 """
-from copy import deepcopy
-from functools import wraps
-from functools import lru_cache
-from collections import Counter
-from pathlib import Path
+
 import json
 import math
 import random
 import time
+from collections import Counter
+from copy import deepcopy
+from functools import lru_cache, wraps
+from pathlib import Path
 
-from exvius_actions import _node, _refresh, _mst, _parse_rewards, UNIT_GROUP
+from exvius_actions import UNIT_GROUP, _mst, _node, _parse_rewards, _refresh
 from ffbe_state import State, _note
-from player_state import switch_position, STORAGE_CURRENCY
+from player_state import STORAGE_CURRENCY, switch_position
 
 # AUTHORED policies, not recovered retail behavior. No randomized bonuses.
 AUTHORED_CRAFT_CANCEL_REFUND = False
@@ -26,6 +26,7 @@ AUTHORED_CRAFT_RESULT_TRIPLES = True  # jsvoa0I2 = kind:id:count for plain recip
 AUTHORED_HIDDEN_REPLACE_PREDECESSOR = True  # preserve unrelated learned skills
 AUTHORED_CARD_SUCCESS = 0             # verified ordinary result; no great/super RNG
 AUTHORED_CARD_EXP_REMAINDER = True    # EXP is within level; total_exp is cumulative
+GENERIC_MASTER_CROWN = "235037700"  # the plain Master's Crown in F_SUBLIMATION_RECIPE_MST costs
 AUTHORED_RETURN_MAIL_TITLE = "Master card returned"
 AUTHORED_RETURN_MAIL_MESSAGE = "The removed master card is attached."
 
@@ -895,106 +896,135 @@ def _point_rows():
 
 @_action
 def unit_use_point(spec, req):
-    from player_state import unit_mst, STAT_TOKENS, limit_burst, max_level_exp
-    rows = req.get('5xfBN93i') or []
-    _require(isinstance(rows, list) and 0 < len(rows) <= 2, 'invalid point-bank selection')
-    state = deepcopy(_feature('unit_points'))
-    banks = state.setdefault('banks', {})
+    from player_state import STAT_TOKENS, limit_burst, max_level_exp, unit_mst
+
+    rows = req.get("5xfBN93i") or []
+    _require(
+        isinstance(rows, list) and 0 < len(rows) <= 2, "invalid point-bank selection"
+    )
+    state = deepcopy(_feature("unit_points"))
+    banks = state.setdefault("banks", {})
     seen, target, total = set(), None, [0] * len(POINT_TOKENS)
     for node in rows:
-        _require(isinstance(node, dict), 'invalid point-bank row')
-        unit = _unit(str(node.get('og2GHy49', '')))
-        iid = str(unit['instance_id'])
-        _require(target in (None, iid), 'point rows must target the same unit')
+        _require(isinstance(node, dict), "invalid point-bank row")
+        unit = _unit(str(node.get("og2GHy49", "")))
+        iid = str(unit["instance_id"])
+        _require(target in (None, iid), "point rows must target the same unit")
         target = iid
-        series = str(_int(node.get('woghJa61', 0)))
-        master = unit_mst(unit['master_id']) or {}
-        _require(series in ('0', str(master.get('woghJa61'))), 'wrong unit-series bank')
-        _require(series not in seen, 'duplicate point bank')
+        series = str(_int(node.get("woghJa61", 0)))
+        master = unit_mst(unit["master_id"]) or {}
+        _require(series in ("0", str(master.get("woghJa61"))), "wrong unit-series bank")
+        _require(series not in seen, "duplicate point bank")
         seen.add(series)
         bank = banks.setdefault(series, {})
         for index, token in enumerate(POINT_TOKENS):
             amount = _int(node.get(token, 0))
-            _require(index != 0 or series == '0' or amount == 0, 'series bank has no unit EXP')
+            _require(
+                index != 0 or series == "0" or amount == 0,
+                "series bank has no unit EXP",
+            )
             balance = _int(bank.get(token, 0))
-            _require(amount <= balance, 'insufficient enhancement points')
+            _require(amount <= balance, "insufficient enhancement points")
             bank[token] = balance - amount
             total[index] += amount
-    _require(any(total), 'empty enhancement')
+    _require(any(total), "empty enhancement")
     unit = _unit(target)
-    master = unit_mst(unit['master_id']) or {}
-    cap = max_level_exp(unit['master_id'])
-    _require(not total[0] or cap is not None and int(unit.get('total_exp', 0)) + total[0] <= cap,
-             'unit EXP exceeds maximum level')
-    pots = list(unit.get('stat_pots', [0] * 6))
-    doors = list(unit.get('stat_doors', [0] * 6))
+    master = unit_mst(unit["master_id"]) or {}
+    cap = max_level_exp(unit["master_id"])
+    _require(
+        not total[0]
+        or cap is not None
+        and int(unit.get("total_exp", 0)) + total[0] <= cap,
+        "unit EXP exceeds maximum level",
+    )
+    pots = list(unit.get("stat_pots", [0] * 6))
+    doors = list(unit.get("stat_doors", [0] * 6))
     for index, token in enumerate(STAT_TOKENS):
-        descriptor = list(map(int, master[token].split(',')))
+        descriptor = list(map(int, master[token].split(",")))
         pot_cap, door_cap = (descriptor + [0, 0, 0, 0])[2:4]
         doors[index] += total[index + 8]
         pots[index] += total[index + 2]
-        _require(doors[index] <= door_cap and pots[index] <= pot_cap + doors[index],
-                 'stat enhancement exceeds unit cap')
+        _require(
+            doors[index] <= door_cap and pots[index] <= pot_cap + doors[index],
+            "stat enhancement exceeds unit cap",
+        )
     if total[1]:
-        lb = limit_burst(unit['master_id'])
-        _require(lb is not None, 'unit has no limit burst')
-        levels = sorted((int(r['7wV3QZ80']), int(r['T3Zcf40Q']))
-                        for r in _rows('F_LIMITBURST_LV_MST')
-                        if r['PR2HIc71'] == lb['PR2HIc71'])
-        _require(levels, 'limit burst level table missing')
-        level = int(unit.get('lb_level') or 1)
-        exp = int(unit.get('lb_exp') or 0) + total[1]
+        lb = limit_burst(unit["master_id"])
+        _require(lb is not None, "unit has no limit burst")
+        levels = sorted(
+            (int(r["7wV3QZ80"]), int(r["T3Zcf40Q"]))
+            for r in _rows("F_LIMITBURST_LV_MST")
+            if r["PR2HIc71"] == lb["PR2HIc71"]
+        )
+        _require(levels, "limit burst level table missing")
+        level = int(unit.get("lb_level") or 1)
+        exp = int(unit.get("lb_exp") or 0) + total[1]
         steps = dict(levels)
-        maximum = min(levels[-1][0], int(master.get('ENwn42DV') or 1))
+        maximum = min(levels[-1][0], int(master.get("ENwn42DV") or 1))
         while level < maximum and level + 1 in steps and exp >= steps[level + 1]:
             exp -= steps[level + 1]
             level += 1
-        _require(level < maximum or exp == 0, 'limit burst EXP exceeds cap')
-        unit['lb_level'], unit['lb_exp'] = level, exp
+        _require(level < maximum or exp == 0, "limit burst EXP exceeds cap")
+        unit["lb_level"], unit["lb_exp"] = level, exp
     if total[0]:
         State.player.add_unit_exp(target, total[0])
-    State.player.record_archive({'TOTAL_UNIT_MIX': 1})
-    unit['stat_pots'], unit['stat_doors'] = pots, doors
-    _store('unit_points', state)
+    State.player.record_archive({"TOTAL_UNIT_MIX": 1})
+    unit["stat_pots"], unit["stat_doors"] = pots, doors
+    _store("unit_points", state)
     out = _reply(spec)
-    out['z36FApms'] = _point_rows()
+    out["z36FApms"] = _point_rows()
     return out
 
 
 def _awaken_unit(spec, req, plus):
-    from player_state import unit_mst, max_level, limit_burst
-    node = _node(req, '6U5w20zk') or {}
-    unit = _unit(str(node.get('og2GHy49', '')))
-    old = unit_mst(unit['master_id']) or {}
-    step = _table('F_UNIT_CLASS_UP_MST', '3HriTp6B').get(str(unit['master_id']))
-    _require(step is not None, 'unit has no further awakening')
-    target = unit_mst(step['t74crqAL'])
-    _require(target and int(target.get('JPW8Vs40') or 0) > 0, 'destination is not Neo Vision')
-    _require(bool(int(old.get('JPW8Vs40') or 0)) == plus, 'wrong awakening type')
+    from player_state import limit_burst, max_level, unit_mst
+
+    node = _node(req, "6U5w20zk") or {}
+    unit = _unit(str(node.get("og2GHy49", "")))
+    old = unit_mst(unit["master_id"]) or {}
+    step = _table("F_UNIT_CLASS_UP_MST", "3HriTp6B").get(str(unit["master_id"]))
+    _require(step is not None, "unit has no further awakening")
+    target = unit_mst(step["t74crqAL"])
+    _require(
+        target and int(target.get("JPW8Vs40") or 0) > 0, "destination is not Neo Vision"
+    )
+    _require(bool(int(old.get("JPW8Vs40") or 0)) == plus, "wrong awakening type")
     if not plus:
         # No level or Super Trust requirement: Global's Version 7.0.0 (March 2022) removed both ("NV awaken units
         # without reaching 100% super trust mastery", and awakening below max level); the phone is that build.
-        _require(int(old.get('9fW0TePj') or 0) == 7, 'NV awakening requires a 7-star unit')
+        _require(
+            int(old.get("9fW0TePj") or 0) == 7, "NV awakening requires a 7-star unit"
+        )
     costs, gil = _awakening_cost(node, step)
     _pay(costs, gil)
-    level = int(unit['level'])
-    unit['master_id'] = str(step['t74crqAL'])
-    State.player.set_unit_level(unit['instance_id'], level)
+    level = int(unit["level"])
+    unit["master_id"] = str(step["t74crqAL"])
+    State.player.set_unit_level(unit["instance_id"], level)
     if not plus:
-        unit['nv_ex_level'] = 0
-    lb = limit_burst(unit['master_id'])
+        unit["nv_ex_level"] = 0
+    lb = limit_burst(unit["master_id"])
     if lb:
-        unit['lb_level'] = min(int(unit.get('lb_level') or 1), int((unit_mst(unit['master_id']) or {}).get('ENwn42DV') or 1))
-    source_id = str(unit['instance_id'])
+        unit["lb_level"] = min(
+            int(unit.get("lb_level") or 1),
+            int((unit_mst(unit["master_id"]) or {}).get("ENwn42DV") or 1),
+        )
+    source_id = str(unit["instance_id"])
     unit = State.player.renew_unit_instance(source_id)
-    State.player.record_archive({'TOTAL_UNIT_CLASS_UP': 1})
+    State.player.record_archive({"TOTAL_UNIT_CLASS_UP": 1})
     State.player.dirty = True
     out = _reply(spec)
     # Both response tags use UnitClassUpResponse. Native class-up removes
     # the source ID, so its destination must have a distinct instance ID.
-    out['6U5w20zk'] = [{'og2GHy49': source_id, '5u7VYNEX': str(unit['instance_id']),
-                       'KCk8u0am': step.get('KCk8u0am', ''), 'WbGYcN17': '',
-                       '02CI3bpE': '', 'p9Xj4Anc': '0'}]
+    out["6U5w20zk"] = [
+        {
+            "og2GHy49": source_id,
+            "5u7VYNEX": str(unit["instance_id"]),
+            "KCk8u0am": step.get("KCk8u0am", ""),
+            "WbGYcN17": "",
+            "02CI3bpE": "",
+            "p9Xj4Anc": "0",
+        }
+    ]
     return out
 
 
@@ -1010,59 +1040,91 @@ def unit_nvp_class_up(spec, req):
 
 @_action
 def unit_ex_class_up(spec, req):
-    from player_state import unit_mst, owned_unit_stats
     from ffbe_battle import _lv_half
-    node = _node(req, '14vWb7kX') or {}
-    unit = _unit(str(node.get('og2GHy49', '')))
-    master = unit_mst(unit['master_id']) or {}
-    group = str(master.get('JPW8Vs40') or '0')
-    level = int(unit.get('nv_ex_level') or 0) + 1
-    _require(group != '0' and level <= 3, 'unit is not eligible for another EX awakening')
-    step = next((r for r in _rows('F_NV_EX_CLASS_UP_MST')
-                 if r['JPW8Vs40'] == group and int(r['f8vk4JrD']) == level), None)
-    _require(step is not None, 'EX awakening master is missing')
+    from player_state import owned_unit_stats, unit_mst
+
+    node = _node(req, "14vWb7kX") or {}
+    unit = _unit(str(node.get("og2GHy49", "")))
+    master = unit_mst(unit["master_id"]) or {}
+    group = str(master.get("JPW8Vs40") or "0")
+    level = int(unit.get("nv_ex_level") or 0) + 1
+    _require(
+        group != "0" and level <= 3, "unit is not eligible for another EX awakening"
+    )
+    step = next(
+        (
+            r
+            for r in _rows("F_NV_EX_CLASS_UP_MST")
+            if r["JPW8Vs40"] == group and int(r["f8vk4JrD"]) == level
+        ),
+        None,
+    )
+    _require(step is not None, "EX awakening master is missing")
     costs, gil = _awakening_cost(node, step)
     # Reward tuples also carry an initial level and a unit-specific trust ID.
     rewards = []
-    for entry in str(step.get('dX6cor8j') or '').split(','):
+    for entry in str(step.get("dX6cor8j") or "").split(","):
         if not entry:
             continue
-        fields = [field.strip() for field in entry.split(':')]
-        _require(len(fields) in (3, 4, 5, 9) and (len(fields) < 4 or fields[3] == '100'),
-                 'invalid EX awakening reward')
-        reward = _triples(':'.join(fields[:3]))[0]
+        fields = [field.strip() for field in entry.split(":")]
+        _require(
+            len(fields) in (3, 4, 5, 9) and (len(fields) < 4 or fields[3] == "100"),
+            "invalid EX awakening reward",
+        )
+        reward = _triples(":".join(fields[:3]))[0]
         if len(fields) >= 5:
-            reward['level'] = _int(fields[4], 1)
+            reward["level"] = _int(fields[4], 1)
         if len(fields) == 9:
-            _require(fields[5:8] == ['0', '0', '0'] and reward['kind'] == 10,
-                     'invalid EX trust reward metadata')
+            _require(
+                fields[5:8] == ["0", "0", "0"] and reward["kind"] == 10,
+                "invalid EX trust reward metadata",
+            )
             target = _int(fields[8], 1)
             channel = 1 if target >= 1000000000 else 0
             target_master = unit_mst(target - channel * 1000000000)
             # A few Global units retain the JP EX series and reward target,
             # but use a different Global UnitMst ID. Their owned master has
             # the corresponding Global trust item.
-            descriptor = (target_master or master).get(('9mu4boy7', 'C74EmZ1I')[channel])
-            _require(descriptor and str(reward['id']).startswith(('904', '906')),
-                     'missing EX trust reward target')
-            reward['affinity_info'] = ['', '']
-            reward['affinity_points'] = ['', '']
-            reward['affinity_info'][channel] = descriptor
-            reward['affinity_points'][channel] = descriptor.split(':')[3]
+            descriptor = (target_master or master).get(
+                ("9mu4boy7", "C74EmZ1I")[channel]
+            )
+            _require(
+                descriptor and str(reward["id"]).startswith(("904", "906")),
+                "missing EX trust reward target",
+            )
+            reward["affinity_info"] = ["", ""]
+            reward["affinity_points"] = ["", ""]
+            reward["affinity_info"][channel] = descriptor
+            reward["affinity_points"][channel] = descriptor.split(":")[3]
         rewards.append(reward)
     _rewards(rewards)
-    before = _lv_half(unit['level'], unit['exp'], owned_unit_stats(unit),
-                      unit.get('lb_level', 1), unit.get('lb_exp', 0))
+    before = _lv_half(
+        unit["level"],
+        unit["exp"],
+        owned_unit_stats(unit),
+        unit.get("lb_level", 1),
+        unit.get("lb_exp", 0),
+    )
     _pay(costs, gil)
-    unit['nv_ex_level'] = level
+    unit["nv_ex_level"] = level
     State.player.dirty = True
     _grant(rewards)
-    after = _lv_half(unit['level'], unit['exp'], owned_unit_stats(unit),
-                     unit.get('lb_level', 1), unit.get('lb_exp', 0))
+    after = _lv_half(
+        unit["level"],
+        unit["exp"],
+        owned_unit_stats(unit),
+        unit.get("lb_level", 1),
+        unit.get("lb_exp", 0),
+    )
     out = _reply(spec)
-    out['14vWb7kX'] = [{'og2GHy49': str(unit['instance_id']),
-                        'KCk8u0am': step.get('KCk8u0am', ''), 'Knra4I19': '0',
-                        'Qic38SuC': str(unit['instance_id']) + '@' + before + '_' + after}]
+    out["14vWb7kX"] = [
+        {
+            "og2GHy49": str(unit["instance_id"]),
+            "KCk8u0am": step.get("KCk8u0am", ""),
+            "Knra4I19": "0",
+            "Qic38SuC": str(unit["instance_id"]) + "@" + before + "_" + after,
+        }
+    ]
     return out
 
 
@@ -1251,20 +1313,35 @@ def sublimation_skill(spec, req):
     recipes = _table("F_SUBLIMATION_RECIPE_MST", "SJ56uhz2")
     row = recipes.get(str(n.get("SJ56uhz2")))
     _require(row is not None, "unknown sublimation recipe")
-    # procClassUp sends SkillMstBase::getSkillType(), not the recipe's
-    # j1z0Nxo9 category. All shipped sublimation recipes target abilities,
-    # whose request type is 2 (including passive abilities).
-    _require(_int(n.get("yjY4GK3X"), 1) == 2, "skill type mismatch")
-    if str(row['59kRbpKz']) != '0':
-        acquired = State.player.data.get('exvius_exbonus', {}).get('units', {}).get(iid, {}).get('details', {})
-        bonuses = _rows('F_UNIT_EX_BONUS_MST')
-        _require(any(str(b['xm7c08IS']) == '8' and str(b['xHZj7Va5']) == str(row['SJ56uhz2'])
-                     and int(acquired.get(str(b['L3Nx1Jpb']), 0)) > 0 for b in bonuses),
-                 'the EX-bonus enhancement limit has not been unlocked')
+    # procClassUp sends SkillMstBase::getSkillType(), not the recipe's j1z0Nxo9 category: 2 for an
+    # ability recipe (including passive abilities), 1 for a magic-spell recipe (the *-ga tiers, e.g.
+    # 303201001 Protectga: hxu12ZFS/Q1n9iYgz chain 30320->70455->70456->70498, none of which resolve
+    # in F_ABILITY_MST). Refusing type 1 reverted every *-ga awakening attempt in full (operator,
+    # 2026-11-19: "+1 then +2 doesn't stick" -- @_action's refusal path restores State.player.data).
+    _require(_int(n.get("yjY4GK3X"), 1) in (1, 2), "skill type mismatch")
+    if str(row["59kRbpKz"]) != "0":
+        acquired = (
+            State.player.data.get("exvius_exbonus", {})
+            .get("units", {})
+            .get(iid, {})
+            .get("details", {})
+        )
+        bonuses = _rows("F_UNIT_EX_BONUS_MST")
+        _require(
+            any(
+                str(b["xm7c08IS"]) == "8"
+                and str(b["xHZj7Va5"]) == str(row["SJ56uhz2"])
+                and int(acquired.get(str(b["L3Nx1Jpb"]), 0)) > 0
+                for b in bonuses
+            ),
+            "the EX-bonus enhancement limit has not been unlocked",
+        )
     master = _table("F_UNIT_MST", "3HriTp6B")[str(unit["master_id"])]
     allowed = str(row["25oxcKwN"]).split(",")
-    _require(str(unit["master_id"]) in allowed or str(master["woghJa61"]) in allowed,
-             "unit is not allowed for this recipe")
+    _require(
+        str(unit["master_id"]) in allowed or str(master["woghJa61"]) in allowed,
+        "unit is not allowed for this recipe",
+    )
     state = deepcopy(_feature("sublimation"))
     skills = state.setdefault("skills", {}).setdefault(iid, {})
     before, after = str(row["hxu12ZFS"]), str(row["Q1n9iYgz"])
@@ -1272,18 +1349,36 @@ def sublimation_skill(spec, req):
     if str(skills.get(root, "")) == after:
         return _reply(spec)
     predecessors = {str(r["Q1n9iYgz"]): str(r["hxu12ZFS"]) for r in recipes.values()}
-    _require(root in skills or before not in predecessors, "previous skill tier has not been learned")
+    _require(
+        root in skills or before not in predecessors,
+        "previous skill tier has not been learned",
+    )
     _require(root not in skills or str(skills[root]) == before, "skill recipe is stale")
     tier, previous = 1, before
     while previous != root and tier < 5 and previous in predecessors:
         previous = predecessors[previous]
         tier += 1
-    _pay(_triples(row["HS7V6Ww1"]), _int(row["7UR4J2SE"]))
+    materials = _triples(row["HS7V6Ww1"])
+    # Unit-specific Master's Crown (local change, 2026-11-24): recipes list only the generic crown
+    # (235037700), but a unit's own crown (F_UNIT_MST Ew8e6BAc, e.g. 350000500 for Legendary Hero
+    # Sephiroth) can stand in for it. The request doesn't say which crown was picked, so the unit's own
+    # crown is spent first and the generic one only when there aren't enough unit crowns.
+    own_crown = str(master.get("Ew8e6BAc") or "0")
+    if own_crown != "0":
+        for m in materials:
+            if (
+                m["kind"] == 20
+                and str(m["id"]) == GENERIC_MASTER_CROWN
+                and State.player.item_count(20, own_crown) >= m["count"]
+            ):
+                m["id"] = int(own_crown)
+    _pay(materials, _int(row["7UR4J2SE"]))
     skills[root] = after
     _store("sublimation", state)
     from ffbe_player import score_quest_action
+
     if previous == root:
-        score_quest_action('1', param=str(tier))
+        score_quest_action("1", param=str(tier))
     out = _reply(spec)
     out["j0e1xIv9"] = [{"og2GHy49": iid, "1MH7Na23": root, "6bHxDEL0": after}]
     return out
@@ -1511,20 +1606,31 @@ def gift_update(spec, req):
     gifts = state.setdefault("receipts", {})
     uid = State.player.friend_id()
     sent_count = 0
-    masters = _service_master('gifts')
-    selected = str(n.get('Utx8P1Qo') or State.player.data['profile'].get('gift_id') or _define('INITIAL_GIFT_ID'))
-    _require(selected in masters, 'unknown preferred gift')
+    masters = _service_master("gifts")
+    selected = str(
+        n.get("Utx8P1Qo")
+        or State.player.data["profile"].get("gift_id")
+        or _define("INITIAL_GIFT_ID")
+    )
+    _require(selected in masters, "unknown preferred gift")
     if n.get("2L0dxwuN"):
         from ffbe_friends import all_friends as load_friends
-        friends = {str(f['friend_id']): f for f in load_friends()}
-        today = time.strftime('%Y-%m-%d', time.gmtime())
-        sent = state.setdefault('sent', {})
+
+        friends = {str(f["friend_id"]): f for f in load_friends()}
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        sent = state.setdefault("sent", {})
         seen = set()
         for entry in str(n["2L0dxwuN"]).split(","):
             parts = entry.split(":")
-            _require(len(parts) == 2 and parts[0] in friends, "gift recipient is not an offline friend")
+            _require(
+                len(parts) == 2 and parts[0] in friends,
+                "gift recipient is not an offline friend",
+            )
             friend_id, gift_id = parts
-            _require(friend_id not in seen and gift_id in masters, 'duplicate recipient or unknown gift')
+            _require(
+                friend_id not in seen and gift_id in masters,
+                "duplicate recipient or unknown gift",
+            )
             seen.add(friend_id)
             # A retried send returns the same history without another delivery.
             if sent.get(friend_id) == today:
@@ -1532,57 +1638,101 @@ def gift_update(spec, req):
             friend = friends[friend_id]
             # UserGiftInfoResponse parses this as epoch seconds, not a date.
             stamp = str(int(time.time()))
+
             def receipt(key, sender, recipient, name, rank, unit, gift):
                 row = masters[gift]
-                kind, target, count = (int(row[k]) for k in ('YWF08vZS', '6uIYE15X', 'Qy5EvcK1'))
+                kind, target, count = (
+                    int(row[k]) for k in ("YWF08vZS", "6uIYE15X", "Qy5EvcK1")
+                )
                 # Native currency rewards are type:amount, ordinary items
                 # are type:id:amount (GameUtils::convertToRewardItemInfo).
-                reward = f'{kind}:{count}' if kind in STORAGE_CURRENCY else f'{kind}:{target}:{count}'
-                return {'2HqjK1F7': key, 'f5LHNT4v': stamp, 'm94IYp6a': sender,
-                        '9WsTg26F': str(unit['master_id']), 'AJGfV35v': name,
-                        'QSf4NDq3': str(rank), 'wjX34YxG': str(unit['level']),
-                        'bUfq8BJ3': recipient, 'Igd28KXq': '0',
-                        'jsvoa0I2': reward,
-                        'n69quiCJ': '0', 'vs48LZrt': '0'}
+                reward = (
+                    f"{kind}:{count}"
+                    if kind in STORAGE_CURRENCY
+                    else f"{kind}:{target}:{count}"
+                )
+                return {
+                    "2HqjK1F7": key,
+                    "f5LHNT4v": stamp,
+                    "m94IYp6a": sender,
+                    "9WsTg26F": str(unit["master_id"]),
+                    "AJGfV35v": name,
+                    "QSf4NDq3": str(rank),
+                    "wjX34YxG": str(unit["level"]),
+                    "bUfq8BJ3": recipient,
+                    "Igd28KXq": "0",
+                    "jsvoa0I2": reward,
+                    "n69quiCJ": "0",
+                    "vs48LZrt": "0",
+                }
+
             # Native send history is a UserGiftInfo row with the player as sender.
             # Local companions reciprocate once per UTC day, using the preference.
             next_id = max([int(key) for key in gifts] + [int(time.time())]) + 1
             outgoing, incoming = str(next_id), str(next_id + 1)
-            leader = State.player.data['roster'][0]
-            gifts[outgoing] = receipt(outgoing, uid, friend_id,
-                                     str(State.player.data['identity'].get('handle_name') or 'Rain'),
-                                     State.player.data['rank']['level'], leader, gift_id)
-            gifts[incoming] = receipt(incoming, friend_id, uid, friend['display_name'],
-                                     friend['rank'], friend['unit'], selected)
+            leader = State.player.data["roster"][0]
+            gifts[outgoing] = receipt(
+                outgoing,
+                uid,
+                friend_id,
+                str(State.player.data["identity"].get("handle_name") or "Rain"),
+                State.player.data["rank"]["level"],
+                leader,
+                gift_id,
+            )
+            gifts[incoming] = receipt(
+                incoming,
+                friend_id,
+                uid,
+                friend["display_name"],
+                friend["rank"],
+                friend["unit"],
+                selected,
+            )
             sent[friend_id] = today
             sent_count += 1
     ids = _ids(n["9wXIbKq2"]) if n.get("9wXIbKq2") else []
     rewards, pending = [], []
     for iid in ids:
         gift = gifts.get(iid)
-        _require(gift and str(gift.get("bUfq8BJ3")) == uid, "gift receipt does not belong to player")
+        _require(
+            gift and str(gift.get("bUfq8BJ3")) == uid,
+            "gift receipt does not belong to player",
+        )
         if str(gift.get("Igd28KXq", "0")) == "0":
-            reward = str(gift.get('jsvoa0I2') or '')
-            parts = reward.split(':')
-            if len(parts) == 2 and parts[0].isdigit() and int(parts[0]) in STORAGE_CURRENCY:
-                reward = parts[0] + ':0:' + parts[1]
+            reward = str(gift.get("jsvoa0I2") or "")
+            parts = reward.split(":")
+            if (
+                len(parts) == 2
+                and parts[0].isdigit()
+                and int(parts[0]) in STORAGE_CURRENCY
+            ):
+                reward = parts[0] + ":0:" + parts[1]
             rewards.extend(_triples(reward))
             pending.append(gift)
     _rewards(rewards)
     _grant(rewards)
     for gift in pending:
         gift["Igd28KXq"] = "1"
-    State.player.data['profile']['gift_id'] = int(selected)
-    _store('gift', state)
-    State.player.record_archive({'TOTAL_GIFT_PRESENT': sent_count, 'TOTAL_GIFT_RECIEVE': len(pending)})
+    State.player.data["profile"]["gift_id"] = int(selected)
+    _store("gift", state)
+    State.player.record_archive(
+        {"TOTAL_GIFT_PRESENT": sent_count, "TOTAL_GIFT_RECIEVE": len(pending)}
+    )
     if sent_count:
-        from ffbe_player import _satisfied_quests, _daily_quests_for_action
-        for key, qid, meta in _satisfied_quests('friend_gift'):
-            State.player.bump_progress(key, sent_count, cap=meta['max'] or None,
-                                       what=f'friend_gift -> {qid}')
-        for key, qid, target in _daily_quests_for_action('friend_gift', State.player):
-            State.player.bump_progress(key, sent_count, cap=target or None,
-                                       what=f'friend_gift -> daily quest {qid}')
+        from ffbe_player import _daily_quests_for_action, _satisfied_quests
+
+        for key, qid, meta in _satisfied_quests("friend_gift"):
+            State.player.bump_progress(
+                key, sent_count, cap=meta["max"] or None, what=f"friend_gift -> {qid}"
+            )
+        for key, qid, target in _daily_quests_for_action("friend_gift", State.player):
+            State.player.bump_progress(
+                key,
+                sent_count,
+                cap=target or None,
+                what=f"friend_gift -> daily quest {qid}",
+            )
     out = _reply(spec)
     out["h5XGny0N"] = list(gifts.values())
     return out

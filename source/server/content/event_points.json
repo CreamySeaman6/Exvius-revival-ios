@@ -1,0 +1,26 @@
+{
+ "_provenance": "Event Points for Series Events, paid by event_points.py (local change 2026-11-28). The milestone ladder is the game's own F_SEASON_EVENT_REWARD_MST rows for `event`; this file adds what the client doesn't ship: points per clear and the bonus units. Sources: each event's FFBE wiki page (Event Points / Unit Bonus / Battle Info), pasted by the operator.",
+ "events": [
+  {
+   "event": "11030",
+   "name": "Land Swarming with Omega Spawn",
+   "area": "4540",
+   "missions": {
+    "45400101": 100,
+    "45400102": 140,
+    "45400103": 200,
+    "45400104": 260,
+    "45400105": 300
+   },
+   "featured_bonus": {
+    "100045007": 80,
+    "100044807": 80,
+    "100044907": 80,
+    "100045107": 80,
+    "401016707": 80
+   },
+   "other_bonus": 30,
+   "notes": "Lvl 1 = 100 points (wiki: the boss drops 100 event points). GUESSED: Lvl 2-5 scale with energy (5/7/10/13/15), as the wiki's other tabs weren't copied. Bonus (wiki): +80% for each featured NV unit (Hero Resurrected Taivas, Crimson Knight Rain, Azure Knight Lasswell, Azure and Crimson Blades Rhus, Blade Breaker Esther), +30% for everyone else, cumulative, friend companion included."
+  }
+ ]
+}

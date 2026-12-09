@@ -117,16 +117,43 @@ def _reply(spec, f, tags):
     return out
 
 
+def _rm_story():
+    """World of Visions story stages (2026-12-02): each event's map has a story-only dungeon (e.g. 94309, mission
+    9430901, "Story") whose missions are ordinary (type 0), not type 12. The map shows it and tapping it sends
+    RmDungeonStart like any other stage, so the RM handlers take it too: type-0 missions of a dungeon with no
+    type-12 mission, in an area that has type-12 missions."""
+    table = _mst("F_MISSION_MST.ndjson", "qo3PECw6")
+    if _RM_STORY.get("table") is table:
+        return _RM_STORY["ids"]
+    rows = table.values()
+    typed = [r for r in rows if str(r.get("gQR24kST")) == MODE["rm"]]
+    areas = {str(r.get("uv60hgDW")) for r in typed}
+    dungeons = {str(r.get("U9iHsau3")) for r in typed}
+    ids = {str(r["qo3PECw6"]) for r in rows if str(r.get("gQR24kST")) == "0"
+           and str(r.get("uv60hgDW")) in areas and str(r.get("U9iHsau3")) not in dungeons}
+    _RM_STORY.update(table=table, ids=ids)
+    return ids
+
+
+_RM_STORY: dict = {}
+
+
+def _in_mode(name, row):
+    if str(row.get("gQR24kST")) == MODE[name]:
+        return True
+    return name == "rm" and str(row.get("qo3PECw6")) in _rm_story()
+
+
 def _missions(name, dungeon=None):
     return sorted((r for r in _mst("F_MISSION_MST.ndjson", "qo3PECw6").values()
-                   if str(r.get("gQR24kST")) == MODE[name]
+                   if _in_mode(name, r)
                    and (dungeon is None or str(r.get("U9iHsau3")) == str(dungeon))),
                   key=lambda r: (_number(r["Z0EN6jSh"]), _number(r["qo3PECw6"])))
 
 
 def _mission(name, mid):
     row = _mst("F_MISSION_MST.ndjson", "qo3PECw6").get(str(mid))
-    _need(row and (name not in MODE or str(row.get("gQR24kST")) == MODE[name]), "mission is not in this mode")
+    _need(row and (name not in MODE or _in_mode(name, row)), "mission is not in this mode")
     return row
 
 
@@ -670,6 +697,24 @@ def survival_return(spec, req):
     return out
 
 
+def parade_event_row(area):
+    """The ParadeEventInfo row (gXrD1h58) of a Dark Visions area. It ends at the rotation's next change while
+    the area is this week's season (ranked_rotation.py), else it stays open."""
+    row = {**_event(area), 'L84eYzxv': '650001', 'D1GdY4Vh': '1',
+           'VjJQ51uG': '2020-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59',
+           'RdV4nK8w': '1', 'td06MKEX': '65000'}
+    try:
+        import ranked_rotation
+        from datetime import timezone
+        cur = ranked_rotation.current('Dark Visions') if ranked_rotation.active() else None
+        end = ranked_rotation.next_change('Dark Visions') if cur and str(cur['row']['area']) == str(area) else None
+        if end:
+            row['m8ivD4NX'] = end.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    except Exception:  # noqa: BLE001 -- the open-ended window
+        pass
+    return row
+
+
 def _parade(f, area, player=None):
     """Use the original Parade engine, with independent permanent campaign saves.
 
@@ -689,14 +734,15 @@ def _parade(f, area, player=None):
         saved = deepcopy(history.get(area, {}))
         f.clear()
         f.update(saved, seasons=history)
+    import ranked_rotation
+    if ranked_rotation.renew(f, area):
+        print(f"[ranked-rotation] Dark Visions ({area}) starts over", flush=True)
     f['area'] = area
     f.setdefault('bests', {})
     f.setdefault('milestones', [])
     f['schedule'] = '65000'
     groups = f.setdefault('groups', {})
-    event = {**_event(area), 'L84eYzxv': '650001', 'D1GdY4Vh': '1',
-             'VjJQ51uG': '2020-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59',
-             'RdV4nK8w': '1', 'td06MKEX': f['schedule']}
+    event = dict(parade_event_row(area), td06MKEX=f['schedule'])
     groups['gXrD1h58'] = [event]
     score = sum(int(r['7HSK9eBV']) for r in f['bests'].values())
     groups['yA8Nn9vK'] = [{'pvS5A4kE': f['schedule'], 'UbQ26oH4': str(score),
@@ -712,25 +758,8 @@ def _parade(f, area, player=None):
     return missions
 
 
-def _parade_archive(player, row, context):
-    metrics = context.get('achievements', {})
-    def value(key, default=0):
-        try:
-            return max(0, int(metrics.get(key, default)))
-        except (TypeError, ValueError):
-            return 0
-    damage = value('DMG_RANK_MAX_DAMAGE_TURN', metrics.get('MAX_DAMAGE_TURN', 0))
-    received = value('TOTAL_DAMAGE_TAKE', metrics.get('DAMAGE_RECEIVED', 0))
-    deaths = int(context.get('dead_count') or 0)
-    turns = int(context.get('turns') or 1)
-    chain = value('DMG_RANK_MAX_CHAIN_TURN', metrics.get('MAX_CHAIN_TURN', metrics.get('MAX_CHAIN', 0)))
-    # Original published damage, KO, turn and chain point rules. The missing
-    # server damage-received curve uses a monotonic local 1 point/100 HP loss.
-    parts = [(damage, min(30000, 5000 + damage // 85899)),
-             (received, max(0, 10000 - received // 100)),
-             (deaths, max(0, 10000 - deaths * 1000)),
-             (turns, max(0, 10000 - max(0, turns - 1) * 1000)),
-             (chain, min(10000, chain * 100))]
+def parade_base_points(row):
+    """A Dark Visions stage's base points (by season, dungeon and stage), before the performance points."""
     base = int(row.get('e3RBi8EF') or 0)
     from event_archive import events
     dark = sorted((e for e in events() if e['name'] == 'Dark Visions'), key=lambda e: int(e['area']))
@@ -752,6 +781,29 @@ def _parade_archive(player, row, context):
         base = (30000 if stage == 1 else 80000) if dungeon <= 4 else (100000 if dungeon == 5 else 200000)
     elif season >= 31:
         base = (30000 if stage == 1 else 50000) if dungeon <= 4 else 80000
+    return base
+
+
+def _parade_archive(player, row, context):
+    metrics = context.get('achievements', {})
+    def value(key, default=0):
+        try:
+            return max(0, int(metrics.get(key, default)))
+        except (TypeError, ValueError):
+            return 0
+    damage = value('DMG_RANK_MAX_DAMAGE_TURN', metrics.get('MAX_DAMAGE_TURN', 0))
+    received = value('TOTAL_DAMAGE_TAKE', metrics.get('DAMAGE_RECEIVED', 0))
+    deaths = int(context.get('dead_count') or 0)
+    turns = int(context.get('turns') or 1)
+    chain = value('DMG_RANK_MAX_CHAIN_TURN', metrics.get('MAX_CHAIN_TURN', metrics.get('MAX_CHAIN', 0)))
+    # Original published damage, KO, turn and chain point rules. The missing
+    # server damage-received curve uses a monotonic local 1 point/100 HP loss.
+    parts = [(damage, min(30000, 5000 + damage // 85899)),
+             (received, max(0, 10000 - received // 100)),
+             (deaths, max(0, 10000 - deaths * 1000)),
+             (turns, max(0, 10000 - max(0, turns - 1) * 1000)),
+             (chain, min(10000, chain * 100))]
+    base = parade_base_points(row)
     total = base + sum(points for _, points in parts) if context else 0
     # The native artwork orders ranks from SSS (0) down to C (5).
     grades = [5 - min(5, points * 5 // (30000 if n == 0 else 10000))
@@ -836,6 +888,85 @@ def parade_rewards_page(player):
             ''.join(html for _, html in sorted(rows)) + '</table></body></html>')
 
 
+def _mission_names(keys):
+    """English names for `MST_MISSION_NAME_<id>` keys from the shipped text table."""
+    import os
+    from player_state import TEXT_DIR
+    out = {}
+    try:
+        with open(os.path.join(TEXT_DIR, 'F_TEXT_MISSION.ndjson'), encoding='utf-8') as fh:
+            for line in fh:
+                row = json.loads(line)
+                if row.get('key') in keys and row.get('v'):
+                    out[row['key']] = row['v'][0]
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def parade_howto_page(player):
+    """Dark Visions' How to Play WebView (F_URL_MST PARADE_EVENT_INFO_URL, statics/parade_top.php).
+
+    Global's page is gone; this one describes the rules THIS server applies: `_parade_archive` scoring,
+    `parade_base_points`, the 65000 point-reward schedule, and the weekly rotation (ranked_rotation.py)."""
+    from html import escape
+    area = None
+    try:
+        import ranked_rotation
+        if ranked_rotation.active():
+            cur = ranked_rotation.current('Dark Visions')
+            area = str(cur['row']['area']) if cur else None
+    except Exception:  # noqa: BLE001
+        area = None
+    if area is None and player is not None:
+        area = str((player.data.get('exvius_parade') or {}).get('area') or '') or None
+    from event_archive import events
+    dark = sorted((e for e in events() if e['name'] == 'Dark Visions'), key=lambda e: int(e['area']))
+    number = next((n for n, e in enumerate(dark, 1) if e['area'] == area), None)
+    rows = sorted((r for r in _missions('parade') if str(r['uv60hgDW']) == str(area)),
+                  key=lambda r: (int(r['U9iHsau3']), int(r['Z0EN6jSh']))) if area else []
+    names = _mission_names({'MST_MISSION_NAME_' + str(r['qo3PECw6']) for r in rows})
+    ends = ''
+    try:
+        import ranked_rotation
+        nxt = ranked_rotation.next_change('Dark Visions') if ranked_rotation.active() else None
+        if nxt:
+            ends = ('<p>This season ends <strong>' + nxt.strftime('%A %B %-d, %-I:%M %p ') + escape(nxt.tzname() or '')
+                    + '</strong>. The next season starts right after. When a season comes back around, '
+                    'its scores and point rewards start over.</p>')
+    except Exception:  # noqa: BLE001
+        ends = ''
+    stages = ''.join('<tr><td>' + escape(names.get('MST_MISSION_NAME_' + str(r['qo3PECw6']), 'Stage ' + str(r['qo3PECw6'])))
+                     + '</td><td>' + format(parade_base_points(r), ',') + '</td></tr>' for r in rows)
+    title = 'Dark Visions' + (' ' + str(number) if number else '')
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>How to Play</title><style>'
+            'body{margin:0;padding:14px;background:#081d43;color:white;font:16px/1.45 Arial,sans-serif}'
+            'h1{font-size:21px;color:#ffe398;margin:4px 0 10px}h2{font-size:18px;color:#ffe398;margin:22px 0 8px}'
+            'table{border-collapse:collapse;width:100%}td,th{padding:9px;border:1px solid #4b6990;text-align:left}'
+            'th{background:#194875;color:#ffe398}td:last-child{text-align:right;white-space:nowrap}'
+            'ul{padding-left:20px;margin:6px 0}li{margin:4px 0}.note{color:#a9e9cb}</style></head><body>'
+            '<h1>How to Play: ' + escape(title) + '</h1>' + ends +
+            '<h2>The basics</h2><ul>'
+            '<li>Clear the domains\' battles with your Dark Visions party, a separate party from your usual ones.</li>'
+            '<li>Every cleared battle is scored. Each battle keeps your best score.</li>'
+            '<li>Your <strong>Individual Points</strong> are your best scores from every battle added together.</li>'
+            '<li>Reaching a point target adds its rewards to your inventory right away, with a mail to let you know. '
+            'The Rewards button lists every target.</li>'
+            '<li>Ranking is local: this server has no other players, so you are always first.</li></ul>'
+            '<h2>Scoring</h2><p>Score = the battle\'s base points + five performance categories, each graded '
+            'SSS to C:</p><table><tr><th>Category</th><th>Points</th></tr>'
+            '<tr><td>Most damage in one turn</td><td>5,000 + 1 per 85,899 damage, up to 30,000</td></tr>'
+            '<tr><td>Damage taken</td><td>10,000 \u2212 1 per 100 HP lost</td></tr>'
+            '<tr><td>KOs</td><td>10,000 \u2212 1,000 per KO</td></tr>'
+            '<tr><td>Turns</td><td>10,000 \u2212 1,000 per turn after the first</td></tr>'
+            '<tr><td>Longest chain</td><td>100 per hit, up to 10,000</td></tr></table>'
+            '<p class="note">A fast, deathless clear with one big chained turn scores highest.</p>'
+            + ('<h2>Base points</h2><table><tr><th>Battle</th><th>Base</th></tr>' + stages + '</table>' if stages else '')
+            + '</body></html>')
+
+
 @_handler
 def parade_entry(spec, req):
     f = _feature('parade', spec)
@@ -886,7 +1017,13 @@ def _rm(f, player=None):
         rows = _missions('rm', f['dungeon']) if f['dungeon'] != '0' else []
         pos = next((n for n, r in enumerate(rows) if r['qo3PECw6'] == f['mission']), 0)
         f['last_completed'] = rows[pos - 1]['qo3PECw6'] if pos else '0'
-    f["groups"].setdefault("Q4kJKh8b", [_event(f.get("area", _missions("rm")[0]["uv60hgDW"]))])
+    # The World of Visions record (RmEventInfo) must name the area whose tile opens (wov.py): the run's area
+    # while a dungeon is under way, else the active event. It was set once from the first type-12 mission's
+    # area (a Dark Visions area) and never changed.
+    import wov
+    rm_area = (f.get("area") if f.get("run") else None) or wov.active_area() or f.get("area") \
+        or _missions("rm")[0]["uv60hgDW"]
+    f["groups"]["Q4kJKh8b"] = [_event(rm_area)]
     f["groups"].setdefault("jSC4Tx9H", [{"r21y0YzS": str(player.data["party"]["active_deck"])}])
     native_mission = (f.get('active') or {}).get('mission', f['last_completed']) if f.get('run') else '0'
     f["groups"]["Wmr7y9a0"] = [{"U9iHsau3": f.get("dungeon", "0"), "qo3PECw6": native_mission,
@@ -925,10 +1062,27 @@ def rm_dungeon_start(spec, req):
     return _reply(spec, f, TAGS["rm"])
 
 
+def _rm_map_choice(f, mid):
+    """Follow the stage the phone's dungeon map offers (2026-12-03). The map only opens the stage right after its
+    current one (RmDungeonScene::touchEnded, GL 0x2468990: order == current + 1), and its current one is the
+    stage `Wmr7y9a0.qo3PECw6` names or, for 0, the dungeon's FIRST stage (getNowUserMissionMst 0x2463b50: the
+    last of a list sorted by descending order). So at the start of a run it offers the second stage, and the first
+    is never tappable. The server expected the first; it now takes the stage after the last one completed,
+    counting the first as passed when none is."""
+    if not f.get("run") or f.get("active") or mid == f.get("mission"):
+        return
+    ids = [str(r["qo3PECw6"]) for r in _missions("rm", f.get("dungeon"))]
+    done = f.get("last_completed", "0")
+    base = ids.index(done) if done in ids else 0
+    if mid in ids and ids.index(mid) == base + 1:
+        f["mission"] = mid
+
+
 @_handler
 def rm_start(spec, req):
     f = _feature("rm", spec)
     op = _node(req, "jQsE54Iz") or {}
+    _rm_map_choice(f, str(op.get("qo3PECw6")))
     _need(f.get("run") and str(op.get("qo3PECw6")) == f["mission"], "no matching RM dungeon checkpoint")
     row = _mission("rm", op["qo3PECw6"])
     _need(str(row["U9iHsau3"]) == f["dungeon"], "RM dungeon mismatch")
@@ -997,6 +1151,8 @@ def rm_dungeon_end(spec, req):
         _need(f.get("run"), "no RM dungeon run")
         _rm_snapshot(f, req)
         f.update(run=False, dungeon_settled=True)
+        import wov
+        wov.dungeon_completed(f.get("area"), did)   # the active event's finale opens the next one
         _rm(f)
         _save("rm", f)
     out = _reply(spec, f, TAGS["rm"])
@@ -1015,7 +1171,8 @@ def _tfa(f, did=None):
             f.update(saved, seasons=history)
         f["dungeon"] = did
     _need(f.get("dungeon"), "TFA entry is required")
-    from exvius_fortuna import ensure
+    from exvius_fortuna import ensure, renew
+    renew(State.player, f, f['dungeon'])
     try:
         ensure(f, f['dungeon'])
     except ValueError as exc:

@@ -10,19 +10,20 @@ restores owned gear, materia, cards and espers without recreating sold items.
 Archive unlocks are permanent unless an explicit native duration is supplied.
 Challenge reset consumes the original entitlement. Frozen saves never mutate.
 """
-from copy import deepcopy
-from collections import Counter
-from functools import wraps
+
 import json
 import math
 import re
-from pathlib import Path
 import secrets
 import time
+from collections import Counter
+from copy import deepcopy
+from functools import wraps
+from pathlib import Path
 
-from exvius_actions import UNIT_GROUP, _node, _refresh, _mst, _parse_rewards
-from ffbe_state import State, _note
+from exvius_actions import UNIT_GROUP, _mst, _node, _parse_rewards, _refresh
 from ffbe_battle import _switch_container
+from ffbe_state import State, _note
 from player_state import GRANT_BAG_PROJECTED, STORAGE_CURRENCY, switch_position, unit_mst, vision_card_key
 
 DAY_ANCHOR = 14400                       # The offline daily reset (04:00 UTC), as for attempt limits.
@@ -433,75 +434,112 @@ def expedition_accelerate(spec, req):
 
 @_atomic
 def expedition_end(spec, req):
-    from exvius_actions_shops import _require, _grant
+    from exvius_actions_shops import _grant, _require
+
     node, key, quest = _live(req)
     block = _expedition_week()
-    receipt = block.get('receipts', {}).get(key)
+    receipt = block.get("receipts", {}).get(key)
     if receipt:
-        return _out(_quest_reply(_refresh(spec)), UDBrChWN=[receipt],
-                    nv1j95sC=_points(), Ec901P4A=_milestones(block))
-    _require(quest and str(quest.get('3JND4wjr')) == '2', 'expedition is not dispatched')
-    _require(_int(quest.get('2CL6pZmE')) <= int(time.time()), 'expedition has not finished')
-    row = _mst('F_EXPEDITION_MST.ndjson', 'Ko86047K')[str(quest['Ko86047K'])]
-    difficulty = _mst('F_EXPEDITION_DIFFICULTY_MST.ndjson', 'Up7229W2')[str(row['Up7229W2'])]
+        return _out(
+            _quest_reply(_refresh(spec)),
+            UDBrChWN=[receipt],
+            nv1j95sC=_points(),
+            Ec901P4A=_milestones(block),
+        )
+    _require(
+        quest and str(quest.get("3JND4wjr")) == "2", "expedition is not dispatched"
+    )
+    _require(
+        _int(quest.get("2CL6pZmE")) <= int(time.time()), "expedition has not finished"
+    )
+    row = _mst("F_EXPEDITION_MST.ndjson", "Ko86047K")[str(quest["Ko86047K"])]
+    difficulty = _mst("F_EXPEDITION_DIFFICULTY_MST.ndjson", "Up7229W2")[
+        str(row["Up7229W2"])
+    ]
     try:
-        rate = float(node.get('hKcId7sN', 0))
+        rate = float(node.get("hKcId7sN", 0))
     except (ValueError, TypeError):
         rate = -1
-    _require(math.isfinite(rate) and 0 <= rate <= 100, 'invalid expedition success percentage')
-    trust = [int(x) for x in str(row.get('Kxx2fFgK') or '').split(':') if x]
+    _require(
+        math.isfinite(rate) and 0 <= rate <= 100,
+        "invalid expedition success percentage",
+    )
+    trust = [int(x) for x in str(row.get("Kxx2fFgK") or "").split(":") if x]
     success = bool(trust) or secrets.randbelow(10000) < round(rate * 100)
     grade = 3
     policy = _expedition_policy()
     if success and not trust:
         draw = secrets.randbelow(100)
-        grade = 1 if draw < policy['amazing_chance'] else 2 if draw < policy['amazing_chance'] + policy['great_chance'] else 3
-    rewards = _expedition_rewards(row.get('4Ya160s7')) if success else []
-    relics = _expedition_rewards(row.get('5Yn160s8')) if success else []
+        grade = (
+            1
+            if draw < policy["amazing_chance"]
+            else 2
+            if draw < policy["amazing_chance"] + policy["great_chance"]
+            else 3
+        )
+    rewards = _expedition_rewards(row.get("4Ya160s7")) if success else []
+    relics = _expedition_rewards(row.get("5Yn160s8")) if success else []
     bonus = deepcopy(rewards) if success and grade < 3 else []
     if grade == 1:
         for reward in bonus:
-            reward['count'] *= 2
+            reward["count"] *= 2
     _grant(rewards + relics + bonus)
-    roster = {str(u['instance_id']): u for u in State.player.data['roster']}
-    xp = max(1, _int(difficulty['7Ac7722s']) * policy['xp_per_hour'] // 3600)
-    for entry in str(quest.get('7mA422N6') or '').split(','):
-        iid = entry.split(':')[0]
+    roster = {str(u["instance_id"]): u for u in State.player.data["roster"]}
+    xp = max(1, _int(difficulty["7Ac7722s"]) * policy["xp_per_hour"] // 3600)
+    for entry in str(quest.get("7mA422N6") or "").split(","):
+        iid = entry.split(":")[0]
         unit = roster.get(iid)
         if not unit:
             continue
         State.player.add_unit_exp(iid, xp)
         if trust:
-            family = str(unit['master_id'])[:-1]
+            family = str(unit["master_id"])[:-1]
             rarity = next((n for n in range(1, 9) if unit_mst(family + str(n))), 7)
             # gain_trust caps at the unit's own requirement and pays the Trust Master reward when it is
             # reached (2026-11-07; before, this capped at 1000 and never paid the reward).
             State.player.gain_trust(iid, trust[min(rarity - 1, len(trust) - 1)])
     from ffbe_player import score_daily
-    score_daily('expedition_finish')
-    gained = _int(difficulty['2A07z50y']) if success else 0
-    block['points'] = block.get('points', 0) + gained
-    receipt = {'Ra7qY74q': _reward_csv(rewards + relics), '33ZM4Wyw': _reward_csv(bonus),
-               '7x8K23fx': str(grade if success else 0)}
-    block.setdefault('receipts', {})[key] = receipt
-    del block['quests'][key]
-    next_id = str(row.get('sZ4964o7') or '0')
-    if _kind(row) == TUTORIAL and next_id == '0':
+
+    score_daily("expedition_finish")
+    gained = _int(difficulty["2A07z50y"]) if success else 0
+    block["points"] = block.get("points", 0) + gained
+    receipt = {
+        "Ra7qY74q": _reward_csv(rewards + relics),
+        "33ZM4Wyw": _reward_csv(bonus),
+        "7x8K23fx": str(grade if success else 0),
+    }
+    block.setdefault("receipts", {})[key] = receipt
+    del block["quests"][key]
+    next_id = str(row.get("sZ4964o7") or "0")
+    if _kind(row) == TUTORIAL and next_id == "0":
         # The last tutorial expedition opens the regular list.
-        block['tutorial_done'] = True
-        masters = _mst('F_EXPEDITION_MST.ndjson', 'Ko86047K')
-        _deal(block, masters, _int(_define('EXPEDITION_MAX_AVAILABLE')))
-    if next_id != '0' or trust:
-        next_id = str(row['Ko86047K']) if trust else next_id
-        block['serial'] = _int(block.get('serial')) + 1
-        next_key = 'offline-' + str(block['serial'])
-        block['quests'][next_key] = {**quest, 'q3D53k94': next_key, 'Ko86047K': next_id,
-                                     '3JND4wjr': '1', '7mA422N6': '', 'Tx6MGkJ1': '0',
-                                     '2CL6pZmE': '0', 'mqbn4Gdm': '0', '2A6fYiEC': quest.get('7mA422N6', '')}
-    _put('expedition', block)
+        block["tutorial_done"] = True
+        masters = _mst("F_EXPEDITION_MST.ndjson", "Ko86047K")
+        _deal(block, masters, _int(_define("EXPEDITION_MAX_AVAILABLE")))
+    if next_id != "0" or trust:
+        next_id = str(row["Ko86047K"]) if trust else next_id
+        block["serial"] = _int(block.get("serial")) + 1
+        next_key = "offline-" + str(block["serial"])
+        block["quests"][next_key] = {
+            **quest,
+            "q3D53k94": next_key,
+            "Ko86047K": next_id,
+            "3JND4wjr": "1",
+            "7mA422N6": "",
+            "Tx6MGkJ1": "0",
+            "2CL6pZmE": "0",
+            "mqbn4Gdm": "0",
+            "2A6fYiEC": quest.get("7mA422N6", ""),
+        }
+    _put("expedition", block)
     points = _points()
-    points[0]['edd6db2H'] = str(gained)
-    return _out(_quest_reply(_refresh(spec)), UDBrChWN=[receipt], nv1j95sC=points, Ec901P4A=_milestones(block))
+    points[0]["edd6db2H"] = str(gained)
+    return _out(
+        _quest_reply(_refresh(spec)),
+        UDBrChWN=[receipt],
+        nv1j95sC=points,
+        Ec901P4A=_milestones(block),
+    )
 
 
 def expedition_recall(spec, req):
@@ -517,16 +555,17 @@ def expedition_recall(spec, req):
 
 @_atomic
 def milestone_claim(spec, req):
-    from exvius_actions_shops import _require, _grant
-    iid = str((_node(req, '5Xh859hl') or {}).get('k60s8T42', ''))
+    from exvius_actions_shops import _grant, _require
+
+    iid = str((_node(req, "5Xh859hl") or {}).get("k60s8T42", ""))
     block = _expedition_week()
-    row = next((r for r in _milestones(block) if r['k60s8T42'] == iid), None)
-    _require(row is not None, 'unknown expedition milestone')
-    if row['3JND4wjr'] != '2':
-        _require(row['3JND4wjr'] == '1', 'expedition milestone threshold not met')
-        _grant(_expedition_rewards(row['23tA3948']))
-        block.setdefault('claimed', []).append(iid)
-        _put('expedition', block)
+    row = next((r for r in _milestones(block) if r["k60s8T42"] == iid), None)
+    _require(row is not None, "unknown expedition milestone")
+    if row["3JND4wjr"] != "2":
+        _require(row["3JND4wjr"] == "1", "expedition milestone threshold not met")
+        _grant(_expedition_rewards(row["23tA3948"]))
+        block.setdefault("claimed", []).append(iid)
+        _put("expedition", block)
     return _out(_refresh(spec), Ec901P4A=_milestones(block), nv1j95sC=_points())
 
 
@@ -561,53 +600,82 @@ def _definition_rows(spec, tag):
 
 @_atomic
 def dungeon_liberation(spec, req):
-    from exvius_actions_shops import _require, _pay
-    did = str((_node(req, '8FT3kBVA') or {}).get('U9iHsau3', ''))
-    dungeon = _mst('F_DUNGEON_MST.ndjson', 'U9iHsau3').get(did)
-    _require(dungeon is not None, 'unknown dungeon')
-    block = deepcopy(_store('dungeon_release'))
+    from exvius_actions_shops import _pay, _require
+
+    did = str((_node(req, "8FT3kBVA") or {}).get("U9iHsau3", ""))
+    dungeon = _mst("F_DUNGEON_MST.ndjson", "U9iHsau3").get(did)
+    _require(dungeon is not None, "unknown dungeon")
+    block = deepcopy(_store("dungeon_release"))
     now = int(time.time())
     saved = block.get(did)
-    if not saved or saved['expires'] <= now:
+    if not saved or saved["expires"] <= now:
         # Archived offline events are permanent. Preserve an explicit key cost
         # when a supplied native condition requests one.
-        condition = next((r for r in _definition_rows(spec, '0xkoNP8U')
-                          if str(r.get('U9iHsau3')) == did), {})
-        cost = str(condition.get('B2FW5Qjq') or '')
+        condition = next(
+            (
+                r
+                for r in _definition_rows(spec, "0xkoNP8U")
+                if str(r.get("U9iHsau3")) == did
+            ),
+            {},
+        )
+        cost = str(condition.get("B2FW5Qjq") or "")
         key = 0
-        if str(condition.get('0iWgxc1X')) == '2':
-            fields = cost.split(':')
-            _require(len(fields) == 2 and all(x.isdigit() for x in fields), 'invalid dungeon key definition')
+        if str(condition.get("0iWgxc1X")) == "2":
+            fields = cost.split(":")
+            _require(
+                len(fields) == 2 and all(x.isdigit() for x in fields),
+                "invalid dungeon key definition",
+            )
             key, count = map(int, fields)
-            _pay([{'kind': 23, 'id': key, 'count': count}])
-        saved = {'expires': 2145916800, 'key': key}
+            _pay([{"kind": 23, "id": key, "count": count}])
+        saved = {"expires": 2145916800, "key": key}
         block[did] = saved
-        _put('dungeon_release', block)
-    row = {'0iWgxc1X': '2' if saved['key'] else '0', 'B2FW5Qjq': str(saved['key']),
-           'Nf7IsB4A': str(dungeon.get('uv60hgDW', '0')), 'n2zX3VpH': did,
-           '3rhPSiK1': time.strftime('%Y%m%d', time.gmtime(now)), 'H3tLd5k8': '1',
-           'cD5iTP63': str(saved['expires'] - now), 'iyx5Xv6I': str(saved['expires'] - now)}
+        _put("dungeon_release", block)
+    row = {
+        "0iWgxc1X": "2" if saved["key"] else "0",
+        "B2FW5Qjq": str(saved["key"]),
+        "Nf7IsB4A": str(dungeon.get("uv60hgDW", "0")),
+        "n2zX3VpH": did,
+        "3rhPSiK1": time.strftime("%Y%m%d", time.gmtime(now)),
+        "H3tLd5k8": "1",
+        "cD5iTP63": str(saved["expires"] - now),
+        "iyx5Xv6I": str(saved["expires"] - now),
+    }
     return _out(_refresh(spec), eKZu2j0M=[row])
 
 
 @_atomic
 def mission_unlock(spec, req):
-    from exvius_actions_shops import _require, _pay, _triples
-    mid = str((_node(req, 'ySFXhkpu') or {}).get('qo3PECw6', ''))
-    _require(mid in _mst('F_MISSION_MST.ndjson', 'qo3PECw6'), 'unknown mission')
-    block = deepcopy(_store('mission_unlock'))
+    from exvius_actions_shops import _pay, _require, _triples
+
+    mid = str((_node(req, "ySFXhkpu") or {}).get("qo3PECw6", ""))
+    _require(mid in _mst("F_MISSION_MST.ndjson", "qo3PECw6"), "unknown mission")
+    block = deepcopy(_store("mission_unlock"))
     now = int(time.time())
     if int(block.get(mid, 0)) <= now:
-        definition = next((r for r in _definition_rows(spec, 'RyOoibYJ')
-                           if str(r.get('qo3PECw6')) == mid), {})
-        cost = _triples(definition.get('kHlsIdXd'))
-        _pay([r for r in cost if r['kind'] != 50])
-        lapis = sum(r['count'] for r in cost if r['kind'] == 50)
-        _require(not lapis or State.player.spend_lapis(lapis), 'insufficient mission unlock lapis')
-        duration = _int(definition.get('A31PNXmN'))
+        definition = next(
+            (
+                r
+                for r in _definition_rows(spec, "RyOoibYJ")
+                if str(r.get("qo3PECw6")) == mid
+            ),
+            {},
+        )
+        cost = _triples(definition.get("kHlsIdXd"))
+        _pay([r for r in cost if r["kind"] != 50])
+        lapis = sum(r["count"] for r in cost if r["kind"] == 50)
+        _require(
+            not lapis or State.player.spend_lapis(lapis),
+            "insufficient mission unlock lapis",
+        )
+        duration = _int(definition.get("A31PNXmN"))
         block[mid] = min(2145916800, now + duration) if duration else 2145916800
-        _put('mission_unlock', block)
-    return _out(_refresh(spec), W0E8BHa8=[{'vUCf4Rw3': mid, 'zI5a9LPo': str(block[mid]), 'N6hVhvgf': '0'}])
+        _put("mission_unlock", block)
+    return _out(
+        _refresh(spec),
+        W0E8BHa8=[{"vUCf4Rw3": mid, "zI5a9LPo": str(block[mid]), "N6hVhvgf": "0"}],
+    )
 
 
 def _switches(spec, ids):
@@ -668,9 +736,10 @@ def mission_switch_update(spec, req):
 
 @_atomic
 def mission_update(spec, req):
-    from exvius_actions_shops import _require, _pay, _grant
+    from exvius_actions_shops import _grant, _pay, _require
+
     node = _node(req, "jQsE54Iz")
-    town = _node(req, 'JcxS6A8N')
+    town = _node(req, "JcxS6A8N")
     if (node is None and town is None) or not _writable(spec):
         return spec
     mid = str((node or {}).get("qo3PECw6") or "")
@@ -678,53 +747,90 @@ def mission_update(spec, req):
         return _refuse(spec, "unknown mission checkpoint")
     block = deepcopy(_store("map"))
     if node:
-        block['mission'] = mid
+        block["mission"] = mid
     if town:
-        block['town'] = str(town.get('Gh92V3Tx') or '')
-    operation = _node(req, '1sGiqV9T')
+        block["town"] = str(town.get("Gh92V3Tx") or "")
+    operation = _node(req, "1sGiqV9T")
     if operation:
-        masters = _mst('F_QUEST_MST.ndjson', 'Z34jU7ue')
-        steps = _mst('F_QUEST_SUB_MST.ndjson', '7Svg2kdT')
-        saved = block.setdefault('quests', {})
+        masters = _mst("F_QUEST_MST.ndjson", "Z34jU7ue")
+        steps = _mst("F_QUEST_SUB_MST.ndjson", "7Svg2kdT")
+        saved = block.setdefault("quests", {})
         # Each step's own switches (F_QUEST_SUB_MST): `juA0Z4m7` when accepted, `dIPkNn61` when completed. The map
         # and NPC scripts read them (Mitra's map: an event page conditioned on the completion switch); the phone's
         # completion request doesn't send them, so until 2026-11-12 a completed quest was offered again after a
         # restart. quest_switches.repair sets them for saves from before.
         step_switches = []
-        for token, completed in [('9YPZuB2i', True), ('i9han5Sz', False)]:
-            pair = str(operation.get(token) or '')
+        for token, completed in [("9YPZuB2i", True), ("i9han5Sz", False)]:
+            pair = str(operation.get(token) or "")
             if not pair:
                 continue
-            fields = pair.split(':')
-            _require(len(fields) == 2 and all(x.isdigit() for x in fields), 'invalid quest step')
+            fields = pair.split(":")
+            _require(
+                len(fields) == 2 and all(x.isdigit() for x in fields),
+                "invalid quest step",
+            )
             qid, sid = fields
             quest, step = masters.get(qid), steps.get(sid)
-            _require(quest and step and str(step['Z34jU7ue']) == qid, 'unknown quest step')
+            _require(
+                quest and step and str(step["Z34jU7ue"]) == qid, "unknown quest step"
+            )
             old = saved.get(sid, {})
-            step_switches += _csv(step.get('dIPkNn61' if completed or old.get('4kcAD9fW') == '2' else 'juA0Z4m7'))
-            if old.get('4kcAD9fW') == '2':
+            step_switches += _csv(
+                step.get(
+                    "dIPkNn61"
+                    if completed or old.get("4kcAD9fW") == "2"
+                    else "juA0Z4m7"
+                )
+            )
+            if old.get("4kcAD9fW") == "2":
                 continue
-            preceding = [r for r in steps.values() if r['Z34jU7ue'] == qid
-                         and int(r['Z0EN6jSh']) < int(step['Z0EN6jSh'])]
-            _require(all(saved.get(r['7Svg2kdT'], {}).get('4kcAD9fW') == '2' for r in preceding),
-                     'previous quest step is incomplete')
-            if completed and str(step.get('89EvGKHx')) == '1' and str(step.get('siLGXq94')) == '1':
+            preceding = [
+                r
+                for r in steps.values()
+                if r["Z34jU7ue"] == qid and int(r["Z0EN6jSh"]) < int(step["Z0EN6jSh"])
+            ]
+            _require(
+                all(
+                    saved.get(r["7Svg2kdT"], {}).get("4kcAD9fW") == "2"
+                    for r in preceding
+                ),
+                "previous quest step is incomplete",
+            )
+            if (
+                completed
+                and str(step.get("89EvGKHx")) == "1"
+                and str(step.get("siLGXq94")) == "1"
+            ):
                 # Delivery tasks consume the original required items. Other
                 # tasks are witnessed by the map script's completion message.
-                _pay(_expedition_rewards(step.get('25oxcKwN')))
-            saved[sid] = {'Z34jU7ue': qid, '7Svg2kdT': sid,
-                          '4kcAD9fW': '2' if completed else '1', '0G7J2vfD': old.get('0G7J2vfD', '')}
+                _pay(_expedition_rewards(step.get("25oxcKwN")))
+            saved[sid] = {
+                "Z34jU7ue": qid,
+                "7Svg2kdT": sid,
+                "4kcAD9fW": "2" if completed else "1",
+                "0G7J2vfD": old.get("0G7J2vfD", ""),
+            }
             if completed:
-                quest_steps = [r for r in steps.values() if r['Z34jU7ue'] == qid]
-                if all(saved.get(r['7Svg2kdT'], {}).get('4kcAD9fW') == '2' for r in quest_steps):
-                    if qid not in block.setdefault('rewarded', []):
-                        _grant(_expedition_rewards(quest.get('dX6cor8j')))
-                        block['rewarded'].append(qid)
-        switches = list(dict.fromkeys(_csv(operation.get('dIPkNn61')) + step_switches))
-        _require(all(switch_position(s) is not None for s in switches), 'unknown quest switch')
+                quest_steps = [r for r in steps.values() if r["Z34jU7ue"] == qid]
+                if all(
+                    saved.get(r["7Svg2kdT"], {}).get("4kcAD9fW") == "2"
+                    for r in quest_steps
+                ):
+                    if qid not in block.setdefault("rewarded", []):
+                        _grant(_expedition_rewards(quest.get("dX6cor8j")))
+                        block["rewarded"].append(qid)
+        switches = list(dict.fromkeys(_csv(operation.get("dIPkNn61")) + step_switches))
+        _require(
+            all(switch_position(s) is not None for s in switches),
+            "unknown quest switch",
+        )
         spec = _switches(spec, switches)
     _put("map", block)
-    return _out(_refresh(spec), JG96kr5C=list(block.get('quests', {}).values())) if operation else _out(spec)
+    return (
+        _out(_refresh(spec), JG96kr5C=list(block.get("quests", {}).values()))
+        if operation
+        else _out(spec)
+    )
 
 
 def quest_steps(spec, req):
@@ -797,15 +903,18 @@ def _panel_rewards(text):
     """A panel group's line/board reward, parsed like the panel quests' own rewards (`ffbe_player._quest_reward`):
     plain `kind:id[:count]` entries, and units with their extra fields (the 4-line Trust Moogle and the
     board-complete unit are `10:<id>:1:100:...`), which `_reward_rows` refuses."""
-    from ffbe_player import _parse_reward
     from exvius_rewards import parse
+    from ffbe_player import _parse_reward
+
     rows = []
-    for entry in str(text or '').split(','):
+    for entry in str(text or "").split(","):
         entry = entry.strip()
         if not entry:
             continue
-        if len(entry.split(':')) == 2:
-            rows.extend({'kind': k, 'id': i, 'count': c} for k, i, c in _parse_reward(entry))
+        if len(entry.split(":")) == 2:
+            rows.extend(
+                {"kind": k, "id": i, "count": c} for k, i, c in _parse_reward(entry)
+            )
         else:
             rows.extend(parse(entry))
     return rows
@@ -919,56 +1028,87 @@ def exbonus_update(spec, req):
 
 @_atomic
 def exbonus_execute(spec, req):
-    from exvius_actions_shops import _require, _pay
+    from exvius_actions_shops import _pay, _require
+
     node = _node(req, "Rv1YV69s") or {}
     iid = str(node.get("og2GHy49") or "")
-    unit = next((u for u in State.player.data['roster'] if str(u['instance_id']) == iid), None)
-    _require(unit is not None, 'EX-bonus target is not owned')
-    count = _int(node.get('2RtVPS3b'))
-    _require(count >= 1, 'invalid EX-bonus draw count')
-    master = unit_mst(unit['master_id']) or {}
-    _require(_int(master.get('JPW8Vs40')) > 0 and _int(unit.get('nv_ex_level')) >= 3,
-             'EX bonuses require an EX+3 Neo Vision unit')
+    unit = next(
+        (u for u in State.player.data["roster"] if str(u["instance_id"]) == iid), None
+    )
+    _require(unit is not None, "EX-bonus target is not owned")
+    count = _int(node.get("2RtVPS3b"))
+    _require(count >= 1, "invalid EX-bonus draw count")
+    master = unit_mst(unit["master_id"]) or {}
+    _require(
+        _int(master.get("JPW8Vs40")) > 0 and _int(unit.get("nv_ex_level")) >= 3,
+        "EX bonuses require an EX+3 Neo Vision unit",
+    )
     # The shifted form uses its base form's series, as ExbonusUtil::getUnitSeries does.
-    base = unit_mst(master.get('JPW8Vs40')) or master
-    series = str(base.get('woghJa61') or master.get('woghJa61') or '')
-    pieces = _mst('F_UNIT_SERIES_NV_PIECE_MST.ndjson', 'woghJa61').get(series)
-    masters = list(_mst('F_UNIT_EX_BONUS_MST.ndjson', None).get('__rows__', []))
-    candidates = [r for r in masters if str(r.get('woghJa61')) == series]
-    _require(pieces and candidates, 'unit has no native EX-bonus definition')
-    block = deepcopy(_store('exbonus'))
-    user = block.setdefault('units', {}).setdefault(iid, {'step': 1, 'details': {}})
-    remaining = sum(max(0, _int(r['es0Yun3Z']) - _int(user['details'].get(str(r['L3Nx1Jpb']))))
-                    for r in candidates if _int(r['upv38FtD']) == user['step'])
-    _require(count <= remaining, 'EX-bonus draw exceeds the remaining pool')
+    base = unit_mst(master.get("JPW8Vs40")) or master
+    series = str(base.get("woghJa61") or master.get("woghJa61") or "")
+    pieces = _mst("F_UNIT_SERIES_NV_PIECE_MST.ndjson", "woghJa61").get(series)
+    masters = list(_mst("F_UNIT_EX_BONUS_MST.ndjson", None).get("__rows__", []))
+    candidates = [r for r in masters if str(r.get("woghJa61")) == series]
+    _require(pieces and candidates, "unit has no native EX-bonus definition")
+    block = deepcopy(_store("exbonus"))
+    user = block.setdefault("units", {}).setdefault(iid, {"step": 1, "details": {}})
+    remaining = sum(
+        max(0, _int(r["es0Yun3Z"]) - _int(user["details"].get(str(r["L3Nx1Jpb"]))))
+        for r in candidates
+        if _int(r["upv38FtD"]) == user["step"]
+    )
+    _require(count <= remaining, "EX-bonus draw exceeds the remaining pool")
     selected = {}
     for _ in range(count):
-        pool = [r for r in candidates if _int(r.get('upv38FtD')) == user['step']
-                and _int(user['details'].get(str(r['L3Nx1Jpb']))) < _int(r['es0Yun3Z'])]
-        _require(pool, 'all EX bonuses for this unit are already acquired')
+        pool = [
+            r
+            for r in candidates
+            if _int(r.get("upv38FtD")) == user["step"]
+            and _int(user["details"].get(str(r["L3Nx1Jpb"]))) < _int(r["es0Yun3Z"])
+        ]
+        _require(pool, "all EX bonuses for this unit are already acquired")
         # xm7c08IS is the effect TYPE, not a probability. The native master
         # defines a finite box; each unacquired copy is one remaining result.
-        weights = [_int(r['es0Yun3Z']) - _int(user['details'].get(str(r['L3Nx1Jpb']))) for r in pool]
+        weights = [
+            _int(r["es0Yun3Z"]) - _int(user["details"].get(str(r["L3Nx1Jpb"])))
+            for r in pool
+        ]
         draw = secrets.randbelow(sum(weights))
         for row, weight in zip(pool, weights):
             draw -= weight
             if draw < 0:
-                bid = str(row['L3Nx1Jpb'])
-                user['details'][bid] = _int(user['details'].get(bid)) + 1
+                bid = str(row["L3Nx1Jpb"])
+                user["details"][bid] = _int(user["details"].get(bid)) + 1
                 selected[bid] = selected.get(bid, 0) + 1
                 break
-        current = [r for r in candidates if _int(r['upv38FtD']) == user['step']]
-        if all(_int(user['details'].get(str(r['L3Nx1Jpb']))) >= _int(r['es0Yun3Z']) for r in current):
-            later = [_int(r['upv38FtD']) for r in candidates if _int(r['upv38FtD']) > user['step']]
+        current = [r for r in candidates if _int(r["upv38FtD"]) == user["step"]]
+        if all(
+            _int(user["details"].get(str(r["L3Nx1Jpb"]))) >= _int(r["es0Yun3Z"])
+            for r in current
+        ):
+            later = [
+                _int(r["upv38FtD"])
+                for r in candidates
+                if _int(r["upv38FtD"]) > user["step"]
+            ]
             if later:
-                user['step'] = min(later)
-    _pay([{'kind': 20, 'id': int(pieces['tL6G9egd']), 'count': count * 5}])
-    _put('exbonus', block)
+                user["step"] = min(later)
+    _pay([{"kind": 20, "id": int(pieces["tL6G9egd"]), "count": count * 5}])
+    _put("exbonus", block)
     from player_state import exbonus_status_bonus
-    unit['exbonus_stats'] = exbonus_status_bonus(unit['master_id'], user['details'])
-    out = exbonus_update(_refresh(spec), {'N7LA1tUj': [{'og2GHy49': iid}]})
-    return _out(out, Rv1YV69s=[{'og2GHy49': iid, '2RtVPS3b': str(count),
-                              'UJz5QED2': ','.join(f'{bid}:{n}' for bid, n in selected.items())}])
+
+    unit["exbonus_stats"] = exbonus_status_bonus(unit["master_id"], user["details"])
+    out = exbonus_update(_refresh(spec), {"N7LA1tUj": [{"og2GHy49": iid}]})
+    return _out(
+        out,
+        Rv1YV69s=[
+            {
+                "og2GHy49": iid,
+                "2RtVPS3b": str(count),
+                "UJz5QED2": ",".join(f"{bid}:{n}" for bid, n in selected.items()),
+            }
+        ],
+    )
 
 
 def _slot_key(node):
@@ -997,44 +1137,56 @@ def _retain_owned_equipment():
 def _wire_loadouts(slot, members, slots=5):
     """Decode the original save-slot strings, including both unit forms."""
     loadouts = {}
-    for token, fields, size in [('93Y6evuT', ('equipment', 'shift_equipment'), 6),
-                                ('80NUYFMJ', ('materia', 'shift_materia'), 4)]:
-        for entry in filter(None, str(slot.get(token) or '').split(',')):
-            iid, raw = entry.split(':', 1)
+    for token, fields, size in [
+        ("93Y6evuT", ("equipment", "shift_equipment"), 6),
+        ("80NUYFMJ", ("materia", "shift_materia"), 5),
+    ]:
+        for entry in filter(None, str(slot.get(token) or "").split(",")):
+            iid, raw = entry.split(":", 1)
             if iid not in members:
-                raise ValueError('saved loadout unit is not in party')
-            forms = raw.split('|')
+                raise ValueError("saved loadout unit is not in party")
+            forms = raw.split("|")
             if len(forms) > 2:
-                raise ValueError('too many unit forms')
+                raise ValueError("too many unit forms")
             for field, form in zip(fields, forms):
-                values = {str(n): '0' for n in range(1, size + 1)}
+                values = {str(n): "0" for n in range(1, size + 1)}
                 seen = set()
-                for pair in filter(None, form.split('@')):
-                    position, item = pair.split('-', 1)
+                for pair in filter(None, form.split("@")):
+                    position, item = pair.split("-", 1)
                     if position not in values or position in seen or not item.isdigit():
-                        raise ValueError('invalid saved equipment slot')
+                        raise ValueError("invalid saved equipment slot")
                     seen.add(position)
                     values[position] = item
-                loadouts.setdefault(iid, {})[field] = values if size == 6 else list(values.values())
-    for token, field in [('w1JG7i9j', 'brave_shift'), ('2c8nqLrM', 'skin_id')]:
-        for entry in filter(None, str(slot.get(token) or '').split(',')):
-            iid, value = entry.split(':', 1)
+                loadouts.setdefault(iid, {})[field] = (
+                    values if size == 6 else list(values.values())
+                )
+    for token, field in [("w1JG7i9j", "brave_shift"), ("2c8nqLrM", "skin_id")]:
+        for entry in filter(None, str(slot.get(token) or "").split(",")):
+            iid, value = entry.split(":", 1)
             if iid not in members or not value.isdigit():
-                raise ValueError('invalid saved unit property')
+                raise ValueError("invalid saved unit property")
             loadouts.setdefault(iid, {})[field] = int(value)
-    for entry in filter(None, str(slot.get('nQ1iAGf3') or '').split(',')):
-        iid, raw = entry.split(':', 1)
-        forms = raw.split('|')
-        if iid not in members or len(forms) > 2 or any(not re.fullmatch(r'[0-9-]+', v) for v in forms):
-            raise ValueError('invalid saved vision card')
-        for field, card in zip(('vision_card', 'shift_vision_card'), forms):
+    for entry in filter(None, str(slot.get("nQ1iAGf3") or "").split(",")):
+        iid, raw = entry.split(":", 1)
+        forms = raw.split("|")
+        if (
+            iid not in members
+            or len(forms) > 2
+            or any(not re.fullmatch(r"[0-9-]+", v) for v in forms)
+        ):
+            raise ValueError("invalid saved vision card")
+        for field, card in zip(("vision_card", "shift_vision_card"), forms):
             # Store the owned card's user_vc_id; the wire carries it as "0-<id>" ("0-0" = none).
             loadouts.setdefault(iid, {})[field] = vision_card_key(card)
     espers = [0] * slots
-    for entry in filter(None, str(slot.get('XZ4Kh7Ic') or '').split(',')):
-        position, value = entry.split(':', 1)
-        if not position.isdigit() or not 0 <= int(position) < slots or not value.isdigit():
-            raise ValueError('invalid saved esper')
+    for entry in filter(None, str(slot.get("XZ4Kh7Ic") or "").split(",")):
+        position, value = entry.split(":", 1)
+        if (
+            not position.isdigit()
+            or not 0 <= int(position) < slots
+            or not value.isdigit()
+        ):
+            raise ValueError("invalid saved esper")
         espers[int(position)] = int(value)
     return loadouts, espers
 

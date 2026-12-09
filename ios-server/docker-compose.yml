@@ -73,6 +73,35 @@ services:
       # and EXVIUS_VORTEX_EXTRA undated recurring events. "0" opens every archived event at once.
       EXVIUS_VORTEX_ROTATION: "1"
       EXVIUS_VORTEX_EXTRA: "2"
+      # With EXVIUS_VORTEX_ROTATION "0": "1" shows one Clash of Wills and one Dark Visions tile, the next run of each
+      # every week, instead of all 35 and 32 at once. Other events stay open.
+      EXVIUS_VORTEX_RANKED_ROTATION: "0"
+      # Adjusting that rotation (then run `docker compose up -d`). SEASON switches to a season now: its place in
+      # Global's order (Clash 1-35, Dark Visions 1-32) or its area id (e.g. 9507); the rotation carries on from
+      # it, so it can stay set. WEEKS is how long each season lasts; "0" holds the current season.
+      EXVIUS_CLASH_SEASON: ""
+      EXVIUS_CLASH_WEEKS: "1"
+      EXVIUS_DV_SEASON: ""
+      EXVIUS_DV_WEEKS: "1"
+      # "1" starts a season over (levels, scores, point rewards) when it comes back around; uncollected Fortuna
+      # picks from its last run are mailed first. "0" keeps the old progress.
+      EXVIUS_RANKED_RESET: "1"
+      # World of Visions: one event opens at a time (the iPhone app checks one record when a tile is tapped). The
+      # active one stays until its finale is cleared (then the next in Global's order) or this changes: its place
+      # in Global's order (1-13) or its area id (e.g. 9956). Can stay set; it applies when the value changes.
+      EXVIUS_WOV_SEASON: ""
+      # "1" (default) shows the other World of Visions tiles in chains, like closed Enhance chambers; "0" leaves
+      # them looking normal. Changing it makes the phone download the Vortex banner pack again.
+      EXVIUS_WOV_LOCK: "1"
+      # "1" (default) keeps the World of Visions tiles together in the Vortex, newest first, where the newest one
+      # falls; "0" leaves them in date order among the other events. Needs EXVIUS_VORTEX_ORDER "1".
+      EXVIUS_WOV_GROUP: "1"
+      # "1" sorts the Vortex's tiles (story events first, farming chambers last); "0" keeps the game's own order.
+      # Open the game twice after changing it.
+      EXVIUS_VORTEX_ORDER: "1"
+      # With EXVIUS_SUMMON_ROTATION "0": "newest" lists fork-ported banners right after the permanent summons,
+      # then Season 4 down to Season 1, Collab and Standard, each newest first. "oldest" is the old order.
+      EXVIUS_SUMMON_ORDER: "oldest"
       # Resource packs downloaded before the tutorial (the first battle needs them). "all" or "0" also work.
       EXVIUS_EARLY_RESOURCES: "resources_common.cpk,resources.cpk"
       # Sound banks for the iPhone: "1" removes the Android banks' HCA cipher, "0" serves them as shipped.
@@ -87,12 +116,18 @@ services:
       EXVIUS_PLAYERS: "200"
       EXVIUS_START_FRIENDS: "15"
       EXVIUS_PLAYER_SUGGESTIONS: "10"
+      # Your own units as companions (source/server/mirror_companions.py, local change): how many of your
+      # highest-level units show first in the Companion list as "<name> (You)". "0" turns them off.
+      EXVIUS_MIRROR_COMPANIONS: "5"
       # Arena (source/server/arena_ladder.py): the other players' teams and a weekly leaderboard. The best of
       # them ends the week near EXVIUS_ARENA_TOP points; your final rank pays that week's ranking reward.
       EXVIUS_ARENA_TOP: "12000"
       EXVIUS_ARENA_RIVALS: "5"
+      # Earned Gil (source/server/gil_economy.py). Battle clear Gil and a quest's own fixed clear-Gil bonus
+      # are multiplied; selling items/units/equipment is not (same policy as Lapis below). Default "1" = off.
+      EXVIUS_GIL_MULTIPLIER: "1"
       # Earned Lapis (source/server/lapis_economy.py). Shop purchases are never multiplied.
-      EXVIUS_LAPIS_MULTIPLIER: "5"        # every Lapis amount earned by playing
+      EXVIUS_LAPIS_MULTIPLIER: "5"        # every Lapis amount earned by playing Default `5` (a story mission's challenges, 50 Lapis in the original, pay 250); `1` is the stock game
       EXVIUS_DAILY_QUEST_LAPIS: "150"     # Lapis per daily quest (0 = the old gil/Lapis mix)
       EXVIUS_DAILY_ALL_BONUS: "200"       # extra Lapis for finishing all of a day's dailies
       EXVIUS_DAILY_CUSTOM: "1"            # custom daily quests (source/server/daily_quests_custom.json); 0 = shipped only
@@ -102,6 +137,9 @@ services:
       EXVIUS_FIRST_CLEAR_BACKPAY: "1"     # one mail with the first-clear rewards of quests cleared before that; 0 = off
       EXVIUS_EVENT_CURRENCY_RUNS: "30"    # event currency drops x multiplier: the event's gear/materia/units in ~30 top-quest runs; 0 = Global's amounts
       EXVIUS_WIKI_DROP_RATE: "30"        # % chance for enemy drops only the FFBE wiki lists (Global); 0 = leave them out
+      # "0" = King Mog always runs Star Quartz, the Minister always runs Auracite Shards, every exchange
+      # always open (no date/replay gating). "1" (default) limits each to this week's event currency.
+      #EXVIUS_EXCHANGE_SCHEDULE: "0"
       # Trust from clearing quests (source/server/quest_trust.py). Japan's rule: each of your party's units has a
       # 30% chance of +1% trust per clear. Global's rule: CHANCE "10", POINTS "1" (10% chance of +0.1%).
       EXVIUS_QUEST_TRUST: "1"             # 0 = off

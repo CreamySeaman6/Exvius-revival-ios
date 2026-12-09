@@ -138,6 +138,71 @@ def _parse_rewards(text):
     return rows
 
 
+WIRE_UNIT_TOKENS = ("93Y6evuT", "80NUYFMJ", "nQ1iAGf3", "2c8nqLrM", "w1JG7i9j")
+
+
+def _drop_extra_copies(player, roster, loadouts) -> list:
+    """Take off copies the update would put on units beyond what is owned; returns (unit, item) pairs.
+
+    The phone keeps gear edits on the device until it leaves the unit screen, so after equipping an item in
+    one party and switching to another, that party's list still shows the item as free (the server hasn't
+    heard of the edit yet). Equipping it again puts more copies on units than are owned. Rather than refuse
+    the whole batch, the extra copy comes off the unit(s) that newly took it, last in the request first.
+    Owned = the larger of the inventory count and the copies worn before the update (older saves infer
+    worn starter copies). A unit's two forms (normal/shift) share one copy."""
+    kinds = ((("equipment", "shift_equipment"), 21), (("materia", "shift_materia"), 22))
+
+    def unit_items(u, fields):
+        c = Counter()
+        for f in fields:
+            v = u.get(f) or ({} if "equipment" in f else [])
+            c |= Counter(str(x) for x in (v.values() if isinstance(v, dict) else v) if str(x) not in ("", "0"))
+        return c
+
+    dropped = []
+    for fields, kind in kinds:
+        inv = Counter()
+        if kind == 21:
+            for e in player.data.get("inventory", {}).get("equipment", []):
+                inv[str(e.get("item_id"))] += int(e.get("count", 0) or 0)
+        else:
+            for it in player.data.get("inventory", {}).get("items", []):
+                if int(it.get("item_type", 0) or 0) == 22:
+                    inv[str(it.get("item_id"))] += int(it.get("count", 0) or 0)
+        before, after = Counter(), Counter()
+        for iid, u in roster.items():
+            before.update(unit_items(u, fields))
+            after.update(unit_items(dict(u, **loadouts.get(iid, {})), fields))
+        for item, n in after.items():
+            excess = n - max(inv[item], before[item])
+            for iid in reversed(list(loadouts)):
+                if excess <= 0:
+                    break
+                new = loadouts[iid]
+                had = unit_items(roster[iid], fields)[item]
+                while excess > 0 and unit_items(dict(roster[iid], **new), fields)[item] > had:
+                    cleared = False
+                    for f in fields:
+                        if f not in new:
+                            continue
+                        v = new[f]
+                        if isinstance(v, dict):
+                            slot = next((k for k, x in v.items() if str(x) == item), None)
+                            if slot is not None:
+                                new[f] = dict(v, **{slot: "0"})
+                                cleared = True
+                        else:
+                            if item in [str(x) for x in v]:
+                                k = [str(x) for x in v].index(item)
+                                new[f] = list(v[:k]) + ["0"] + list(v[k + 1:])
+                                cleared = True
+                    if not cleared:
+                        break
+                    excess -= 1
+                    dropped.append((iid, item))
+    return dropped
+
+
 def unit_equip(spec, req):
     from exvius_actions_expedition import _retain_owned_equipment, _wire_loadouts
 
@@ -152,6 +217,11 @@ def unit_equip(spec, req):
     loadouts = {}
     try:
         for row in rows:
+            # A gear change covering several parties (edited in one party, then another, before leaving the
+            # unit screen) lists its units separated by ";", not the save slots' ",". Before 2026-12-01 such a
+            # request failed to decode and was dropped whole, so that gear was never saved.
+            row = {k: (v.replace(";", ",") if k in WIRE_UNIT_TOKENS and isinstance(v, str) else v)
+                   for k, v in row.items()}
             decoded, _ = _wire_loadouts(row, roster)
             for iid, fields in decoded.items():
                 for field, values in fields.items():
@@ -168,6 +238,9 @@ def unit_equip(spec, req):
     except (AttributeError, TypeError, ValueError):
         _note("unit-equip: invalid equipment update")
         return _refresh(spec)
+    for iid, item in _drop_extra_copies(player, roster, loadouts):
+        # More copies worn than owned would make the next save raise the owned count: a duplicated item.
+        _note(f"unit-equip: {item} taken off {iid}, more copies worn than owned")
     if any(any(roster[iid].get(key) != value for key, value in fields.items())
            for iid, fields in loadouts.items()):
         # Older saves infer the starter copies from the worn slots. Keep those

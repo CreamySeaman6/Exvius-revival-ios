@@ -2,6 +2,397 @@
 
 Each entry is one update to this repo. To update: in your repo folder run `git pull`, then from `ios-server` run `docker compose build`, `docker compose run --rm server fetch-data` and `docker compose up -d`. Your save isn't touched. Open the game twice afterwards so it picks up the new data. If you downloaded the ZIP instead of using git, see **Updating** in the README.
 
+## 2026-12-07: Daisy's Cover - Physical upgrade crash fixed; Boost Skill damage for Sephiroth and Fina rebuilt
+
+*Local change on this install, not yet in upstream.*
+
+- Upgrading A Shield to Protect Friends Daisy's Cover - Physical crashed the app. Her Cover - Physical I (1800018171) upgraded into the shipped III and V (709020, 709021), whose upgrade chain starts at another unit's ability, so the app dereferenced a null pointer. She now has her own III and V (1800018172, 1800018173), recipes 810202025 and 810202026 point at them, and the Triple/Quadruple exclude lists name her ids. A check of all 203 upgrade recipes in every ported unit found no other bad link (Squall's three "missing" ids are older). Rule: a recipe's target must have the same base tier (`iUIxB65H`) as the root of the source's chain.
+- Onyx Wings Sephiroth's Boost Skill (1899000007) and Light that Weaves Bonds Fina's (new 1899000023) now deal a visible hit to all enemies at the start of battle and again at the start of the next 2 turns (effect 132 queues 1899000021/22 and 1899000024/25). Sephiroth: dark physical (effect 1), Fina: light magic (effect 15), 1500% each. It replaces Sephiroth's silent gradual damage and fills the open gap for Fina's missing 10%-HP damage. Fina's passive 1800018366 is now `103@103` (MP refill plus the hit). Listed in `docs/house-rules.md`. Untested in a fight. Text version 52.
+
+## 2026-12-06: Beta data r44 and r45 pulled in; one R&L link fixed
+
+*Local change on this install, not yet in upstream.*
+
+- The beta (github.com/Elvlin/exvius-offline-beta) published data r42 to r45 on 2026-12-03 to 12-05. Downloaded `exvius-content-r44.zip` and `exvius-content-r45.zip` (the decoded tables inside each are full tables) and built `data/beta/merged_r45/` (the old `merged/` plus r44 and r45 copied over; `merged/` itself is unchanged, so every earlier port still rebuilds the same). Raw zips are in `data/beta/dl/`; extracted tables and banner art in `data/beta/r44/` and `data/beta/r45/`. r42 (unit movies) and r43 (ID audit) were not downloaded.
+- Checked all seven ported units against the new tables. The beta now fixes the same stale-id rows we had fixed by hand (normal Attack, Triple/Quadruple and their children for Taivas, Rhus, Cecil, Fina, Destined Lasswell and Daisy), and the values match ours. Our files already carry the unit-limit, Boost Skill and chain-badge differences on purpose.
+- One real fix: Rain & Lasswell's True Undermine +1 (1800030078) had its base tier set to the shipped id 231393 (another unit's True Undermine); it now names R&L's own True Undermine (1800030063), as the beta's release note ("Ability Awakening ... Rain & Lasswell") and its r44 data do. Only this row was affected in any of the seven ports (checked every base-tier link).
+- Not taken: the beta narrows Rain and Lasswell's Trusted Blades to the pre-NV unit id; ours keeps both ids on purpose. The beta's Daisy Sorcery Guard still excludes the shipped Cover id 243392; ours keeps her own 1800018171.
+- New in r44/r45, not ported yet: Rhus -Esper of Destruction-, Burning Blitz Soul Wakka, Alaya Rundall, Dark Roca, Rebel Soldier Guy, Black Thunder Claw Calice, Oracle of Legend Snovlinka, Black-Robed Witch Helena (with her staff, headdress, materia and fragment), plus 17 Dark Visions summon tickets.
+- Files: `source/server/content/fork_units/rain_lasswell.json`. Deployed with `docker cp` and a restart.
+
+## 2026-12-05: A Shield to Protect Friends Daisy is ported from the beta
+
+*Local change on this install, not yet in upstream.*
+
+- New unit A Shield to Protect Friends Daisy (810004607, NV+ 810004627), built with `fork_units_build.py` into `content/fork_units/friends_daisy.json` and then given every fix learned on the first five ported units (see `memory/port-fix-checklist-2026-12-05.md`):
+  - Four rows named other abilities by JP-era numbers (her normal Attack, Triple Physical Guard, Triple Sorcery Guard, Lead of "Of Swords and Shields"); they now name the real ids and the child rows (1800020025, 1800020027, 1800020029, 1800020100) are ported.
+  - Triple Physical Guard / Triple Sorcery Guard have the passive and the command row (id+1) with the same new ids; the Sorcery one excludes Cover - Physical I as 1800018171 (the id she owns), III and V as 709020/709021, plus Physical Role and Last Catharsis.
+  - Daisy's Hat (STMR, +500 ATK/DEF/SPR) now lists both 810004607 and 810004627. Her trust passive (+2000 ATK) is satisfied by the TMR materia or the STMR hat.
+  - Chain-family badges: Earth/Wind/Light Act and Last Catharsis show Absolute Mirror of Equity, Scene of the Fight shows Bolting Strike (JP wiki).
+- She has no Boost Skill (the wiki and Altema agree). Her Warring Spirit fills the LB gauge once at the start of battle (same 6000 as the other units' Boost Skill fills); Preemptive LB Boost adds LB damage for 5 turns.
+- Awakening: 300 "The Girl Protecting the Hollow's Wormhole Azure Pearl" (882000426, the same item Fina uses) and 3,000,000 gil for NV+; EX+1/2/3 take 50/100/200 of her fragments (882000354) and 1/2/2 Transcension Pearls.
+- Not changed: her Overdrive for Transcendent allies uses effect type 176 (a party-wide damage boost the app lacks), exactly as the Overdrives of Taivas, Rhus, Cecil, Fina and Rain & Lasswell do. The Flowers of the Battlefield variant uses supported effects. Untested in a fight.
+
+## 2026-12-05: Chain-family badges for Taivas, Rhus, Cecil, Fina and Rain & Lasswell
+
+*Local change on this install, not yet in upstream.*
+
+- The little badges on a skill (for example BS = Bolting Strike, AMoE = Absolute Mirror of Equity, CWA = Chaos Wave Awakened) come from `F_CHAIN_FAMILY_DETAIL_MST`, one row per ability. The beta had no rows for these units' skills, so none showed. Added 43 rows, using the family printed beside each skill on the JP wiki:
+  - Taivas: Vattarsvard AMoE; Helt Sverd and Andasverd BS.
+  - Rhus: the four sword skills (Wave-Piercing, Lightning Flash, Vanguard Stoneblade, Radiant) and Dimidius AMoE; Exceed Sonic - Scatter BS.
+  - Cecil: the three Sacred Fangs and Double Phase AMoE; Dark Claws BS.
+  - Fina: the four Arrow skills and Souls Strike BS.
+  - Rain & Lasswell: Ice and Flame AMoE; Soul Fusion, Twin Ruin/Dual Rend and the eight Infinity Nova skills BS; the eight Infinity skills CWA.
+- Where a skill is a menu row that casts a second row (type 130), both rows are listed, as the beta does.
+- Not done: Destined Bloodline Lasswell (no wiki page was checked), and Limit Bursts (the wiki lists a "walk" family for them, but the menu doesn't show a badge on LBs).
+
+## 2026-12-05: Fina's Boost Skill refills MP at the start of each of 4 turns
+
+*Local change on this install, not yet in upstream.*
+
+- The first version used the gradual-MP-regen effect (type 30) with a guessed value, and in a fight her MP didn't move. The JP wiki says "Recover MP (100%) to caster at the beginning of the turn for 4 turns", so the helper (1899000017) now restores 100% MP at battle start (type 64, as in the shipped Convert ability) and casts three copies (1899000018, 1899000019, 1899000020) after 1, 2 and 3 turns (type 132), built like Taivas's LB Max helper.
+- Still not done: her fixed damage of 10% of enemy HP at the end of turns 1 to 3 (see `docs/house-rules.md`, pending decisions).
+
+## 2026-12-05: Normal attacks, battle-start buffs and support skills of the ported units were empty shells; their child rows are added
+
+*Local change on this install, not yet in upstream.*
+
+- Same cause as the Triple Ability menu: about 60 ability rows of Taivas, Rhus, Cecil, Fina and Destined Bloodline Lasswell (plus the Triple Ability command rows of Noctis and Lasswell) trigger a second "child" row (the next id up) that holds the real effect, and named it by a JP-era number. The game's own abilities always name it by id, so the phone couldn't find it, and the builder, following ids, never ported those rows. Taivas's status panel was empty at the start of a fight for this reason (Runda's Partner and Bond with Yshe never fired).
+- Pointed 61 parameters (types 100, 102, 103, 130, 132) at the real ids in `origin_taivas`, `revolution_rhus`, `moon_cecil`, `bonds_fina`, `destined_lasswell`, `chosen_king_noctis` and `onyx_wings_sephiroth`, and ported the 64 child rows with their text and fields into `content/fork_units/beta_children.json`. Affected: all four units' normal Attack (Taivas hits all enemies and fills the LB gauge); Taivas's Runda's Partner and Bond with Yshe; Fina's Daughter of the Will of Light, Azure Veil, Light's Blessing, Diminish Guard, Souls Strike, Blue Lotus Morning Dew's Reraise and her field skills; Cecil's Paladin Cover, Evil-Smiting Radiance, I...Will Protect You!, I'm Counting on You!, Paladin's Domain, Domain of the Valiant Paladin and his three battle-start casts.
+- Not changed: one remaining old number in Onyx Wings Sephiroth's Triple Ability (1521172) has no match in any data.
+- No new effect types: every new row uses types the shipped table already has.
+
+## 2026-12-05: Triple/Quadruple Ability passives point at the real command rows
+
+*Local change on this install, not yet in upstream.*
+
+- Adding the command rows (below) wasn't enough: the passive Triple/Quadruple Ability rows of Taivas, Rhus, Cecil and Fina still named JP-era ability ids in their parameters (for example 1558011 for Taivas), so the game couldn't find the command row and the skill stayed out of the battle menu. Rain & Lasswell's passive already names the new ids, which is why hers showed. All seven passives now use the same parameters as their command rows (1800020103, 1800020166, 1800020214, 1800018656, 1800018703, 1800019957, 1800019959).
+
+## 2026-12-05: House rules file started; Rain & Lasswell's 5-turn LB fill is the first entry
+
+*Documentation only, no data change.*
+
+- Added `docs/house-rules.md`, then filled it from every local-change entry in this file and the README. It lists the rules and numbers we chose, server behaviour that differs from the real game, ported content, display settings, pending decisions and, for reference, the fixes that are not rules. First decided entry: Rain & Lasswell's Boost Skill keeps filling the LB gauge for 5 turns (the beta data) although the JP wiki says 3; kept on purpose. Fina's Boost Skill damage is listed as a pending decision.
+
+## 2026-12-05: Light that Weaves Bonds Fina's Boost Skill restores MP (damage part is a follow-up)
+
+*Local change on this install, not yet in upstream.*
+
+- Her Boost Skill (1800018366) used JP-only effects 110 and 112, so it showed "No Effect". Per the JP wiki it restores MP (100%) at the start of each of the first 4 turns, and deals 10% of enemy HP as fixed damage to all enemies at the end of each of the first 3 turns. The MP part is rebuilt: it casts "Boost Skill: MP Refill" (1899000017) at battle start, a gradual MP restore (effect 30) with a large value for 4 turns. The value is a guess about how that effect reads its numbers; check it in a fight.
+- **Follow-up, not done:** the 10% HP damage. The phone has no "percent of enemy HP" effect, so it needs an approximation (for example gradual magic damage scaled to her MAG, as Sephiroth's was scaled to his ATK). That number would be a house rule, so it needs a decision.
+
+## 2026-12-05: Moon-Guided Paladin Cecil's Boost Skill grants its HP barrier
+
+*Local change on this install, not yet in upstream.*
+
+- His Boost Skill (1800018225) used JP's effect 111 (10,000,000 HP barrier for 4 turns), which in Global is "Detach" (remove stat reductions from allies), so he got no barrier. It now casts a new "Boost Skill: HP Barrier" (1899000016) at battle start: a 10,000,000 HP barrier on himself for 4 turns, as on Altema's page for him. Not changed: Fina's Boost Skill (110 + 112, "MP Boost / Boost attack [Follow-up]"), which still needs a source page.
+
+## 2026-12-05: Triple and Quadruple Ability appear in the battle menu for Taivas, Rhus, Cecil and Fina
+
+*Local change on this install, not yet in upstream.*
+
+- Each Triple/Quadruple Ability is two rows: the passive (shown on the unit screen) and a command row, the next id up, which is what the battle menu lists. Only the passive had been ported for these four, so the skill never appeared in battle. Added 1800020104 (Taivas), 1800020167 and 1800020215 (Rhus), 1800018657 and 1800018704 (Cecil), 1800019958 and 1800019960 (Fina). Rain & Lasswell's pair was already complete.
+- Open: Cecil's passives name a skill with the id 1525230 that exists in no table here, so his multi-cast may have nothing to apply to.
+
+## 2026-12-05: Boost Skill works for Origin of Awakening Taivas, Blades of Revolution Rhus and Destined Bloodline Lasswell
+
+*Local change on this install, not yet in upstream.*
+
+- Their Boost Skill (1800015526) showed "No Effect" and the app crashed on launching the first attack in battle. JP's version uses effect type 109, which the iPhone app doesn't have. It is rebuilt the way Rain & Lasswell's was: it casts "Boost Skill: LB Max" (1899000013) at battle start, filling the LB gauge to max, then again at the start of turns 2 and 3 (1899000014, 1899000015). Taivas's page on Altema gives "LB gauge MAX at the start of each of the first 3 turns".
+- Not changed: Fina's Boost Skill (1800018366) also uses types the app lacks (110, "MP Boost / Boost attack [Follow-up]").
+
+## 2026-12-05: Astralayer Eos ported; Square Vanström named, and its +500 ATK reaches NV/NV+ Rhus
+
+*Local change on this install, not yet in upstream.*
+
+- **Astralayer Eos** (302030300: one-handed sword, ATK 256, MAG 209; Shining Dawn 100% killer and Sworn Warrior of Crystal, +500 ATK, only for Curse of Immunity Melissa's ids 401014307/401014317) is now served. It is a different item from the global "Astraea Eos" (1100000742, Eternal Radiance Elena's two-handed STMR), which is unchanged. The STMR copy 880000197 isn't ported.
+- **Square Vanström** (302025700, Rhus's sword) showed `MST_EQUIP_ITEM_NAME_302025700` and no ability text; the name, description and the two ability names now exist. Its abilities are unchanged: the +500 ATK (Rending Sword of Turbulent Waves) stays limited to the Leviathan-blessing Rhus unit (100043707/100043717), whose gear this is, so Blades of Revolution Rhus doesn't get it. (An earlier version of this entry added his ids; removed the same day.)
+
+## 2026-12-05: Three beta abilities ported for the R&L team
+
+*Local change on this install, not yet in upstream.*
+
+- **Taboo of Lucis** (1820000482: ATK +80%, +75% vs humans, fairies, insects and undead), **Resolve to Face Chaos (Lasswell)** (881000145: +100% vs dragons and fairies, +100% equipment ATK single-wielding) and **Prayer of the Priestess Who Tamed Omega** (881000159, Legend of Origin Snovlinka's materia: ATK/MAG +50%, +100% vs aquatics and machines) were only in the beta. All three work for any unit and fit a normal ability slot. Added in `content/fork_units/beta_abilities.json` (built with `--by-id`). Text GENERATION 42.
+
+## 2026-12-05: Cecil's and Fina's STMR flat stats work on their NV+ forms
+
+*Local change on this install, not yet in upstream.*
+
+- Moon-Guided Paladin Cecil's Paladin Who Wields the Holy Blade (1800016107, ATK +1000 / SPR +500, Ragnarok (FFIV)) and Light that Weaves Bonds Fina's Hat of Fina the World Traveler (1800016168, MAG +500, Ciel Bleu) were limited to the base forms (810002407, 810004707), so the NV+ forms (810002427, 810004727) got no flat stat. Both now list both forms, like Taivas's, Rhus's and Rain & Lasswell's. Fixed in `moon_cecil.json` and `bonds_fina.json`.
+
+## 2026-12-03: World of Visions stages can be tapped
+
+*Local change on this install, not yet in upstream.*
+
+- Tapping a stage on a World of Visions dungeon map dimmed the screen and nothing opened. The map only opens a stage of mission type 0 (or 3), and World of Visions stages are type 12. The mission table the phone downloads now gives the active event's stages type 0 (`EXVIUS_WOV_STAGE_TYPE=0` turns this off). The table has a new version, so the phone downloads it again once.
+- The map treats a dungeon's first stage as already passed and offers the second one, while the server expected the first. The server now accepts the stage the map offers.
+
+## 2026-12-04: Real icons for the other ported units' gear and fragments
+
+*Local change on this install, not yet in upstream.*
+
+- `item2_common.cpk` (now version 1031) adds 10 JP icons from the DaddyRaegen dump: True Ring of Radiant Light (item_2250345), True Masamune (FFVII REBIRTH) (item_2040052), True Raging Tempest (item_2030058), True Lasswell's Clothes (item_2170190), Caledfwlch Medal of Valor (item_2250374) and the fragments of Chosen Future King Noctis (item_1040916), Onyx Wings Sephiroth (item_1040956), Origin of Awakening Taivas (item_1041001), Destined Bloodline Lasswell (item_1040991) and Blades of Revolution Rhus (item_1040995). Matched by look and by the beta's icon-id order. Those items no longer borrow other icons. Untested on the phone.
+
+## 2026-12-03: Real icons for Rain & Lasswell's STMR, fragment and the Boost Skill
+
+*Local change on this install, not yet in upstream.*
+
+- The served item packs are rebuilt with three real JP icons from github.com/DaddyRaegen/ffbe_asset_dump: `item2_common.cpk` (now version 1028) adds `item_2030059.png` (Crimson Saber & Purple Lightning) and `item_1041002.png` (Rain & Lasswell Fragment); `item1_common.cpk` (now 1170) adds `ability_6000500.png` (the BOOST icon). Built with `ios_art.build`; every earlier file is unchanged. Rain & Lasswell's STMR and fragment no longer borrow other icons, and every ported Boost Skill shows the BOOST icon.
+- Fix the same day: the first rebuild (1027/1169) crashed the iPhone app on load. These packs store their header and TOC as plain `@UTF` (chunk flag 0xFF), and the builder masked them. `ios_art.build` now keeps each table as the original stores it, and the fork packer's size fields.
+
+## 2026-12-03: English text for Onion gear and a Vision Card
+
+*Local change on this install, not yet in upstream.*
+
+- Later the same day: the card itself also had no English name or description in the served data, so it showed up nameless. Added (GENERATION 41).
+- The Vision Card I Wanted to Go with You (209000301) had no English for its three abilities, and five Onion gear abilities (Onion Sword, Helm, Boots, Gauntlets) only said "Refer to long description", which doesn't exist. New file `content/fork_units/onion_gear_texts.json`; text cache GENERATION 40.
+
+## 2026-12-03: Origin of Awakening Taivas, Destined Bloodline Lasswell, Blades of Revolution Rhus
+
+*Local change on this install, not yet in upstream.*
+
+- Three units from the fork's beta, each with an NV+ form and a 2000% ATK/MAG leader skill: Taivas (Elite Soldiers), Lasswell (The Rebellion; 1700% to Lightning) and Rhus (The Guardians). Files: `content/fork_units/{origin_taivas,destined_lasswell,revolution_rhus}.json`.
+- Their STMR abilities named only the base form; both forms now. Six item icons and the Boost Skill icon are in no pack, so they borrow shipped ones (each file's `_note`). Onyx Wings Sephiroth's and Rain & Lasswell's files now use the same Boost Skill icon.
+
+## 2026-12-03: Fix app freeze with SeeD Elite Squall
+
+*Local change on this install, not yet in upstream.*
+
+- Squall's Pride of SeeD battle-start effect (1800004268) pointed at itself as its base tier since the 2026-12-01 crown fix; the app hung on it (watchdog kills on 2026-12-02 and 2026-12-03 with the same stack). Its base tier is now 0.
+
+## 2026-12-03: Careena
+
+*Local change on this install, not yet in upstream.*
+
+- Added Careena (810000607/810000617, NV+ 810000627/810000637) from the Exvius Offline fork's data (`content/fork_units/careena.json`). Art comes from packs already served.
+- Fixed fork data slips: three ability chains pointed at JP base ids; the STMR ability and the NV EX materia A New Dream were limited to JP unit ids (one of them Yun's here). All now point at Careena's own rows and forms.
+- `ios_texts.py` GENERATION 38.
+
+## 2026-12-02: Season 5 units from the fork's beta: Rain & Lasswell, Onyx Wings Sephiroth, Noctis, and three more NV forms
+
+*Local change on this install, not yet in upstream.*
+
+- Added Rain & Lasswell (810005107, NV+ 810005127), Onyx Wings Sephiroth (810002007/810002027) and Chosen Future King Noctis (891000054/891000055) from the Exvius Offline fork's **beta** repo (github.com/Elvlin/exvius-offline-beta, data r40/r41), which is where its Season 5 content shipped. They're granted, with no banner; each awakens to NV+ with 300 pearls/sapphires and 3,000,000 gil. Grant lines are in the runlog.
+- Added the NV forms of Eternal Radiance Elena (401014827), Richt (401014927) and Hyoh & Panthera Ultimus (401015627). They were left out of the 2026-12-01 NV batch because no pack had their sprites; the beta's `unit3_sg_common.cpk` does.
+- Art: the beta's `unit6_common.cpk`, `item1_common.cpk`, `unit3_sg_common.cpk` and `visioncard3_common.cpk` are now served from `data/fork-units/` (each holds every file of the pack it replaces). The phone downloads about 150 MB in the background the first time.
+- Real Vision Card art for Onward to the Floating City (KOG) and Farewell to Lunafreya (Lunafreya, Noctis), which borrowed other cards' art until now. Crystal's Revelation (Onion Knight) and Acting Debut! (FFVIII) still borrow.
+- The TMRs of Noctis and Onyx Wings Sephiroth, Rain & Lasswell's STMR, and the three units' fragments showed a white square: their icons aren't in any pack (ours, the beta's, or the DaddyRaegen dump). They now use the closest shipped icon: Ring of the Lucii (the same ring), Masamune (FFVII REMAKE), Crimson Saber Provectus, and the Rain, Legendary Hero Sephiroth and True King Noctis fragments.
+- Sephiroth's Longcoat (FFVII REMAKE) now gives its +500 ATK to Onyx Wings Sephiroth too (there's no REBIRTH coat in any data).
+- Vision Cards and materia that NV EX levels give showed their internal name (e.g. `MST_VISION_CARD_NAME_207001401` for Bougenhagen's Observatory, Onyx Wings Sephiroth's NV EX 3 reward). 34 of them had no English text in our data; it now comes from the beta (`nv_reward_texts.json`).
+- Onyx Wings Sephiroth's Boost Skill now works: at the start of battle it deals dark physical damage (250x) to all enemies every turn for 3 turns. JP's version (10% HP damage at the end of each turn) uses a mechanic the iPhone app doesn't have, so it's rebuilt from Global's gradual-damage effect and scales with his ATK.
+- Rain & Lasswell's Boost Skill now works: a 10,000,000 HP barrier for 5 turns at the start of battle, and their LB gauge fills to max at the start of each of the first 5 turns (rebuilt from Global effects; JP's uses effects the iPhone app doesn't have).
+- Onyx Wings Sephiroth's ability names and descriptions cleaned up (e.g. Child of Jenova, Counterattack Stance, Impulse from Purgatory, Simply Returning to the Planet, Element [Ice]), and his card is now Bugenhagen's Observatory with properly translated abilities.
+- Fixed in the fork's data: Rain & Lasswell's TMR is Azure and Crimson Souls Side by Side (881000161). The beta gave them Necron's Salvation Through Destruction (881000140), also in their TMR+STMR combo ability. Their STMR's +500 ATK/MAG, Onyx Wings Sephiroth's Lightning-Fast Swordplay and Noctis's Ring of the Kings' Souls were limited to one form or a JP id; they now cover both forms. Eight crown tiers named JP base abilities and now name the fork's.
+
+## 2026-12-01: Gear changes across parties save, and other units' gear stays marked
+
+*Local change on this install, not yet in upstream.*
+
+- Fixed: changing gear in one party, switching parties in the unit screen and changing gear there was never saved. The phone sends both changes in one request with the units separated by ";", which the server didn't split, so it dropped the whole request. File: `source/server/exvius_actions.py` (`unit_equip`).
+- Fixed: after switching parties in the unit screen, the equip list stopped showing which units wear an item until you went home and back. The phone builds that list from its gear cache for the party it switched to, and the server filled that cache only for the party's own members. Every saved party now also gets every unit that wears something. File: `source/server/player_state.py` (`_equip_rows`).
+- A gear change that would put more copies of an item on units than you own no longer goes through: the extra copy comes off the unit that newly took it, and the rest of the change is kept. This happens when you equip an item, switch parties and equip it again before leaving the unit screen: the phone keeps gear edits on the device until you leave, so the other party's list still shows the item as free. File: `source/server/exvius_actions.py` (`_drop_extra_copies`).
+
+## 2026-12-01: Exclusive accessories for KOG and Lunafreya
+
+*Local change on this install, not yet in upstream.*
+
+- Added KOG -Revenge of the Lost Nation-'s JP exclusive accessory, Phantom Crystal of Sorrow (409099900): ATK +89, survive fatal damage once while above 30% HP, and +500 ATK for KOG only. No data or icon for it exists in Global, the fork or the DaddyRaegen dump, so it's built by hand from the JP stats and uses Gold Crystal Shard's icon. Grant it with `grant-items 21:409099900:1`.
+- Added Chosen King's Guide Lunafreya's JP exclusive accessory, Mythril Ore (FFXV) (409099901): MAG +94, MAG and MP +30%, and +500 MAG for Lunafreya only. Also built by hand, with Mythril Armlet's icon. Grant it with `grant-items 21:409099901:1`.
+
+## 2026-12-01: Art for the ported units' Vision Cards
+
+*Local change on this install, not yet in upstream.*
+
+- The NV+ reward Vision Cards of Light of Hope Onion Knight, KOG and Lunafreya showed a blank white card. Their art isn't in any pack we have, the fork's, or the DaddyRaegen dump, so they borrow a shipped card's art: Crystal's Revelation uses the shipped card of the same name (203000101); Onward to the Floating City uses Knights who Soar the Skies (100000201); Farewell to Lunafreya uses Duty as the Oracle (215000301).
+- Crystal's Revelation's Lv10 ability [VC] Last Hope (237892) was missing its +500 ATK (FFIII units); the JP card has it, but neither the Global nor the fork data did. It now has that third effect (`onion_knight_hope.json`). This also fixes the shipped Crystal's Revelation (203000101), which uses the same ability.
+
+## 2026-12-01: Crown upgrades on ported units no longer crash the app
+
+*Local change on this install, not yet in upstream.*
+
+- Fixed: awakening Light of Hope Onion Knight's crown ability crashed the iPhone app, and the next crown tier then disappeared. Each upgraded tier names its base ability (`F_ABILITY_MST` `iUIxB65H`). The fork renumbered the JP abilities but left these tiers naming the JP base id (1465280 for Onion Swordsmanship, which the fork calls 1840010064), so the game couldn't find the base. Twelve base ids were wrong across the ported units: Onion Knight's Onion Swordsmanship and The Light That Illuminates All; KOG's Aura of the Fused Swordsman and Sprite Increase; Lunafreya's Astral Blessing, Oracle's Counsel and Summon Leviathan; SeeD Elite Squall's You're Nobody and Pride of SeeD. All now name the fork's ids. The builder warns when a ported ability names a base that doesn't exist.
+
+## 2026-12-01: Light of Hope Onion Knight, KOG -Revenge of the Lost Nation- and Chosen King's Guide Lunafreya
+
+*Local change on this install, not yet in upstream.*
+
+- Three Light-category units ported from the fork with their NV and NV+ forms (plus Brave Shift forms), TMRs, STMRs, LBs (50 levels), leader skills and English text: **Light of Hope Onion Knight**, **KOG -Revenge of the Lost Nation-** and **Chosen King's Guide Lunafreya**. They're granted, not summoned; the grant lines are in the runlog.
+- Fixed in the ported data: each unit's ability that turns on with its own TMR or STMR named the JP item ids, and each TMR's unit-only ability named the JP unit ids. Both now name the ported ids, so they work as they did in JP.
+- Their NV+ reward Vision Cards have no art yet. Text GENERATION 29.
+
+## 2026-12-01: Squall's Ring's Legendary Lion Emblem works on SeeD Elite Squall
+
+*Local change on this install, not yet in upstream.*
+
+- Fixed: Squall's Ring (FFVIII)'s Legendary Lion Emblem (+500 flat ATK and DEF) showed as "for exclusive unit(s) only" on SeeD Elite Squall. It was limited to 208002907, his JP unit id, which the fork renumbered to 810001007 without updating this ability. It now lists his NV and NV+ forms (810001007, 810001027). No other ported ability names a missing unit. The builder now warns when one does.
+
+## 2026-12-01: Revolver (FFVIII) for SeeD Elite Squall
+
+*Local change on this install, not yet in upstream.*
+
+- New weapon **Revolver (FFVIII)** (303099900), SeeD Elite Squall's exclusive gunblade from JP: great sword, ATK 241, two-handed, accuracy +50%, variance 1.25–1.75. Abilities: **Revolver-type Gunblade** (ATK +50%) and **Reliable Weapon** (+500 ATK, SeeD Elite Squall only). The fork's data doesn't have it, so the rows are built by hand from the JP stats (`content/fork_units/revolver_ffviii.json`), using Global's Revolver (and its icon), ATK +50% and Jet-Black Attire as templates. It isn't sold or dropped anywhere; it's granted. Text GENERATION 28.
+
+## 2026-12-01: SeeD Elite Squall's Rinoa's Knight works with his TMR or STMR
+
+*Local change on this install, not yet in upstream.*
+
+- Fixed: SeeD Elite Squall's Rinoa's Knight (ability 1800004213) never turned on, even with Squall's Ring (FFVIII) equipped. Its condition named the JP ids of his TMR and STMR (409099100, 504245918), which exist in neither this install's data nor the fork's. It now names the ported ones: Squall's Ring (FFVIII) 880000174 and Young Mercenary's Combat Arts 881000109, the same ids as his unit row's TMR/STMR columns. The builder now warns when a ported ability's equip condition names an item or materia that doesn't exist.
+
+## 2026-12-01: World of Visions opens on the iPhone, one event at a time, the others in chains
+
+*Local change on this install, not yet in upstream.*
+
+- A World of Visions tile opens. The iPhone app opens World of Visions only for the area in its one World of Visions record, filled by `Q4kJKh8b`, which the server sent only after entry; it now comes with the Vortex screen. Because the record holds one area, one event is open at a time (the other tiles still do nothing when tapped). It has no timer: it stays until its finale (last dungeon) is cleared, which opens the next event in Global's order, or until `EXVIUS_WOV_SEASON` changes (1-13 or an area id). Kept in `server/state/wov.json`. `EXVIUS_WOV_GATE=0` turns it off. File: `source/server/wov.py` (new).
+- The other World of Visions tiles wear chains, the same chains and dark layer the game puts on closed Enhance chambers, so the open one is easy to find. The game draws its chains only on the Enhance tab, so the server makes a chained copy of each World of Visions banner from the game's own lock frames (`image/ui/special/special.png`), adds them to the Vortex banner pack, and serves the chained banner on every tile but the active one. Switching events only changes which banner each tile gets. The phone downloads the banner pack again once. `EXVIUS_WOV_LOCK=0` turns the chains off. Files: `source/server/wov.py`, `source/server/ios_art.py` (`pack_file`, `plan`), `source/server/tfa_gate.py` (`serve_rm_locks`), `source/server/ffbe_pipeline.py` (step `serve_rm_locks`).
+- The World of Visions tiles sit together in the Vortex, newest first, where the newest one (Rosfield) was; before, they were spread through the other limited-time events by date. The phone sorts the tiles itself by `F_AREA_MST`'s priority, so the server serves those priorities grouped; the area table's version changes, so the phone fetches it again. `EXVIUS_WOV_GROUP=0` restores the date order. Files: `source/server/vortex_order.py`, `ios-server/docker-compose.yml`.
+- World of Visions maps: the story stage (e.g. 94309, the nameless "CLEARED" one) gave a network error because the server only took type-12 missions and the story stage's mission is an ordinary one; the World of Visions handlers now take a map's story-only stage too, and it is named "Story". The map header said "Dark Visions" because World of Visions areas share Dark Visions' mission type and were renamed with them; they keep their own names now. Files: `source/server/exvius_actions_modes.py` (`_rm_story`, `_in_mode`), `source/server/ios_texts.py`.
+- Faster replies (2026-12-02). Ordinary replies went from ~8 MB / ~1.3 s to ~4.2 MB / ~0.5 s, the world-map and download-check replies from 12.7 / 6.4 MB to 8.9 / 4.7 MB. (1) Equipment lists: the per-party copies added for party switching gave party 0 a copy of every unit and were also made for the Arena, Dark Visions and Clash of Wills parties, ~7,000 rows per list, four lists per reply; the Arena, Dark Visions and Clash of Wills lists are back to their active party only, as before. (Party 0 was also trimmed to geared units at first; that crashed the phone on switching parties in the unit screen, so it keeps every unit.) (2) Every request rewrote the whole save (0.4-0.9 s) because granting an already-set switch marked it changed; it no longer does. (3) Vortex rows per mission only for missions with the schedule flag (`69fVGgcI`, the only ones the game looks up by mission). The log names any reply step slower than 300 ms. Files: `source/server/player_state.py` (`_equip_rows`, `special_party_groups`, `grant_switch`), `source/server/ffbe_player.py` (`serve_event_gate`), `source/server/ffbe_pipeline.py` (`reply_pipeline`).
+- Party switching in the unit screen crashed the phone (three reports, 2026-12-02, the same native path each time, with no request sent). The 2026-12-01 change that gave every saved party a copy of every geared unit (so gear worn outside the party showed as taken) is the likely trigger: the game keeps a separate gear store per party and the crashes began with it. Those copies are now off by default (`EXVIUS_EQUIP_GEARED_COPIES=1` turns them back on); each party again gets its own members, and party 0 every unit, as on 2026-11-16. Replies drop to ~3.3 MB. File: `source/server/player_state.py` (`_equip_rows`).
+- Fixed: the World of Visions screen's own replies named a Dark Visions area (the first type-12 mission's) as the World of Visions area; they now name the active event (or the run's area during a dungeon).
+
+## 2026-12-01: Dark Visions opens on the iPhone; How to Play and Rewards pages; Clash Fortuna picks mailed at the week's end
+
+*Local change on this install, not yet in upstream.*
+
+- The Dark Visions tile opens. The game looks the area up in its Dark Visions list when the tile is tapped, and the server filled that list only after entry; it now sends this week's Dark Visions row with the Vortex screen (`tfa_gate.serve_parade`). The season ends with the weekly rotation. `EXVIUS_PARADE_GATE=0` turns this off.
+- Dark Visions' **How to Play** button shows a page with this server's rules: scoring categories, each battle's base points and when the season ends (it was a blank page).
+- Dark Visions' **Rewards** button opens the point-reward list (it failed with a Network Error before sending anything: the screen needs an active type-14 reward banner, which is now scheduled).
+- Fixed: a Dark Visions party change (switching party, adding a unit) was undone when the battle started, so it fought with the old party. Starting a battle sends a switch update just before the party edit, and its reply carried the saved parties, which replaced the unsaved edit on the phone. That reply (like the gear reply already) no longer carries the parties or the active-party numbers. File: `source/server/player_state.py` (`PARTY_EDIT_PRELUDE`).
+- Fixed: the Arena (and Colosseum) team choice was ignored. The phone keeps a separate party choice for each (sent with every party edit), but the server always fought the Arena with the main active party and told the phone "-1, use the active party" in every reply, which reset the choice. Both choices are now saved and sent back, and the Arena uses its own. The Arena's own equipment list (`IqkX0gV1`) also carried gear only for the main active party, so any other party showed up and fought without gear; it now carries every party's, like the other screens. Files: `source/server/player_state.py` (`mode_deck`), `ffbe_player.py`, `exvius_arena.py`, `event_archive.py`.
+- Fixed: the Arena screen said "No rank information exists." The ranking list was sent only when the phone asked for it, which the main Arena screen usually doesn't; it now comes with every Arena reply. Its display selector was 0, which the game uses as a 1-based index; that read memory outside its list table and crashed the iPhone app (now 1).
+- Fixed: the Arena result showed an empty rank-up message. The "rank before the battle" it compares against was always 0; it is now your actual weekly rank before the battle (a loss still pays 10 points, so a small rank-up after a loss is real).
+- Fixed: the Arena's medal exchange button did nothing (the phone opens it only for a board group with a time window, and the server's group had none), then crashed once it opened (it reads the current board's opened-pieces row, which the server sent only after a piece was opened; an empty one is now sent). Files: `source/server/exvius_actions_arena.py` (`board_groups`, `ranking_rows`), `exvius_arena.py`.
+- Clash of Wills Fortuna rewards picked but not collected are mailed when the season's run ends, as the Clash screen says ("sent to your mailbox at the end of the event").
+
+## 2026-12-01: Clash of Wills and Dark Visions rotation settings; seasons start over when they come back
+
+*Local change on this install, not yet in upstream.*
+
+- New settings for the weekly Clash of Wills / Dark Visions rotation (`EXVIUS_VORTEX_RANKED_ROTATION`): `EXVIUS_CLASH_SEASON` / `EXVIUS_DV_SEASON` switch to a season now (its number in Global's order or its area id; the rotation continues from it), and `EXVIUS_CLASH_WEEKS` / `EXVIUS_DV_WEEKS` set how many weeks each season lasts (`0` holds it). Changing only the weeks keeps the current season and its progress. The schedule is saved in `server/state/ranked_rotation.json`; delete it to go back to the default. With no settings the order is unchanged. File: `source/server/ranked_rotation.py` (new).
+- A season's progress (Clash levels, level rewards, scores; Dark Visions scores and point rewards) now starts over when the season comes back around. Fortuna rewards picked but not collected in its previous run are mailed first. Progress saved before this update is kept for the season on now. `EXVIUS_RANKED_RESET=0` keeps old progress instead.
+- The Clash and Dark Visions countdowns follow these settings (several weeks, or no end while held).
+
+## 2026-12-01: 27 more units can awaken to NV
+
+*Local change on this install, not yet in upstream.*
+
+- 27 units can now awaken to NV forms ported from the fork: 17 7★ units (Dark Rain, Dioxus, Bart, Evoker, Flaring Aether Rain, Fledgling Warrior, Genesis, Knights of Grandshelt, Kuja, Snovlinka, Sophie, Sorceress's Knight Squall, Agrias, Orlandeau, Taivas, Ramza, Vanharma), 6 units with full NV kits (Warrior of Light, Black Mage Arc, Dressy Aileen, Braska, Magitek Warrior Terra, Palom & Porom) and Rain, Lasswell, Fina and Zile (new 7★ and NV forms). List and new skills: `docs/nv-batch-2026-12-01.md`. Files: `source/server/content/fork_units/nv_*.json` (new).
+- Fixed: the NV fragments and some awakening items showed raw names ("MST_ITEM_NAME_250026500"); they now have English names.
+- Fixed: tapping Rain's NV form in the unit list crashed the app (also Lasswell and Fina NV): their leader skills had no description row. They now show Bold Knight, Honest Knight and Crystal Maiden.
+- Fixed: Sephiroth's LB crashed the app in battle once his crown enhancement swapped it to True Octaslash (that LB stopped at level 40). Levels 41-50 added for his and Knights of Grandshelt's swapped LBs.
+
+## 2026-12-01: Young Hero Zack can awaken to NV
+
+*Local change on this install, not yet in upstream.*
+
+- Young Hero Zack (207002607) now awakens to his NV form (207002627), with a Brave Shift form (207002637). The awakening costs 300 Thunder Clap Power Azure Pearl and 3,000,000 gil; the NV form learns Force of Annihilation·Human, Lightning Field and ATK +1000, and has its own EX levels. File: `source/server/content/fork_units/zack_nv.json` (new).
+
+## 2026-12-01: Ability names and descriptions corrected from the fork
+
+*Local change on this install, not yet in upstream.*
+
+- 60 reconstructed ability names now follow Global's own naming (e.g. "Elemental Burst - Ice", "ATK +1000", "Burst Soul (Kall)"), and 185 placeholder descriptions ("Use … once") are replaced by the fork's English. File: `source/server/content/exbonus_text.json` (old text kept as `name_was`/`description_was`). Details in the README.
+- Legendary Hero Sephiroth's NV bonus is named "Force of Annihilation·Human" (the fork's name).
+- The materia Spirit Imparted to Blade (all-race killers with a katana) now has its English name and description. File: `source/server/content/fork_units/spirit_blade.json` (new).
+- Fixed: Legendary Hero Sephiroth's NV form couldn't raise its LB past level 40 (the LB Level Up button showed EXP 0). His LBs now have levels 41–50. File: `source/server/content/fork_units/sephiroth_nv.json`, and the builder picks these rows up for later ports.
+
+## 2026-11-30: Legendary Hero Sephiroth can awaken to NV
+
+*Local change on this install, not yet in upstream.*
+
+- Legendary Hero Sephiroth (207002407) now awakens to his NV form (207002427), with One-Winged Angel Sephiroth (207002437) as its Brave Shift. The NV forms learn Bane of Humans (a human killer) and ATK +1000, his NV awakening bonus. Ported from the fork's data. The awakening costs 300 Dark Force Crystal I and 3,000,000 gil. Files: `source/server/content/fork_units/sephiroth_nv.json` (new), `source/server/ios_texts.py`, `ios-server/devtools/fork_units_build.py`.
+- New `docs/fork-unit-survey.md`: every unit the fork has that this install doesn't, and what porting each one needs.
+
+## 2026-11-30: Summon list order setting; Vortex tile order back on
+
+*Local change on this install, not yet in upstream.*
+
+- New setting `EXVIUS_SUMMON_ORDER` (used when `EXVIUS_SUMMON_ROTATION` is `0`). `newest` puts the banners of units ported from the fork right after the permanent summons, then lists Season 4 down to Season 1, Collab and Standard, each newest first. `oldest` (the default) keeps the old order. This install uses `newest`. Files: `source/server/gacha_archive.py`, `source/server/content/late_banners.json` (`"fork_unit": true` on the SeeD Elite Squall banner), `ios-server/docker-compose.yml`.
+- `EXVIUS_VORTEX_ORDER` is back to `"1"`: story and limited-time events first, farming chambers last.
+
+## 2026-11-30: Vortex tile order switched off
+
+*Local change on this install, not yet in upstream.*
+
+- `EXVIUS_VORTEX_ORDER: "0"` in `ios-server/docker-compose.yml`: the Vortex keeps the game's own tile order. Switching it off now reaches a phone that already had the sorted order: the area table is sent with the shipped numbers at a higher version (`source/server/ios_tables.py`).
+
+## 2026-11-30: SeeD Elite Squall, ported from the Exvius Offline fork
+
+*Local change on this install, not yet in upstream.*
+
+- SeeD Elite Squall (FFVIII, NV) is now a playable unit, with a SeeD Elite Squall Featured Summon on the Limited Time tab using the fork's English banner art. His unit data, abilities, limit burst, Overdrive, NV EX, awakening, fusion and English text come from the fork's newer game data (github.com/Elvlin/exvius-offline, data r36/r39); his sprites come from the fork's rebuilt `unit6_common.cpk`, which the phone downloads again as version 1020. Item icons (his ring, fragment, pearl) come from the fork's newer `item1_common.cpk` and `item2_common.cpk`, served as versions 1167 and 1026.
+- Fixed the same day: fully awakening him (NV+3) failed with "unknown vision card". His reward card, the fork's "Acting Debut!" (883000043), is now ported with its abilities and text, using the picture of the shipped card of the same name. The builder now brings in the Vision Cards any ported unit's awakening gives.
+- Also ported on its own: the materia United Souls (KOG's TMR), via the builder's new `--by-id` option.
+- Files: `source/server/fork_units.py` (new), `source/server/content/fork_units/` (new), `source/server/ios_tables.py`, `source/server/ios_texts.py`, `source/server/content/late_banners.json`, `ios-server/serve.py`, `ios-server/devtools/fork_units_build.py` (new). Data folder: `data/fork-units/unit6_common.cpk`, `data/native/en/sd/static_banner/gacha/{main,sub}/ffbe-20241130-ffviii-squall-pickup-english.png`.
+- `EXVIUS_FORK_UNITS=0` turns it off. Details are in the README under "Local changes (this install)".
+
+## 2026-11-28: Event Points (Land Swarming with Omega Spawn), Blade Breaker Esther banner
+
+*Local change on this install, not yet in upstream.*
+
+- Clearing Land Swarming with Omega Spawn quests now earns event points, and each point target's reward (e.g. Bunny Battle Cloak at 600,000) is credited, with a mail listing them. Points for Lvl 2–5 are estimated. Files: `source/server/event_points.py`, `source/server/content/event_points.json`, `source/server/ffbe_pipeline.py`.
+- New Blade Breaker Esther Featured Summon on the Limited Time tab. File: `source/server/content/late_banners.json`.
+- Details are in the README under "Local changes (this install)".
+
+## 2026-11-27: Turn-limit challenges count on rebuilt quests
+
+*Local change on this install, not yet in upstream.*
+
+- "Defeat … within N turns" challenges now give credit on single-battle quests the server rebuilt from the wiki, such as Safer-Sephiroth - EXT and The Empress's Vengeance - PRO. Clear the quest again to earn them. File: `source/server/exvius_challenges.py`.
+
+## 2026-11-24: Unit-specific Master's Crowns work for ability awakening
+
+*Local change on this install, not yet in upstream.*
+
+- Awakening an ability with a unit's own Master's Crown (for example Legendary Hero Sephiroth's) used to play the animation but not save, and the crowns weren't spent. The unit's own crown is now accepted and spent first. The generic crown is used only when you don't have enough unit crowns. File: `source/server/exvius_actions_shops.py`.
+
+## 2026-11-24: Your own units as companions
+
+*Local change on this install, not yet in upstream.*
+
+- The Companion list now also offers copies of your 5 strongest units, with their gear, abilities and stat boosts. `EXVIUS_MIRROR_COMPANIONS` sets how many (0 turns it off). Files: `source/server/mirror_companions.py` (new), `source/server/ffbe_friends.py`, `source/server/exvius_actions_arena.py`.
+
+## 2026-11-23: Thunder Summit gives Ramuh, Carbuncle Forest gives Carbuncle
+
+*Local change on this install, not yet in upstream.*
+
+- Ramuh's and Carbuncle's story missions and trials were giving each other's esper. The server now corrects the esper for those two only. The game data is unchanged. File: `source/server/player_state.py`.
+
+## 2026-11-22: Party gear no longer looks missing after switching parties
+
+*Local change on this install, not yet in upstream.*
+
+- The equipment reply now covers party 0, the active party and every saved party's members, not just the active party. Gear no longer looks unequipped after switching parties or restarting the game. `EXVIUS_EQUIP_ALL_PARTIES=0` turns it off. File: `source/server/player_state.py`.
+
+## 2026-11-22: Friend units at NV+3
+
+*Local change on this install, not yet in upstream.*
+
+- `friends.yaml` units can set `nv_ex_level` (1 to 3) for NV+ friends, with the matching stat bonuses. CloudMain is now Cloud Strife NV+3. Files: `source/server/ffbe_friends.py`, `source/server/friends.yaml`.
+
+## 2026-11-22: Raid Rewards page, merged raids, single Clash of Wills / Dark Visions tile
+
+*Local change on this install, not yet in upstream.*
+
+- **Raid Rewards:** the Rewards button inside a raid gave "Network Error … unable to load the page". It now opens the reward page of the raid you're in. Raids without point milestones show their box summon instead: coin, balance, cost and current box.
+- **Web links:** `<WEB>` and `127.0.0.1` links in the URL and banner tables now point at the server.
+- **Raids:** 14 raids merged from Elvlin's exvius-offline into `raid_archive.json`.
+- **Vortex:** new setting `EXVIUS_VORTEX_RANKED_ROTATION`, on in `docker-compose.yml`. With the rotation off, it shows one Clash of Wills and one Dark Visions tile, cycling weekly, instead of dozens of duplicates.
+- **Still broken:** these tiles, World of Visions and Event Point Rewards buttons still do nothing when tapped. The game sends no request, so this isn't fixable by a simple server change. Tabled.
+- Files: `source/server/ios_tables.py`, `exvius_raid_progress.py`, `capture_server.py`, `event_archive.py`, `raid_archive.json`, `ios-server/docker-compose.yml`. Details are in the README under "Local changes (this install)".
+- Run `docker compose build` and `docker compose up -d`, then close the game fully and open it twice.
+
+## 2026-11-22: Over-Level (Emperor Gigantuar) fusion
+
+*Local change on this install, not yet in upstream.*
+
+- Fusing an Emperor Gigantuar into a unit from Enhance → Awaken Unit/Obtain → Over-Level used the Gigantuar up as ordinary fusion fodder (about 1,500 exp) and left the unit's **EX Lvl.** at 0/10. The green +1 appeared before the fuse and vanished after the loading screen.
+- It now raises EX Lvl. by 1 per Gigantuar (up to 10) and gives no exp, and the stat bonuses show on the unit. Checked on Gabranth -Neo Version- (EX Lvl. 4) and Young Hero Zack (two Gigantuars), including after fully restarting the game.
+- The cause: the server kept no over-level on the unit and never sent the game's "added level" group (`UserUnitAddLvInfoResponse`, tags `4ixEZ1Pt` and `IJwN0yW3`). The fusion reply's level field and a per-unit token in the unit row were tried first and did nothing on their own.
+- Files: `source/server/player_state.py` (fusion handling, the unit row and the new group), `source/server/ffbe_battle.py` and `source/server/ffbe_player.py` (the fusion reply). Details are in the README under "Local changes (this install)".
+- Not handled: selling or fusing an over-leveled unit, and the Over-Lvl Reset units. The used Gigantuars are not refunded. The field names inside the new group are a guess that worked; the game's own list isn't documented.
+- No new download: `fetch-data` has nothing to fetch for this. Run `docker compose build` and `docker compose up -d`, then close the game fully and reopen it.
+
 ## 2026-11-13 update: read this first
 
 **This update downloads new data. Follow these steps exactly.** In your `ios-server` folder, run each line on its own:

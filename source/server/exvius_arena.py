@@ -152,7 +152,10 @@ def _friend(target):
 def _party():
     player = State.player
     party = player.data['party']
-    deck = next(d for d in party['decks'] if d['id'] == party['active_deck'])
+    # The Arena's own party choice (igrz05CY), else the active party, as the phone picks it.
+    chosen = player.mode_deck('igrz05CY')
+    deck_id = chosen if chosen >= 0 else party['active_deck']
+    deck = next(d for d in party['decks'] if int(d['id']) == int(deck_id))
     roster = {str(u['instance_id']): u for u in player.data['roster']}
     return [roster[str(m['instance_id'])] for m in deck['members']
             if str(m['instance_id']) in roster][:5]
@@ -191,15 +194,27 @@ def _versus(model, state):
                           'QX42tjRY': battle['initiative']}]}
 
 
+def _rank(points):
+    """Your weekly rank at `points` (arena_ladder), or the stored rank without the ladder."""
+    if ladder_on():
+        import arena_ladder
+        return arena_ladder.rank_of(int(points))
+    return int(State.player.data.get('exvius_arena', {}).get('user', {}).get('52ibRBqw', 0) or 0)
+
+
 def _reply(spec, model, state=0):
     from exvius_actions_arena import _arena_rows
     out = _refresh(spec)
     out.update(_arena_rows(model))
     out.update(_versus(model, state))
-    out['H54XvPis'] = copy.deepcopy(model['groups'])
+    from exvius_actions_arena import board_groups, ranking_rows
+    out['H54XvPis'] = board_groups(model)
+    from exvius_actions_arena import RANKING_ON_ARENA_REPLIES, RANKING_SELF_ONLY
+    if RANKING_ON_ARENA_REPLIES:
+        out['YQN6zx3R'] = ranking_rows(model, RANKING_SELF_ONLY)
     # GL's Arena temporarily selects equipment list 2. Its native clear-and-add
     # response tag is IqkX0gV1 (factory 0x1918ae4), separate from normal list 1.
-    out['IqkX0gV1'] = State.player._equip_rows()
+    out['IqkX0gV1'] = State.player._equip_rows(all_parties=True)
     return out
 
 
@@ -392,7 +407,8 @@ def end(spec, req):
         result = {'GA1D6XIC': own_text, 'Pch7J9Ty': enemy_text, '2q7sZreS': '1' if win else '2',
                   '42GLsTok': f'{before},{base},{streak_gain},{bonus}',
                   'PDi5wos8': f'{trade},{medals}', 'k9pWH78Z': daily_text if rewards else '',
-                  '7SPHKY1j': user['52ibRBqw']}
+                  # The rank before this battle; the reply's UserRbInfo carries the rank after it.
+                  '7SPHKY1j': str(_rank(before))}
         user.update(UbQ26oH4=str(before + gain), mRY52Tib=str(trade + medals),
                     egayI1s4=str(max(int(user['egayI1s4']), streak)), **{'5svT7qLR': str(streak),
                     'p6H4CNw8': str(int(user['p6H4CNw8']) + consumed),

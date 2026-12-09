@@ -9,28 +9,36 @@ them is the user-state one.
 
 Extracted 2026-09-26 from `capture_server.py` (docs/SERVER_REFACTOR_PLAN.md, Phase 3, last seam).
 """
-from __future__ import annotations
-from exvius_events import load_policy, apply_availability
-from data_paths import DATA_ROOT
 
-import copy, hashlib, json, os, time
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import time
 from functools import lru_cache
 
-from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
 import ffbe_state as st           # the REBOUND runtime state; see ffbe_state's docstring
-from ffbe_state import State, _note
-from player_state import STORAGE_CURRENCY, unit_stats, BAG_ITEM_TYPE, item_mst
-# The MST loader, for the Survival FAMILY resolver. Imported by name because it is the one loader that
-# preserves FILE ORDER, and "first row" is exactly what `getFirstMissionSubType` means -- re-reading the
-# ndjson here would risk a second, differently-ordered copy of the same table.
-from player_state import _load_ndjson as _load_mst_rows  # noqa: PLC0415
-from data_paths import MST_DIR, TEXT_DIR   # the data-root contract; see data_paths.py
+from data_paths import (  # the data-root contract; see data_paths.py
+    DATA_ROOT,
+    MST_DIR,
+    TEXT_DIR,
+)
+from exvius_events import apply_availability, load_policy
 
 # The only cross-module import in the split, and one-way on purpose: the switch container is
 # about a cleared mission and the level string is about the party that just fought, so both
 # belong to the battle axis even though the reply carrying them is the user-state one.
 from ffbe_battle import _lv_half, _switch_container
+from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
+from ffbe_state import State, _note
+from player_state import BAG_ITEM_TYPE, STORAGE_CURRENCY, item_mst, unit_stats
 
+# The MST loader, for the Survival FAMILY resolver. Imported by name because it is the one loader that
+# preserves FILE ORDER, and "first row" is exactly what `getFirstMissionSubType` means -- re-reading the
+# ndjson here would risk a second, differently-ordered copy of the same table.
+from player_state import _load_ndjson as _load_mst_rows  # noqa: PLC0415
 
 _GLOBAL_BUNDLES = []
 
@@ -79,133 +87,179 @@ def _record_bundle_purchase(bundle_id):
 
 def serve_lapis_shop(spec, reply_id, plaintext=None):
     """Use the existing bundle price fields and purchase route for local Lapis."""
-    bundle_tag, item_tag = 'fMohhKK8', 'pcjqhOI8'
-    status_id, purchase_id = 'uLXAMvCT', 'w6Z9a6tD'
+    bundle_tag, item_tag = "fMohhKK8", "pcjqhOI8"
+    status_id, purchase_id = "uLXAMvCT", "w6Z9a6tD"
     # The client never sends BundleStatusRequest when the Bundles screen opens: BundleMst is read from
     # whichever reply carries it, so the login user-info reply delivers the offers too.
-    user_info_id = 'X07iYtp5'
+    user_info_id = "X07iYtp5"
     if not isinstance(spec, dict) and reply_id not in (status_id, purchase_id):
         return spec
-    if reply_id not in (status_id, purchase_id, user_info_id) and bundle_tag not in spec:
+    if (
+        reply_id not in (status_id, purchase_id, user_info_id)
+        and bundle_tag not in spec
+    ):
         return spec
-    from decimal import Decimal, InvalidOperation, ROUND_CEILING
+    from decimal import ROUND_CEILING, Decimal, InvalidOperation
+
     from player_state import _load_ndjson
+
     # Use the recovered base pack's own cash-to-Lapis rate: 120 / 0.99.
-    diamonds = _load_ndjson('F_DIAMOND_MST.ndjson', 'D7FX3MYh')
-    base = diamonds.get('100', {})
-    rate = Decimal(str(base.get('FBjo93gK') or '120')) / Decimal(str(base.get('AOHRcCC2') or '0.99'))
+    diamonds = _load_ndjson("F_DIAMOND_MST.ndjson", "D7FX3MYh")
+    base = diamonds.get("100", {})
+    rate = Decimal(str(base.get("FBjo93gK") or "120")) / Decimal(
+        str(base.get("AOHRcCC2") or "0.99")
+    )
     out = copy.deepcopy(spec) if isinstance(spec, dict) else {}
     if reply_id == user_info_id:
         # The store schedule follows the replay (exvius_actions_shops.store_schedules, 2026-11-10).
         from exvius_actions_shops import store_schedules
-        existing = {str(row.get('Z20mNDvL')): dict(row) for row in out.get('3VS1Bhmf', [])}
-        existing.update({row['Z20mNDvL']: dict(row) for row in store_schedules()})
-        out['3VS1Bhmf'] = list(existing.values())
+
+        existing = {
+            str(row.get("Z20mNDvL")): dict(row) for row in out.get("3VS1Bhmf", [])
+        }
+        existing.update({row["Z20mNDvL"]: dict(row) for row in store_schedules()})
+        out["3VS1Bhmf"] = list(existing.values())
     definitions, items = {}, {}
     for payload in list(State.replies.values()) + [out]:
         if not isinstance(payload, dict):
             continue
         for row in payload.get(bundle_tag, []):
-            definitions[str(row.get('EzXXHtTY'))] = dict(row)
+            definitions[str(row.get("EzXXHtTY"))] = dict(row)
         for row in payload.get(item_tag, []):
-            items[(str(row.get('EzXXHtTY')), str(row.get('4FF0gz8P')))] = dict(row)
+            items[(str(row.get("EzXXHtTY")), str(row.get("4FF0gz8P")))] = dict(row)
     for row in definitions.values():
-        if str(row.get('pRYHbNN5')) == '9999':
+        if str(row.get("pRYHbNN5")) == "9999":
             try:
-                price = Decimal(str(row['AOHRcCC2']))
+                price = Decimal(str(row["AOHRcCC2"]))
                 if not price.is_finite() or price <= 0:
-                    raise ValueError('Invalid cash price')
+                    raise ValueError("Invalid cash price")
             except (KeyError, InvalidOperation, ValueError):
-                raise ValueError('Missing numeric price for cash bundle ' + str(row.get('EzXXHtTY')))
-            row['AOHRcCC2'] = str(int((price * rate).to_integral_value(rounding=ROUND_CEILING)))
-            row['pRYHbNN5'] = '50'
-            row['TzvJwA60'] = ''
+                raise ValueError(
+                    "Missing numeric price for cash bundle " + str(row.get("EzXXHtTY"))
+                )
+            row["AOHRcCC2"] = str(
+                int((price * rate).to_integral_value(rounding=ROUND_CEILING))
+            )
+            row["pRYHbNN5"] = "50"
+            row["TzvJwA60"] = ""
             lapis_reward = 0
             for (bundle_id, _), item in items.items():
-                if bundle_id != str(row.get('EzXXHtTY')):
+                if bundle_id != str(row.get("EzXXHtTY")):
                     continue
-                for entry in str(item.get('jsvoa0I2') or '').split(','):
-                    parts = entry.split(':')
-                    if len(parts) >= 3 and parts[0] == '50':
+                for entry in str(item.get("jsvoa0I2") or "").split(","):
+                    parts = entry.split(":")
+                    if len(parts) >= 3 and parts[0] == "50":
                         lapis_reward += int(parts[2])
-            row['AOHRcCC2'] = str(max(int(row['AOHRcCC2']), lapis_reward))
+            row["AOHRcCC2"] = str(max(int(row["AOHRcCC2"]), lapis_reward))
     # Requested offline friend-point purchase, using the native bundle rows. Field meanings from
     # BundleMstResponse::readParam: VjJQ51uG/m8ivD4NX start/end date text, gzWIBU0I the purchase
     # limit (BundleInfo::canPurchase refuses a limit below 1), fW193id7 the countdown flag.
-    friend_id = '990000001'
+    friend_id = "990000001"
     definitions[friend_id] = {
-        'EzXXHtTY': friend_id, '3GtkuMJ1': '2,000 Friend Points',
-        'yZxOduZT': '0', 'pRYHbNN5': '50', 'AOHRcCC2': '100',
-        'VjJQ51uG': '2016-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59', 'QvqubbO7': '0',
-        'gzWIBU0I': '99999', 'fW193id7': '0', 'TzvJwA60': '',
-        'cSUSxGZA': 'IronChestofAbundanceUpdatedicon.png', 'hJs2B3X5': '',
+        "EzXXHtTY": friend_id,
+        "3GtkuMJ1": "2,000 Friend Points",
+        "yZxOduZT": "0",
+        "pRYHbNN5": "50",
+        "AOHRcCC2": "100",
+        "VjJQ51uG": "2016-01-01 00:00:00",
+        "m8ivD4NX": "2099-12-31 23:59:59",
+        "QvqubbO7": "0",
+        "gzWIBU0I": "99999",
+        "fW193id7": "0",
+        "TzvJwA60": "",
+        "cSUSxGZA": "IronChestofAbundanceUpdatedicon.png",
+        "hJs2B3X5": "",
     }
     items[(friend_id, friend_id)] = {
-        'EzXXHtTY': friend_id, '4FF0gz8P': friend_id,
-        'jsvoa0I2': '51:1:2000', '6tSP4s8J': '0', '52KBR9qV': '0', 'ZwpMzQWR': '0',
+        "EzXXHtTY": friend_id,
+        "4FF0gz8P": friend_id,
+        "jsvoa0I2": "51:1:2000",
+        "6tSP4s8J": "0",
+        "52KBR9qV": "0",
+        "ZwpMzQWR": "0",
     }
     # The Global Premium Bundles (global_bundles.json, from the FFBE wiki). Cash prices use the same
     # rate as above; a bundle past its once/daily limit is left out, so the client stops listing it.
     limits = {}
     for bundle in _global_bundles():
-        bid = str(bundle['id'])
-        limits[bid] = bundle.get('limit')
-        if _bundle_bought(bid, bundle.get('limit')) or not _bundle_on_offer(bundle):
+        bid = str(bundle["id"])
+        limits[bid] = bundle.get("limit")
+        if _bundle_bought(bid, bundle.get("limit")) or not _bundle_on_offer(bundle):
             continue
-        if 'usd' in bundle:
-            cost_type = '50'
-            price = int((Decimal(str(bundle['usd'])) * rate).to_integral_value(rounding=ROUND_CEILING))
-        elif 'gil' in bundle:
-            cost_type, price = '30', int(bundle['gil'])
+        if "usd" in bundle:
+            cost_type = "50"
+            price = int(
+                (Decimal(str(bundle["usd"])) * rate).to_integral_value(
+                    rounding=ROUND_CEILING
+                )
+            )
+        elif "gil" in bundle:
+            cost_type, price = "30", int(bundle["gil"])
         else:
-            cost_type, price = '50', int(bundle['lapis'])
+            cost_type, price = "50", int(bundle["lapis"])
         definitions[bid] = {
             # yZxOduZT is the bundle type: BundleMst::getEarlyBird() takes the first type-1 row for the
             # Shop's Early Bird popup, so only Early Bird is 1 (all 1 put the FP bundle in that popup).
-            'EzXXHtTY': bid, '3GtkuMJ1': bundle['name'], 'yZxOduZT': '1' if bundle['name'] == 'Early Bird Offer' else '0',
-            'pRYHbNN5': cost_type,
-            'AOHRcCC2': str(price), 'VjJQ51uG': '2016-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59',
-            'QvqubbO7': '0', 'gzWIBU0I': '1' if bundle.get('limit') else '99999', 'fW193id7': '0',
-            'TzvJwA60': '',
+            "EzXXHtTY": bid,
+            "3GtkuMJ1": bundle["name"],
+            "yZxOduZT": "1" if bundle["name"] == "Early Bird Offer" else "0",
+            "pRYHbNN5": cost_type,
+            "AOHRcCC2": str(price),
+            "VjJQ51uG": "2016-01-01 00:00:00",
+            "m8ivD4NX": "2099-12-31 23:59:59",
+            "QvqubbO7": "0",
+            "gzWIBU0I": "1" if bundle.get("limit") else "99999",
+            "fW193id7": "0",
+            "TzvJwA60": "",
             # BundleInfo setters, mapped on the phone (2026-10-24): cSUSxGZA -> setBundleIcon (the tile),
             # hJs2B3X5 -> setBannerIcon, 2bBLU6Tw -> setDiscount. The tile loads common_lang/sd/static_banner/
             # bundle/<icon> (200x200), the banner en/sd/static_banner/bundle/<art> (600x120).
-            'cSUSxGZA': bundle.get('icon', bundle.get('art', '')), 'hJs2B3X5': bundle.get('art', ''),
+            "cSUSxGZA": bundle.get("icon", bundle.get("art", "")),
+            "hJs2B3X5": bundle.get("art", ""),
         }
         items[(bid, bid)] = {
-            'EzXXHtTY': bid, '4FF0gz8P': bid, 'jsvoa0I2': ','.join(bundle['contents']),
-            '6tSP4s8J': '0', '52KBR9qV': '0', 'ZwpMzQWR': '0',
+            "EzXXHtTY": bid,
+            "4FF0gz8P": bid,
+            "jsvoa0I2": ",".join(bundle["contents"]),
+            "6tSP4s8J": "0",
+            "52KBR9qV": "0",
+            "ZwpMzQWR": "0",
         }
     if reply_id == purchase_id:
         request = _request_obj(plaintext)
-        rows = request.get('blmGz1EI') or []
-        selected = str(rows[0].get('EzXXHtTY')) if rows and isinstance(rows[0], dict) else ''
+        rows = request.get("blmGz1EI") or []
+        selected = (
+            str(rows[0].get("EzXXHtTY")) if rows and isinstance(rows[0], dict) else ""
+        )
         offer = definitions.get(selected)
-        if offer is None or str(offer.get('pRYHbNN5')) not in ('50', '30'):
-            raise ValueError('Unknown local Lapis offer')
+        if offer is None or str(offer.get("pRYHbNN5")) not in ("50", "30"):
+            raise ValueError("Unknown local Lapis offer")
         from exvius_repeat import parse_rewards
+
         rewards = []
         for (bundle_id, _), row in items.items():
             if bundle_id == selected:
-                rewards.extend(parse_rewards(row.get('jsvoa0I2')))
+                rewards.extend(parse_rewards(row.get("jsvoa0I2")))
         player = State.player
         if not rewards or any(not player._can_credit(row) for row in rewards):
-            raise ValueError('Bundle contents are not supported; no Lapis charged')
-        price = int(offer['AOHRcCC2'])
+            raise ValueError("Bundle contents are not supported; no Lapis charged")
+        price = int(offer["AOHRcCC2"])
         before, dirty = copy.deepcopy(player.data), player.dirty
         try:
-            if str(offer['pRYHbNN5']) == '30':
-                if not player.spend_currency('gil', price):
-                    raise ValueError('Not enough gil')
+            if str(offer["pRYHbNN5"]) == "30":
+                if not player.spend_currency("gil", price):
+                    raise ValueError("Not enough gil")
             elif not player.spend_lapis(price):
-                raise ValueError('Not enough Lapis')
-            player._purchase = True        # bought, not earned: no Lapis multiplier (lapis_economy.py)
+                raise ValueError("Not enough Lapis")
+            player._purchase = (
+                True  # bought, not earned: no Lapis multiplier (lapis_economy.py)
+            )
             try:
                 granted = player._grant_items(rewards)
             finally:
                 player._purchase = False
             if granted != rewards:
-                raise ValueError('Bundle could not be granted')
+                raise ValueError("Bundle could not be granted")
             _record_bundle_purchase(selected)
             if _bundle_bought(selected, limits.get(selected)):
                 definitions.pop(selected, None)
@@ -261,6 +315,8 @@ __all__ = [
 ]
 
 _FAV_INFO_LOGGED: set = set()
+
+
 def serve_diamonds(spec):
     """Attach the top-bar lapis balance wherever the reply refreshes user state.
 
@@ -276,6 +332,8 @@ def serve_diamonds(spec):
     out[DIAMOND_TAG] = [{DIAMOND_FREE: str(State.player.currencies["lapis_free"]),
                          DIAMOND_PAID: str(State.player.currencies["lapis_paid"])}]
     return out
+
+
 def apply_party_edit(plaintext: str | None) -> None:
     """Record the client's deck edit (`PartyDeckEditRequest` -> `5Eb0Rig6`) in the ONE player state.
 
@@ -307,11 +365,15 @@ def apply_party_edit(plaintext: str | None) -> None:
     if not isinstance(rows, list):
         return
     state = State.player.data
-    settings = req.get('CN92arJK')
-    setting = settings[0] if isinstance(settings, list) and settings and isinstance(settings[0], dict) else {}
-    kind = str(setting.get('xBi3L6yR', '1'))
-    special = {'7': '7', '8': '8', '11': '11', '50': '11'}.get(kind)
-    party = State.player.special_party(special) if special else state['party']
+    settings = req.get("CN92arJK")
+    setting = (
+        settings[0]
+        if isinstance(settings, list) and settings and isinstance(settings[0], dict)
+        else {}
+    )
+    kind = str(setting.get("xBi3L6yR", "1"))
+    special = {"7": "7", "8": "8", "11": "11", "50": "11"}.get(kind)
+    party = State.player.special_party(special) if special else state["party"]
     slots = 6 if special else 5
     known = {str(u.get("instance_id")) for u in state.get("roster") or []}
     decks = {str(d.get("id")): d for d in party.get("decks") or []}
@@ -340,7 +402,12 @@ def apply_party_edit(plaintext: str | None) -> None:
             if not (mtype.isdigit() and order.isdigit()):
                 malformed = True
                 break
-            if int(mtype) < 0 or int(mtype) > 1 or int(order) < 0 or int(order) >= slots:
+            if (
+                int(mtype) < 0
+                or int(mtype) > 1
+                or int(order) < 0
+                or int(order) >= slots
+            ):
                 malformed = True
                 break
             order_i = int(order)
@@ -352,7 +419,9 @@ def apply_party_edit(plaintext: str | None) -> None:
             if iid not in known:
                 row_unknown.append(iid)
                 continue
-            members.append({"member_type": int(mtype), "disp_order": order_i, "instance_id": iid})
+            members.append(
+                {"member_type": int(mtype), "disp_order": order_i, "instance_id": iid}
+            )
         # Never commit a PARTIAL deck: if one selected instance is not owned, applying the remaining
         # members would turn a client-side selection error into silent server data loss. Reject the whole
         # row and let the next full user-state projection put the last coherent deck back on screen.
@@ -362,12 +431,19 @@ def apply_party_edit(plaintext: str | None) -> None:
             continue
         touched = False
         if str(deck.get("id")) == str(party.get("active_deck")):
-            before = ",".join(f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
-                              for m in (deck.get("members") or []))
-            after = ",".join(f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
-                             for m in members)
-            print(f"party: edit active deck {deck.get('id')} before=[{before}] after=[{after}] "
-                  f"changed={str(members != (deck.get('members') or [])).lower()}", flush=True)
+            before = ",".join(
+                f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
+                for m in (deck.get("members") or [])
+            )
+            after = ",".join(
+                f"{m['member_type']}:{m['disp_order']}:{m['instance_id']}"
+                for m in members
+            )
+            print(
+                f"party: edit active deck {deck.get('id')} before=[{before}] after=[{after}] "
+                f"changed={str(members != (deck.get('members') or [])).lower()}",
+                flush=True,
+            )
         if members != deck.get("members"):
             deck["members"] = members
             touched = True
@@ -385,13 +461,23 @@ def apply_party_edit(plaintext: str | None) -> None:
     active_id = None
     settings = req.get("CN92arJK") if isinstance(req, dict) else None
     if isinstance(settings, list) and settings and isinstance(settings[0], dict):
-        candidate = str(settings[0].get('b61ICxJk' if special == '8' else 'r21y0YzS', ''))
+        candidate = str(
+            settings[0].get("b61ICxJk" if special == "8" else "r21y0YzS", "")
+        )
         if candidate in decks:
             active_id = candidate
+    # The Colosseum / Arena party choices ride the same settings row; they index the MAIN party's decks.
+    if isinstance(settings, list) and settings and isinstance(settings[0], dict):
+        main_ids = {str(d.get("id")) for d in state["party"].get("decks") or []}
+        for field in State.player.MODE_DECK_FIELDS:
+            value = str(settings[0].get(field, "")).strip()
+            if value == "-1" or value in main_ids:
+                if State.player.set_mode_deck(field, int(value)):
+                    changed.append(f"{field}={value}")
     if active_id is not None and active_id != str(party.get("active_deck")):
         if special:
-            party['active_deck'] = int(active_id)
-            if special == '11':
+            party["active_deck"] = int(active_id)
+            if special == "11":
                 State.player.set_active_deck(active_id)
         else:
             State.player.set_active_deck(active_id)
@@ -414,30 +500,51 @@ def apply_party_edit(plaintext: str | None) -> None:
                     bad = True
                     break
                 slot, esper = int(bits[0]), bits[1]
-                if slot >= slots or slot in parsed or (esper != "0" and esper not in owned_beasts):
+                if (
+                    slot >= slots
+                    or slot in parsed
+                    or (esper != "0" and esper not in owned_beasts)
+                ):
                     bad = True
                     break
                 parsed[slot] = esper
             if bad or set(parsed) != set(range(slots)):
-                _note(f"apply_party_edit: beast deck {brow.get('r21y0YzS')} malformed/unowned; ignored")
+                _note(
+                    f"apply_party_edit: beast deck {brow.get('r21y0YzS')} malformed/unowned; ignored"
+                )
                 continue
             if special:
-                party.setdefault('beast_decks', {})[str(brow['r21y0YzS'])] = [int(parsed[n]) for n in range(slots)]
+                party.setdefault("beast_decks", {})[str(brow["r21y0YzS"])] = [
+                    int(parsed[n]) for n in range(slots)
+                ]
             else:
-                previous = State.player.data.get('beast_decks', {}).get(str(brow['r21y0YzS']), [0] * slots)
-                if any(int(esper) and (slot >= len(previous) or int(esper) != int(previous[slot]))
-                       for slot, esper in parsed.items()):
-                    score_quest_action('49')
+                previous = State.player.data.get("beast_decks", {}).get(
+                    str(brow["r21y0YzS"]), [0] * slots
+                )
+                if any(
+                    int(esper)
+                    and (slot >= len(previous) or int(esper) != int(previous[slot]))
+                    for slot, esper in parsed.items()
+                ):
+                    score_quest_action("49")
                 for slot, esper in parsed.items():
                     State.player.link_beast(str(brow.get("r21y0YzS")), slot, int(esper))
             State.player.dirty = True
     if rejected_decks:
-        reason = f"unknown unit id(s) {','.join(dropped)}" if dropped else "malformed/duplicate slot data"
-        _note(f"apply_party_edit: rejected deck row(s) {','.join(rejected_decks)} ({reason}); "
-              "no partial deck was applied")
+        reason = (
+            f"unknown unit id(s) {','.join(dropped)}"
+            if dropped
+            else "malformed/duplicate slot data"
+        )
+        _note(
+            f"apply_party_edit: rejected deck row(s) {','.join(rejected_decks)} ({reason}); "
+            "no partial deck was applied"
+        )
     if changed:
         State.player.dirty = True
         print(f"party: edit applied to {','.join(changed)}", flush=True)
+
+
 def _request_json(plaintext: str | None):
     """Parse the request plaintext as JSON, or None (logging nothing -- callers note their own drops)."""
     if not plaintext:
@@ -447,6 +554,8 @@ def _request_json(plaintext: str | None):
     except Exception:  # noqa: BLE001
         return None
     return req if isinstance(req, dict) else None
+
+
 def _ids_field(node: dict, key: str) -> list:
     """Split a comma-separated id CSV field; absent/empty -> []. The client's own addParam DROPS empty
     strings, so a node that toggled only favourites ON carries no mGuM1Z9e key at all."""
@@ -454,6 +563,8 @@ def _ids_field(node: dict, key: str) -> list:
     if not isinstance(raw, str) or not raw:
         return []
     return [x.strip() for x in raw.split(",") if x.strip()]
+
+
 def serve_unit_favourite(spec, plaintext: str | None):
     """UnitFavoriteRequest (`tBDi10Ay`): record the favourite delta, reply with the SAME lists.
 
@@ -489,6 +600,8 @@ def serve_unit_favourite(spec, plaintext: str | None):
         echo[FAV_CLEAR] = ",".join(off)
     out[FAV_GROUP] = [echo]
     return out
+
+
 def serve_unit_storage(spec, plaintext: str | None):
     """UnitStorageUpdateRequest (`5ik69cuw`): set storage_state on the named roster rows.
 
@@ -521,6 +634,8 @@ def serve_unit_storage(spec, plaintext: str | None):
     out = dict(spec) if isinstance(spec, dict) else {}
     out[STORAGE_GROUP] = []      # readParam reads nothing; an empty node list parses fine (o5sRL2Sa precedent)
     return out
+
+
 def _beast_csv(raw) -> list:
     """A piece/item CSV from a beast request: the client's `addParam(string)` DROPS an empty value, so an
     absent key and an empty string are both "none"."""
@@ -671,6 +786,8 @@ def serve_unit_sell(spec, plaintext: str | None):
     out = dict(spec) if isinstance(spec, dict) else {}
     out[SELL_GROUP] = []
     return out
+
+
 UNIT_EXCHANGE_REQUEST = "3ekgi8bh"      # UnitExchangeRequest (endpoints.json)
 
 
@@ -726,7 +843,9 @@ def serve_unit_mix(spec, plaintext: str | None):
     for node in rows:
         node = node if isinstance(node, dict) else {}
         base_id = str(node.get("og2GHy49") or "").strip()
-        materials = [x.strip() for x in str(node.get("WbGYcN17") or "").split(",") if x.strip()]
+        materials = [
+            x.strip() for x in str(node.get("WbGYcN17") or "").split(",") if x.strip()
+        ]
         if base_id and materials:
             pairs.append((base_id, materials))
     if not pairs:
@@ -741,7 +860,9 @@ def serve_unit_mix(spec, plaintext: str | None):
         if State.player.roster_row(base_id) is None:
             problem = f"base {base_id} is not in the roster"
             break
-        mine = {base_id} | {iid for iid in materials if State.player.roster_row(iid) is not None}
+        mine = {base_id} | {
+            iid for iid in materials if State.player.roster_row(iid) is not None
+        }
         if len(mine) < 2:
             problem = f"none of base {base_id}'s materials is in the roster"
         elif mine & used:
@@ -756,38 +877,54 @@ def serve_unit_mix(spec, plaintext: str | None):
     results = []
     for base_id, materials in pairs:
         base = State.player.roster_row(base_id) or {}
-        affinity_before = list(base.get('affinity_points') or ('', ''))
+        affinity_before = list(base.get("affinity_points") or ("", ""))
         res = State.player.mix_units(base_id, materials)
         if not res:
             State.player.data, State.player.dirty = before_all, dirty_all
-            _note(f"unit-mix: refused (base {base_id} or its materials could not be fused, or frozen); "
-                  f"nothing was fused")
+            _note(
+                f"unit-mix: refused (base {base_id} or its materials could not be fused, or frozen); "
+                f"nothing was fused"
+            )
             return out
         results.append((base_id, res, affinity_before))
     mix_rows = []
     for base_id, res, affinity_before in results:
         base = State.player.roster_row(base_id)
-        State.player.record_archive({'TOTAL_UNIT_MIX': 1})
-        if any(int(after or 0) > int(before or 0) for before, after in
-               zip(affinity_before, base.get('affinity_points') or ())):
-            score_quest_action('31')
-        score_daily('unit_fuse')
+        State.player.record_archive({"TOTAL_UNIT_MIX": 1})
+        if any(
+            int(after or 0) > int(before or 0)
+            for before, after in zip(affinity_before, base.get("affinity_points") or ())
+        ):
+            score_quest_action("31")
+        score_daily("unit_fuse")
         lb_level = int(base.get("lb_level", 0) or 0)
         lb_exp = int(base.get("lb_exp", 0) or 0)
         (b_lv, b_ex), (a_lv, a_ex) = res["before"], res["after"]
-        before = _lv_half(b_lv, b_ex, unit_stats(base["master_id"], b_lv), lb_level, lb_exp)
-        after = _lv_half(a_lv, a_ex, unit_stats(base["master_id"], a_lv), lb_level, lb_exp)
-        mix_rows.append({"og2GHy49": base_id,
-                         "WbGYcN17": ",".join(res["materials"]),
-                         "B6H34Mea": str(res["gain"]),          # Exp
-                         "UDMIFB72": str(res["lb_gain"]),       # LbExp
-                         "1dT7ha9H": "1",                        # success type (authored; see docstring)
-                         "7UR4J2SE": "0",                        # gil (authored; no unit-mix gil exists)
-                         "Qic38SuC": f"{base_id}@{before}_{after}",
-                         "E90oBqct": "0"})
+        ex_b, ex_a = res.get("ex_lv", (0, 0))
+        before = _lv_half(
+            b_lv, b_ex, unit_stats(base["master_id"], b_lv), lb_level, lb_exp, ex_lv=ex_b
+        )
+        after = _lv_half(
+            a_lv, a_ex, unit_stats(base["master_id"], a_lv), lb_level, lb_exp, ex_lv=ex_a
+        )
+        mix_rows.append(
+            {
+                "og2GHy49": base_id,
+                "WbGYcN17": ",".join(res["materials"]),
+                "B6H34Mea": str(res["gain"]),  # Exp
+                "UDMIFB72": str(res["lb_gain"]),  # LbExp
+                "1dT7ha9H": "1",  # success type (authored; see docstring)
+                "7UR4J2SE": "0",  # gil (authored; no unit-mix gil exists)
+                "Qic38SuC": f"{base_id}@{before}_{after}",
+                "E90oBqct": "0",
+            }
+        )
         lb_note = f" +{res['lb_gain']} lb" if res["lb_gain"] else ""
-        print(f"unit: MIX {len(res['removed'])} material(s) into {base_id} -> +{res['gain']} exp{lb_note}; "
-              f"level {b_lv} -> {a_lv}, roster {len(State.player.data['roster'])}", flush=True)
+        print(
+            f"unit: MIX {len(res['removed'])} material(s) into {base_id} -> +{res['gain']} exp{lb_note}; "
+            f"level {b_lv} -> {a_lv}, roster {len(State.player.data['roster'])}",
+            flush=True,
+        )
     # One row per base, in the request's order (the phone keeps one result, `UserUnitMixResult`, so the last
     # row is the one the single-fusion screen shows; Bulk Fusion's result window reads the unit list instead).
     out[MIX_GROUP] = mix_rows
@@ -796,6 +933,8 @@ def serve_unit_mix(spec, plaintext: str | None):
     # (`B71MekS8`) is what makes the consumed materials disappear client-side.
     out.update(State.player.groups())
     return out
+
+
 def serve_favourite_info(spec, reply_id: str | None = None):
     """Attach the cumulative favourite list (`UserUnitFavoriteResponse`, tag `F2pYJGt5`) to user-state replies.
 
@@ -817,6 +956,8 @@ def serve_favourite_info(spec, reply_id: str | None = None):
         _FAV_INFO_LOGGED.add(reply_id)
         print(f"favourite-info: attached F2pYJGt5 ({len(ids)} id(s)) to {reply_id}", flush=True)
     return out
+
+
 def echo_client_group(spec, plaintext, group: str):
     """Echo the CLIENT's OWN `group` back in the reply instead of a hardcoded copy (SW-36).
 
@@ -839,6 +980,8 @@ def echo_client_group(spec, plaintext, group: str):
     out = dict(spec)
     out[group] = rows
     return out
+
+
 def serve_switches(spec, reply_id=None):
     """Rewrite every TRACKED switch type's container in this reply from the one tracked state.
 
@@ -908,6 +1051,8 @@ def serve_switches(spec, reply_id=None):
         for stype in missing:
             out.setdefault(key, []).append({SWITCH_TYPE_FIELD: stype, SWITCH_BITS_FIELD: wanted[stype]})
     return out
+
+
 def serve_home_badges(spec):
     """Rewrite the `merqbE18` `EventBadgeInfo` value in any reply that carries it with the SEASON's badge set.
 
@@ -931,6 +1076,8 @@ def serve_home_badges(spec):
             if isinstance(row, dict) and "merqbE18" in row:
                 row["merqbE18"] = badges
     return out
+
+
 def _mail_receipt_ids(raw) -> list:
     """`Qe02W7rX` is `mailId:2,mailId:2,…` (docs/notes/mailbox.md §4): take the id before each `:`."""
     ids = []
@@ -939,6 +1086,8 @@ def _mail_receipt_ids(raw) -> list:
         if part:
             ids.append(part.split(":", 1)[0])
     return ids
+
+
 def _request_obj(plaintext):
     """The decrypted request body as a dict. `plaintext` is JSON **text** with a trailing manual-pad byte, so
     `raw_decode` is used rather than a fixed pad `rstrip` (see `mission_id_from` for why that was wrong)."""
@@ -951,7 +1100,11 @@ def _request_obj(plaintext):
         return obj if isinstance(obj, dict) else {}
     except Exception:  # noqa: BLE001
         return {}
+
+
 _LOGIN_CALENDAR: dict = {}
+
+
 def login_calendar() -> dict:
     """`{"YYYY-Mon": {"banner": ..., "days": {"1": {...}}}}`, loaded once."""
     if not _LOGIN_CALENDAR:
@@ -960,6 +1113,8 @@ def login_calendar() -> dict:
             with open(path, encoding="utf-8") as fh:
                 _LOGIN_CALENDAR.update(json.load(fh).get("months") or {})
     return _LOGIN_CALENDAR
+
+
 def _login_bonus_month() -> tuple[str, str]:
     """The month to serve, and why: the SEASON's own month when we hold a table for it, else `LOGIN_MONTH`.
 
@@ -973,6 +1128,8 @@ def _login_bonus_month() -> tuple[str, str]:
     if wanted:
         return LOGIN_MONTH, f"season {st.SEASON.key!r} selects {wanted}, no table for it"
     return LOGIN_MONTH, "default"
+
+
 def serve_login_bonus(spec, reply_id):
     """Answer `LoginBonusRequest` (`vw9RP3i4`) with the selected month's 28 days, from the player's counter.
 
@@ -1023,6 +1180,8 @@ def serve_login_bonus(spec, reply_id):
     _note(f"login bonus: {month} ({why}) day {reached}/28, {len(rows)} rows + banner {LOGIN_BANNER}"
           + ("" if len(rows) == 28 else f" -- {28 - len(rows)} day(s) have no resolvable reward"))
     return spec
+
+
 def serve_mail(spec, reply_id, plaintext):
     """The mailbox is server-authoritative.
 
@@ -1066,6 +1225,8 @@ def serve_mail(spec, reply_id, plaintext):
         out.update(State.player.currency_groups())
         return out
     return spec
+
+
 def deliver_login_mail(spec, reply_id):
     """The daily-login award lands in the in-box.
 
@@ -1114,6 +1275,7 @@ def deliver_login_mail(spec, reply_id):
         issued[period] = day
         State.player.dirty = True
     return spec
+
 
 def deliver_anniversary_ticket(spec, reply_id):
     """One 8th-anniversary ticket per calendar day, delivered as an ORDINARY mailbox entry.
@@ -1166,6 +1328,8 @@ def deliver_anniversary_ticket(spec, reply_id):
 #   * the AUTHORED fresh-account welcome grant (SW-99), the only invented numbers, labelled at their home.
 
 _CATCHUP: dict = {}
+
+
 def catchup_bonus() -> dict:
     """`server/catchup_bonus.json`, loaded once (the same lazy pattern as `login_calendar`)."""
     if not _CATCHUP:
@@ -1790,6 +1954,7 @@ def _quest_reward(quest_id: str) -> list:
 # ids, names and details come from `server/daily_quests.json` (generated from the three shipped
 # localized-text tables), the SELECTION is the season's, and the progress is the shared `quest_progress`
 # store. The full derivation and every address are in `docs/notes/daily_quests.md`.
+
 
 def daily_quest_catalogue() -> dict:
     """`server/daily_quests.json`, loaded once. `{}` if it is missing -- and SAYS so.
@@ -2516,10 +2681,14 @@ def deliver_catchup_rewards(spec, reply_id):
             + (f" | total_login_days={due.get('total_login_days')}" if due.get("advanced") else "")
             + f" | campaign {plan.get('campaign') or '-'} day {due.get('campaign_day')}")
     return spec
+
+
 # --- PANEL QUEST (SW-121) ------------------------------------------------------------------------------
 # The screen sends one request and reads three server-side groups; the ROWS and the NAMES are shipped MST the
 # client must fetch (see ffbe_config's block). Selection comes from the season facet; content from the tables.
 _PQ: dict = {}
+
+
 def panel_quest_tables() -> dict:
     """`{"groups": {gid: row}, "quests": {gid: [row…]}}` from the two shipped MST tables, loaded once.
 
@@ -2982,6 +3151,7 @@ def serve_sp_challenge(spec, reply_id):
 
 # --- SURVIVAL (the trial gauntlet; the mode's only possible entry is a reply) -----------------------
 
+
 def _survival_area_facts() -> list:
     """`[(area_id, dungeon_id, first_mission_id, that mission's gQR24kST)]` -- resolved from the SHIPPED tables.
 
@@ -3020,6 +3190,7 @@ def _survival_area_facts() -> list:
         first = missions[0]
         out.append((str(area), dungeon, str(first.get("qo3PECw6")), str(first.get("gQR24kST"))))
     return out
+
 
 def _event_area_facts(areas=None) -> list:
     """[(area, first_dungeon, first_mission)] per EVENT_GATE_AREAS entry, from the SHIPPED tables.
@@ -3083,13 +3254,20 @@ def serve_event_gate(spec, reply_id):
     AreaMapManager::drawDungeon asks the same list per tile) -- the survival family's own lesson, and
     docs/notes/chamber_battle_authoring.md section 6 names this as the step a battle-authoring run does
     NOT cover. DERIVED: the area id is the env word, and its dungeon + first mission are read from the
-    shipped tables. AUTHORED: the window, the tab (qnUhs32P, 1-BASED, 1 = Event), the 1/2 selector, and
-    the art (reused from a shipped row so the client can resolve it -- see the config's collision note).
+    shipped tables. AUTHORED: the window, the 1/2 selector, and the art (reused from a shipped row so the
+    client can resolve it -- see the config's collision note).
+
+    The tab (qnUhs32P, 1-BASED: 1 Event, 2 Enhance, 3 Special, 4 Nemesis, 5 Chronicle) is DERIVED when the
+    Vortex is following the archive (event_archive.gate_tab, keyed on each row's own name/group), and
+    EVENT_GATE_TAB (always 1) otherwise. Before this, every served area carried EVENT_GATE_TAB regardless of
+    kind, so Enhance/Special/Nemesis/Chronicle stayed empty except for the two tiles the game itself ships
+    there (areas 226 and 899).
 
     APPENDED, never replaced: the list is replace-on-read, so this rides only the carriers that already
     serve it (EVENT_GATE_CARRIERS), and an area already present in the carrier's rows is left alone.
     """
     from exvius_events import native_gate_dates
+
     spec = native_gate_dates(spec)
     if State.player is None or reply_id not in EVENT_GATE_CARRIERS:
         return spec
@@ -3097,27 +3275,47 @@ def serve_event_gate(spec, reply_id):
         policy = load_policy(DATA_ROOT, EVENT_GATE_AREAS)
         archive_events = None
         from exvius_events import policy_path
+
         saved_policy = policy_path(DATA_ROOT)
-        if (os.environ.get('EXVIUS_EVENT_ARCHIVE') == '1' and
-                not (saved_policy is not None and saved_policy.exists())):
+        if os.environ.get("EXVIUS_EVENT_ARCHIVE") == "1" and not (
+            saved_policy is not None and saved_policy.exists()
+        ):
             from event_archive import weekly_events
+
             # This week's events only, when the Vortex follows the summon rotation (event_archive.py).
             archive_events = weekly_events()
-            policy = dict(policy, areas=[str(row['area']) for row in archive_events], permanent=True)
+            policy = dict(
+                policy,
+                areas=[str(row["area"]) for row in archive_events],
+                permanent=True,
+            )
     except (OSError, ValueError) as exc:
         _note("event policy invalid; no extra gates served: " + str(exc))
         return spec
-    facts = ([(row['area'], row['first_dungeon'], row['first_mission']) for row in archive_events]
-             if archive_events is not None else _event_area_facts(policy["areas"]))
+    facts = (
+        [
+            (row["area"], row["first_dungeon"], row["first_mission"])
+            for row in archive_events
+        ]
+        if archive_events is not None
+        else _event_area_facts(policy["areas"])
+    )
     if not facts:
         return spec
     spec = _as_spec(spec)
     rows = [dict(r) for r in (spec.get(EVENT_GATE_TAG) or []) if isinstance(r, dict)]
     # Quests a later run added are held back this week (event_archive.only_existing_quests), shipped rows too
     # (the carriers hold Chamber of the Fallen's 2021 Heavenly Flames).
-    held = {str(r['area']): {str(m) for m in r.get('held_back') or []} for r in archive_events or []}
+    held = {
+        str(r["area"]): {str(m) for m in r.get("held_back") or []}
+        for r in archive_events or []
+    }
     if any(held.values()):
-        kept = [r for r in rows if str(r.get('qo3PECw6')) not in held.get(str(r.get('uv60hgDW')), ())]
+        kept = [
+            r
+            for r in rows
+            if str(r.get("qo3PECw6")) not in held.get(str(r.get("uv60hgDW")), ())
+        ]
         gate_dropped = len(kept) != len(rows)
         rows = kept
     else:
@@ -3125,91 +3323,156 @@ def serve_event_gate(spec, reply_id):
     have = {str(r.get("uv60hgDW")) for r in rows}
     gate_changed = gate_dropped
     selected = {f[0] for f in facts}
+    # Which Vortex tab each area belongs in (event_archive.gate_tab: Event/Enhance/Special/Nemesis/Chronicle),
+    # from the archive's own rows -- only available when the Vortex is following the archive (archive_events
+    # is not None); EVENT_GATE_TAB is the fallback everywhere else, as before.
+    from event_archive import gate_tab as _gate_tab
+
+    area_tab = {str(row["area"]): _gate_tab(row) for row in archive_events or []}
     from exvius_raid_progress import personal_event
-    raids = {area: personal_event(dungeon_id=dungeon) for area, dungeon, _mission in facts}
+
+    raids = {
+        area: personal_event(dungeon_id=dungeon) for area, dungeon, _mission in facts
+    }
     for row in rows:
-        area = str(row.get('uv60hgDW'))
+        area = str(row.get("uv60hgDW"))
         image = event_gate_art(area) if area in selected else None
-        if image and row.get('4yT7FUqj') != image:
-            row['4yT7FUqj'] = image
+        if image and row.get("4yT7FUqj") != image:
+            row["4yT7FUqj"] = image
             gate_changed = True
-        if image and not row.get('A5efbo71'):
+        if image and not row.get("A5efbo71"):
             # Both raid-style event pages and TfaTopScene read getBannerBg
             # independently of the Vortex tile's getBannerInfo string.
-            row['A5efbo71'] = image
+            row["A5efbo71"] = image
             gate_changed = True
         raid = raids.get(area)
-        if raid and row.get('fSxqkF10') != raid['reward_banner_id']:
-            row['fSxqkF10'] = raid['reward_banner_id']
+        if raid and row.get("fSxqkF10") != raid["reward_banner_id"]:
+            row["fSxqkF10"] = raid["reward_banner_id"]
+            gate_changed = True
+        tab = area_tab.get(area)
+        if tab and row.get("qnUhs32P") != tab:
+            row["qnUhs32P"] = tab
             gate_changed = True
     added = 0
     for area, dungeon, mission in facts:
         if area in have:
             continue
         raid = raids.get(area)
-        rows.append({
-            "uv60hgDW": area,             # SubRegionId -- THE key the tile lookups match
-            "U9iHsau3": dungeon,          # the dungeon the tile opens
-            "qo3PECw6": mission,          # its first mission
-            "qnUhs32P": EVENT_GATE_TAB,   # 1-BASED tab: 1 = Event
-            "Z0EN6jSh": EVENT_GATE_KIND,  # +0x100 -- the 1/2 selector getAreaIdWithBannerTouch reads
-            "VjJQ51uG": EVENT_GATE_WINDOW_START,   # AcceptedDate
-            "m8ivD4NX": EVENT_GATE_WINDOW_END,     # CompletedDate
-            "NTXoA6e2": EVENT_GATE_WINDOW_START,
-            "V48um7Jw": EVENT_GATE_WINDOW_END,
-            "7Gvw6J82": EVENT_GATE_WINDOW_END,
-            "4yT7FUqj": event_gate_art(area) or (raid['menu_background'] if raid else EVENT_GATE_ART),
-            "A5efbo71": event_gate_art(area) or (raid['menu_background'] if raid else EVENT_GATE_ART),
-            "fSxqkF10": raid['reward_banner_id'] if raid else '0',
-            # The shipped rows' remaining fields, with their own values, so the row's SHAPE matches what
-            # the client has already parsed: the neutral zeros/empties where no reader was located.
-            "0iWgxc1X": "0", "45wVefcS": "", "5mouF8P1": "", "B2FW5Qjq": "",
-            "C8Qf5bs6": "1" if raid else "0", "ET8L6iDw": "0", "M1p3ehVU": "", "MrxFQ63W": "",
-            "QCLs6SV8": "0", "mTHe6pI0": "", "oY0vAuE9": "0", "vnhT2EM5": "",
-            "xm7c08IS": "0", "z0ft1PK8": "0", "pAwU2R6W": "0", "td06MKEX": "0",
-            "BGFw7qi4": "", "2oL4dNFy": "", "uwHx3jk0": "", "XY5ZfS0w": "", "0dh7yRIN": "",
-        })
+        rows.append(
+            {
+                "uv60hgDW": area,  # SubRegionId -- THE key the tile lookups match
+                "U9iHsau3": dungeon,  # the dungeon the tile opens
+                "qo3PECw6": mission,  # its first mission
+                "qnUhs32P": area_tab.get(
+                    area, EVENT_GATE_TAB
+                ),  # 1-BASED tab: Event/Enhance/Special/Nemesis/Chronicle
+                "Z0EN6jSh": EVENT_GATE_KIND,  # +0x100 -- the 1/2 selector getAreaIdWithBannerTouch reads
+                "VjJQ51uG": EVENT_GATE_WINDOW_START,  # AcceptedDate
+                "m8ivD4NX": EVENT_GATE_WINDOW_END,  # CompletedDate
+                "NTXoA6e2": EVENT_GATE_WINDOW_START,
+                "V48um7Jw": EVENT_GATE_WINDOW_END,
+                "7Gvw6J82": EVENT_GATE_WINDOW_END,
+                "4yT7FUqj": event_gate_art(area)
+                or (raid["menu_background"] if raid else EVENT_GATE_ART),
+                "A5efbo71": event_gate_art(area)
+                or (raid["menu_background"] if raid else EVENT_GATE_ART),
+                "fSxqkF10": raid["reward_banner_id"] if raid else "0",
+                # The shipped rows' remaining fields, with their own values, so the row's SHAPE matches what
+                # the client has already parsed: the neutral zeros/empties where no reader was located.
+                "0iWgxc1X": "0",
+                "45wVefcS": "",
+                "5mouF8P1": "",
+                "B2FW5Qjq": "",
+                "C8Qf5bs6": "1" if raid else "0",
+                "ET8L6iDw": "0",
+                "M1p3ehVU": "",
+                "MrxFQ63W": "",
+                "QCLs6SV8": "0",
+                "mTHe6pI0": "",
+                "oY0vAuE9": "0",
+                "vnhT2EM5": "",
+                "xm7c08IS": "0",
+                "z0ft1PK8": "0",
+                "pAwU2R6W": "0",
+                "td06MKEX": "0",
+                "BGFw7qi4": "",
+                "2oL4dNFy": "",
+                "uwHx3jk0": "",
+                "XY5ZfS0w": "",
+                "0dh7yRIN": "",
+            }
+        )
         added += 1
     # A raid mission with the original schedule flag is hidden unless its OWN
     # mission ID has a SpDungeonCondMst row (GateUtil 0x1ab6bbc-0x1ab6bdc).
     # One row for the first difficulty cannot open ADV, PRO or ELT.
-    event_missions = _load_mst_rows('F_MISSION_MST.ndjson')['__rows__']
-    archive_missions = {mid for event in archive_events for mid in event['missions']} if archive_events is not None else None
+    event_missions = _load_mst_rows("F_MISSION_MST.ndjson")["__rows__"]
+    archive_missions = (
+        {mid for event in archive_events for mid in event["missions"]}
+        if archive_events is not None
+        else None
+    )
     missions_by_area = {}
     for mission_row in event_missions:
-        area = str(mission_row.get('uv60hgDW') or '')
-        if area in selected and (archive_missions is None or str(mission_row.get('qo3PECw6')) in archive_missions):
+        area = str(mission_row.get("uv60hgDW") or "")
+        if area in selected and (
+            archive_missions is None
+            or str(mission_row.get("qo3PECw6")) in archive_missions
+        ):
             missions_by_area.setdefault(area, []).append(mission_row)
-    present_missions = {str(row.get('qo3PECw6')) for row in rows}
+    present_missions = {str(row.get("qo3PECw6")) for row in rows}
     for area, dungeon, _mission in facts:
-        template = next(row for row in rows if str(row.get('uv60hgDW')) == area)
+        template = next(row for row in rows if str(row.get("uv60hgDW")) == area)
         for mission_row in missions_by_area.get(area, []):
-            mid = str(mission_row.get('qo3PECw6') or '')
+            mid = str(mission_row.get("qo3PECw6") or "")
+            # Only a mission with the schedule flag (`69fVGgcI`, MissionMst +0xf8, MissionMstList::parseObject
+            # GL 0x1c8e0bc) looks up its own row; the others follow the area's. A row for every mission made
+            # this group 9,000 rows / 6 MB on the replies that carry it (2026-12-02).
+            if str(mission_row.get("69fVGgcI") or "0") != "1":
+                continue
             if mid and mid not in present_missions:
-                rows.append(dict(template, U9iHsau3=str(mission_row['U9iHsau3']), qo3PECw6=mid))
+                rows.append(
+                    dict(template, U9iHsau3=str(mission_row["U9iHsau3"]), qo3PECw6=mid)
+                )
                 present_missions.add(mid)
                 added += 1
     if archive_events is not None:
         # The Vortex lists tiles in row order: this week's events first, newest first, then the ranked events
         # and the permanent dungeons (event_archive.weekly_events' order); rows of other areas after them.
-        order = {str(row['area']): n for n, row in enumerate(archive_events)}
-        ordered = sorted(rows, key=lambda r: order.get(str(r.get('uv60hgDW')), len(order)))
+        order = {str(row["area"]): n for n, row in enumerate(archive_events)}
+        ordered = sorted(
+            rows, key=lambda r: order.get(str(r.get("uv60hgDW")), len(order))
+        )
         if ordered != rows:
             rows, gate_changed = ordered, True
     if added or gate_changed:
         spec[EVENT_GATE_TAG] = rows
-    spec = serve_switches(apply_availability(spec, policy, resolved_areas=[f[0] for f in facts]))
+    spec = serve_switches(
+        apply_availability(spec, policy, resolved_areas=[f[0] for f in facts])
+    )
     # GateMissionScene keeps the Rewards link only when its BannerMst has an
     # active BannerScheduleMst row. The master table itself contains no dates.
-    reward_ids = {raid['reward_banner_id'] for raid in raids.values() if raid}
+    reward_ids = {raid["reward_banner_id"] for raid in raids.values() if raid}
     if reward_ids:
-        schedules = [dict(row) for row in spec.get('jBL5XNf6', [])
-                     if str(row.get('fSxqkF10')) not in reward_ids]
-        windows = {row['fSxqkF10']: row for row in spec[EVENT_GATE_TAG]
-                   if row.get('fSxqkF10') in reward_ids}
-        schedules.extend({'fSxqkF10': bid, 'VjJQ51uG': windows[bid]['VjJQ51uG'],
-                          'm8ivD4NX': windows[bid]['m8ivD4NX']} for bid in sorted(windows))
-        spec['jBL5XNf6'] = schedules
+        schedules = [
+            dict(row)
+            for row in spec.get("jBL5XNf6", [])
+            if str(row.get("fSxqkF10")) not in reward_ids
+        ]
+        windows = {
+            row["fSxqkF10"]: row
+            for row in spec[EVENT_GATE_TAG]
+            if row.get("fSxqkF10") in reward_ids
+        }
+        schedules.extend(
+            {
+                "fSxqkF10": bid,
+                "VjJQ51uG": windows[bid]["VjJQ51uG"],
+                "m8ivD4NX": windows[bid]["m8ivD4NX"],
+            }
+            for bid in sorted(windows)
+        )
+        spec["jBL5XNf6"] = schedules
     return spec
 
 
@@ -3497,6 +3760,7 @@ def claim_sp_challenge(spec, reply_id, plaintext=None):
           + (f" ({len(claimed_ids)} just claimed)" if claimed_ids else ""))
     return spec
 
+
 # --- the EMBLEM family (status HUD's `header_emblem_icon` -> PlayerEmblemSelectScene) -----------------
 # WHY THIS EXISTS. `PlayerEmblemEntryRequest` (`Z7J9H6TK`) had NO reply, and an empty body is not a neutral
 # answer: `GameScene::checkResponseMessage` (0x1e7cfc8) returns false iff `MessageState::exist()` is false,
@@ -3580,7 +3844,6 @@ def apply_emblem_setting(plaintext, spec):
               f"(owned: {State.player.owned_emblem_ids() or 'none'})")
         return _answer()
     return _answer()
-
 
 
 # --- the EMBLEM EVENT (`sgEmblemEventScene`): the crest campaign the status-HUD crest opens -------------
@@ -3830,8 +4093,11 @@ def _selftest() -> int:
         rc += 0 if ok else 1
 
     # the index really does carry the parameter, and the three shapes are distinguished
-    want("110101's spec is parsed into code+param",
-         (index["110101"]["cond"], index["110101"]["param"]), ("15", "8991106"))
+    want(
+        "110101's spec is parsed into code+param",
+        (index["110101"]["cond"], index["110101"]["param"]),
+        ("15", "8991106"),
+    )
     want("a wildcard spec keeps '*' as the param", index["301910"]["param"], "*")
     want("a bare-code spec has no param", index["100101"]["cond"], "11")
 
@@ -3845,52 +4111,132 @@ def _selftest() -> int:
     # these cases exist -- the gate had no case that could have caught it.
     lst = index["500201"]
     want("the multi-mission spec keeps its whole list", lst["param"].count("@"), 13)
-    want("the first mission of the list matches", _quest_matches("mission_clear", lst, "8210107"), True)
-    want("the LAST mission of the list matches (a prefix bug would miss it)",
-         _quest_matches("mission_clear", lst, "8210120"), True)
-    want("a mission OUTSIDE the list does not match", _quest_matches("mission_clear", lst, "8210106"), False)
-    want("the whole tail as one string does not match",
-         _quest_matches("mission_clear", lst, "8210107@8210108@8210109@8210110@8210111@8210112@8210113"
-                                            "@8210114@8210115@8210116@8210117@8210118@8210119@8210120"), False)
-    want("the named mission matches its own clear", _quest_matches("mission_clear", gil, "8991106"), True)
-    want("a DIFFERENT mission does not match the named spec",
-         _quest_matches("mission_clear", gil, "1110100"), False)
-    want("no id at all does not match the named spec (fail closed)",
-         _quest_matches("mission_clear", gil, None), False)
-    want("the wildcard matches any clear", _quest_matches("mission_clear", wild, "1110100"), True)
-    want("the wildcard matches even with no id", _quest_matches("mission_clear", wild, None), True)
-    want("a bare-code spec matches unconditionally", _quest_matches("equip", bare, None), True)
-    want("a named spec still refuses a no-id clear for another code's shape",
-         _quest_matches("mission_clear", other, "8993903"), True)
+    want(
+        "the first mission of the list matches",
+        _quest_matches("mission_clear", lst, "8210107"),
+        True,
+    )
+    want(
+        "the LAST mission of the list matches (a prefix bug would miss it)",
+        _quest_matches("mission_clear", lst, "8210120"),
+        True,
+    )
+    want(
+        "a mission OUTSIDE the list does not match",
+        _quest_matches("mission_clear", lst, "8210106"),
+        False,
+    )
+    want(
+        "the whole tail as one string does not match",
+        _quest_matches(
+            "mission_clear",
+            lst,
+            "8210107@8210108@8210109@8210110@8210111@8210112@8210113"
+            "@8210114@8210115@8210116@8210117@8210118@8210119@8210120",
+        ),
+        False,
+    )
+    want(
+        "the named mission matches its own clear",
+        _quest_matches("mission_clear", gil, "8991106"),
+        True,
+    )
+    want(
+        "a DIFFERENT mission does not match the named spec",
+        _quest_matches("mission_clear", gil, "1110100"),
+        False,
+    )
+    want(
+        "no id at all does not match the named spec (fail closed)",
+        _quest_matches("mission_clear", gil, None),
+        False,
+    )
+    want(
+        "the wildcard matches any clear",
+        _quest_matches("mission_clear", wild, "1110100"),
+        True,
+    )
+    want(
+        "the wildcard matches even with no id",
+        _quest_matches("mission_clear", wild, None),
+        True,
+    )
+    want(
+        "a bare-code spec matches unconditionally",
+        _quest_matches("equip", bare, None),
+        True,
+    )
+    want(
+        "a named spec still refuses a no-id clear for another code's shape",
+        _quest_matches("mission_clear", other, "8993903"),
+        True,
+    )
 
     # and the end-to-end shape: a real mission end moves exactly the rows it should
     State.player = ps2.PlayerState.load("/nonexistent", slot="selftest-quest")
+
     def completed_body(mid):
         from exvius_repeat import begin_attempt, complete_attempt
+
         begin_attempt(State.player, mid)
         complete_attempt(State.player, mid, True, [], {}, {})
-        return json.dumps({"jQsE54Iz": [{"qo3PECw6": mid}],
-                           CHALLENGE_GROUP: [{BATTLE_CLEAR_TOKEN: "1:1:3"}]})
+        return json.dumps(
+            {
+                "jQsE54Iz": [{"qo3PECw6": mid}],
+                CHALLENGE_GROUP: [{BATTLE_CLEAR_TOKEN: "1:1:3"}],
+            }
+        )
+
     body = completed_body("8991106")
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", body)
     p = State.player
-    want("a clear of 8991106 ticks 110101", p.progress_value("spchallenge/1101/110101"), 1)
-    want("...and 110102 (15:8993903) stays at zero", p.progress_value("spchallenge/1101/110102"), 0)
-    want("...and a wildcard quest advances by one", p.progress_value("spchallenge/3019/301910"), 1)
+    want(
+        "a clear of 8991106 ticks 110101",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
+    want(
+        "...and 110102 (15:8993903) stays at zero",
+        p.progress_value("spchallenge/1101/110102"),
+        0,
+    )
+    want(
+        "...and a wildcard quest advances by one",
+        p.progress_value("spchallenge/3019/301910"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", completed_body("8993903"))
-    want("a clear of 8993903 ticks 110102", p.progress_value("spchallenge/1101/110102"), 1)
-    want("...and advances the wildcard a second time", p.progress_value("spchallenge/3019/301910"), 2)
+    want(
+        "a clear of 8993903 ticks 110102",
+        p.progress_value("spchallenge/1101/110102"),
+        1,
+    )
+    want(
+        "...and advances the wildcard a second time",
+        p.progress_value("spchallenge/3019/301910"),
+        2,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", completed_body("8991106"))
-    want("a REPEAT clear of a one-shot does not move it", p.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a REPEAT clear of a one-shot does not move it",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", "{not json")
-    want("an unparseable body moves no named quest",
-         p.progress_value("spchallenge/1101/110101"), 1)
-    want("an unparseable body moves no wildcard quest",
-         p.progress_value("spchallenge/3019/301910"), 3)
+    want(
+        "an unparseable body moves no named quest",
+        p.progress_value("spchallenge/1101/110101"),
+        1,
+    )
+    want(
+        "an unparseable body moves no wildcard quest",
+        p.progress_value("spchallenge/3019/301910"),
+        3,
+    )
     # the TFA twin. The server SERVES two mission-end requests and both bodies carry `jQsE54Iz.qo3PECw6`;
     # keying the action on one of them granted the clear's UNLOCK and paid no quest progress, silently
     # (audit 2026-09-27). Both must score, and a body the other already scored must not score twice.
@@ -3899,12 +4245,18 @@ def _selftest() -> int:
     tfa_body = completed_body("8991106")
     st.NOTES.clear()
     apply_progress(None, "JiglLZx6", tfa_body)
-    want("a TFA mission end scores the same as a normal one",
-         tfa.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a TFA mission end scores the same as a normal one",
+        tfa.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     st.NOTES.clear()
     apply_progress(None, "x5Unqg2d", tfa_body)
-    want("a second end of the same mission is a repeat, not a re-score",
-         tfa.progress_value("spchallenge/1101/110101"), 1)
+    want(
+        "a second end of the same mission is a repeat, not a re-score",
+        tfa.progress_value("spchallenge/1101/110101"),
+        1,
+    )
     State.player = p
 
     # THE CLAIM'S THREE RULES, driven through the real chain (audit 2026-09-27: `2G7ZVs4A` has 0 captures,
@@ -3913,8 +4265,17 @@ def _selftest() -> int:
     # quest. These three cases are the gate that now fails if it happens again.)
     def _claim(qid):
         gid = _quest_index()[qid]["schedule"]
-        return json.dumps({"Dtw7GU1j": [
-            {SP_SCHEDULE_ID: sp_schedule_id(gid), SP_GROUP_ID: gid, SP_CHALLENGE_ID: qid}]})
+        return json.dumps(
+            {
+                "Dtw7GU1j": [
+                    {
+                        SP_SCHEDULE_ID: sp_schedule_id(gid),
+                        SP_GROUP_ID: gid,
+                        SP_CHALLENGE_ID: qid,
+                    }
+                ]
+            }
+        )
 
     cp = ps2.PlayerState.load("/nonexistent", slot="selftest-claim")
     State.player = cp
@@ -3923,22 +4284,39 @@ def _selftest() -> int:
     st.NOTES.clear()
     sp_out = claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     sp_note = " ".join(st.NOTES)
-    want("an UNCLEARED quest is refused: nothing claimed",
-         cp.progress_value("claimed/1101/110101"), 0)
+    want(
+        "an UNCLEARED quest is refused: nothing claimed",
+        cp.progress_value("claimed/1101/110101"),
+        0,
+    )
     want("...and it says so in the log", "not cleared" in sp_note, True)
-    want("...and pays nothing", json.dumps(cp.data.get("inventory", {}), sort_keys=True) == before_items
-         and len(cp.data["roster"]) == before_roster, True)
+    want(
+        "...and pays nothing",
+        json.dumps(cp.data.get("inventory", {}), sort_keys=True) == before_items
+        and len(cp.data["roster"]) == before_roster,
+        True,
+    )
     st.NOTES.clear()
     cp.bump_progress("spchallenge/1101/110101", 1, cap=1)
     sp_out = claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     sp_note = " ".join(st.NOTES)
     want("a CLEARED quest is paid", cp.progress_value("claimed/1101/110101"), 1)
     want("...and the log names the reward", "paid 1 (110101: 23:50x1)" in sp_note, True)
-    want("...and the reply's own row says received",
-         [r.get(SP_REWARD_FLAG) for r in (sp_out.get(SP_CHALLENGE_INFO_TAG) or [])
-          if r.get(SP_CHALLENGE_ID) == "110101"], ["1"])
-    want("...and the reply carries the FULL row set, not just the claimed one (the group clears the "
-         "client's list on arrival)", len(sp_out.get(SP_CHALLENGE_INFO_TAG) or []) > 1, True)
+    want(
+        "...and the reply's own row says received",
+        [
+            r.get(SP_REWARD_FLAG)
+            for r in (sp_out.get(SP_CHALLENGE_INFO_TAG) or [])
+            if r.get(SP_CHALLENGE_ID) == "110101"
+        ],
+        ["1"],
+    )
+    want(
+        "...and the reply carries the FULL row set, not just the claimed one (the group clears the "
+        "client's list on arrival)",
+        len(sp_out.get(SP_CHALLENGE_INFO_TAG) or []) > 1,
+        True,
+    )
     st.NOTES.clear()
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("110101"))
     want("a second claim pays nothing", cp.progress_value("claimed/1101/110101"), 1)
@@ -3947,31 +4325,62 @@ def _selftest() -> int:
     st.NOTES.clear()
     mp = ps2.PlayerState.load("/nonexistent", slot="selftest-grant")
     State.player = mp
-    mp.bump_progress("spchallenge/1001/9000001", 1, cap=1)      # pays 60:1000000125 (a recipe book)
+    mp.bump_progress(
+        "spchallenge/1001/9000001", 1, cap=1
+    )  # pays 60:1000000125 (a recipe book)
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("9000001"))
-    want("the recipe book reward is claimed", mp.progress_value("claimed/1001/9000001"), 1)
-    want("the recipe book is stored", mp.data["exvius_craft"]["books"].get("1000000125"), True)
-    mp.bump_progress("spchallenge/1001/9000000", 1, cap=1)      # pays 10:213000105 (a UNIT)
+    want(
+        "the recipe book reward is claimed",
+        mp.progress_value("claimed/1001/9000001"),
+        1,
+    )
+    want(
+        "the recipe book is stored",
+        mp.data["exvius_craft"]["books"].get("1000000125"),
+        True,
+    )
+    mp.bump_progress("spchallenge/1001/9000000", 1, cap=1)  # pays 10:213000105 (a UNIT)
     n_roster = len(mp.data["roster"])
     st.NOTES.clear()
     claim_sp_challenge(None, SP_CHALLENGE_CLAIM_REQUEST, _claim("9000000"))
-    want("a UNIT reward lands in the ROSTER, which is what the client reads",
-         len(mp.data["roster"]) - n_roster, 1)
-    want("...and it is not banked in the bag as an invisible item_type 10",
-         [i for i in mp.data["inventory"].get("items", []) if str(i.get("item_id")) == "213000105"], [])
+    want(
+        "a UNIT reward lands in the ROSTER, which is what the client reads",
+        len(mp.data["roster"]) - n_roster,
+        1,
+    )
+    want(
+        "...and it is not banked in the bag as an invisible item_type 10",
+        [
+            i
+            for i in mp.data["inventory"].get("items", [])
+            if str(i.get("item_id")) == "213000105"
+        ],
+        [],
+    )
     State.player = p
 
     # the schedule-name rule: the id the client turns into a text key must be one the table carries
     tables = sp_challenge_tables()
     for gid in ("1001", "1101"):
         sched_id = sp_schedule_id(gid)
-        want(f"group {gid}'s schedule id {sched_id} has a shipped name key",
-             SP_NAME_KEY_PREFIX + sched_id in tables["names"], True)
-    want("group 9001 (the nameless hub) is reported as having no schedule name key",
-         tables["schedule_names"].get("9001"), None)
+        want(
+            f"group {gid}'s schedule id {sched_id} has a shipped name key",
+            SP_NAME_KEY_PREFIX + sched_id in tables["names"],
+            True,
+        )
+    want(
+        "group 9001 (the nameless hub) is reported as having no schedule name key",
+        tables["schedule_names"].get("9001"),
+        None,
+    )
     # ...and the served rows are all NAMED, which is the check that caught the display-order defect's twin
-    unnamed = [q for rows in tables["groups"].values() for q in rows
-               if gid_ok(tables, q) and f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in tables["names"]]
+    unnamed = [
+        q
+        for rows in tables["groups"].values()
+        for q in rows
+        if gid_ok(tables, q)
+        and f"MST_SPCHALLENGE_NAME_{q.get(SP_CHALLENGE_ID)}" not in tables["names"]
+    ]
     want("every served challenge row has a shipped name row", unnamed, [])
 
     # the category, read at the address, decides the tab
@@ -3995,135 +4404,272 @@ def _selftest() -> int:
     # family (see ffbe_config), and six cases here assert single-area specifics -- so leaving them to
     # inherit it means every change to what we serve by default breaks tests that never meant to care.
     g["SURVIVAL_AREAS"] = ("1006",)
-    base = {"LhVz6aD2": [{"6Nf5risL": "0"}], SURVIVAL_COND_TAG: [{"uv60hgDW": "226"}, {"uv60hgDW": "899"}]}
+    base = {
+        "LhVz6aD2": [{"6Nf5risL": "0"}],
+        SURVIVAL_COND_TAG: [{"uv60hgDW": "226"}, {"uv60hgDW": "899"}],
+    }
     try:
         g["SURVIVAL_ON"] = False
-        want("survival: OFF leaves a carrier's spec object untouched",
-             serve_survival(base, "lEHBdOEf") is base, True)
+        want(
+            "survival: OFF leaves a carrier's spec object untouched",
+            serve_survival(base, "lEHBdOEf") is base,
+            True,
+        )
         g["SURVIVAL_ON"] = True
-        want("survival: a non-carrier reply is untouched", serve_survival(base, "x5Unqg2d") is base, True)
+        want(
+            "survival: a non-carrier reply is untouched",
+            serve_survival(base, "x5Unqg2d") is base,
+            True,
+        )
         out = serve_survival(base, "lEHBdOEf")
-        want("survival: the event list lands on a carrier", len(out.get(SURVIVAL_TAG) or []), 1)
-        want("survival: every token the class reads is served", len((out.get(SURVIVAL_TAG) or [{}])[0]), 16)
-        want("survival: SubRegionId is the area the predicate keys on",
-             (out.get(SURVIVAL_TAG) or [{}])[0].get("uv60hgDW"), SURVIVAL_AREA)
-        want("survival: the user-info row rides the same reply", len(out.get(SURVIVAL_USER_TAG) or []), 1)
-        want("survival: ...with its own four tokens", len((out.get(SURVIVAL_USER_TAG) or [{}])[0]), 4)
-        want("survival: the two existing gate rows survive",
-             [r["uv60hgDW"] for r in out.get(SURVIVAL_COND_TAG) or []], ["226", "899", SURVIVAL_AREA])
+        want(
+            "survival: the event list lands on a carrier",
+            len(out.get(SURVIVAL_TAG) or []),
+            1,
+        )
+        want(
+            "survival: every token the class reads is served",
+            len((out.get(SURVIVAL_TAG) or [{}])[0]),
+            16,
+        )
+        want(
+            "survival: SubRegionId is the area the predicate keys on",
+            (out.get(SURVIVAL_TAG) or [{}])[0].get("uv60hgDW"),
+            SURVIVAL_AREA,
+        )
+        want(
+            "survival: the user-info row rides the same reply",
+            len(out.get(SURVIVAL_USER_TAG) or []),
+            1,
+        )
+        want(
+            "survival: ...with its own four tokens",
+            len((out.get(SURVIVAL_USER_TAG) or [{}])[0]),
+            4,
+        )
+        want(
+            "survival: the two existing gate rows survive",
+            [r["uv60hgDW"] for r in out.get(SURVIVAL_COND_TAG) or []],
+            ["226", "899", SURVIVAL_AREA],
+        )
         again = serve_survival(out, "lEHBdOEf")
-        want("survival: re-serving replaces its own gate row instead of duplicating it",
-             len(again.get(SURVIVAL_COND_TAG) or []), 3)
+        want(
+            "survival: re-serving replaces its own gate row instead of duplicating it",
+            len(again.get(SURVIVAL_COND_TAG) or []),
+            3,
+        )
         fresh = serve_survival(None, "MTf2j9aK")
-        want("survival: a None spec still gets a dict (idiom 41)",
-             isinstance(fresh, dict) and SURVIVAL_TAG in fresh, True)
-        want("survival: ...and a carrier that has no gate list does NOT get one",
-             SURVIVAL_COND_TAG in fresh, False)
+        want(
+            "survival: a None spec still gets a dict (idiom 41)",
+            isinstance(fresh, dict) and SURVIVAL_TAG in fresh,
+            True,
+        )
+        want(
+            "survival: ...and a carrier that has no gate list does NOT get one",
+            SURVIVAL_COND_TAG in fresh,
+            False,
+        )
         entry = serve_survival(None, "cH9DnW03")
-        want("survival: the entry scene's own request gets the lists (it has no responses.json spec)",
-             len((entry.get(SURVIVAL_TAG) or [])) if isinstance(entry, dict) else 0, 1)
-        want("survival: ...and no gate list on the entry reply either",
-             isinstance(entry, dict) and SURVIVAL_COND_TAG in entry, False)
+        want(
+            "survival: the entry scene's own request gets the lists (it has no responses.json spec)",
+            len((entry.get(SURVIVAL_TAG) or [])) if isinstance(entry, dict) else 0,
+            1,
+        )
+        want(
+            "survival: ...and no gate list on the entry reply either",
+            isinstance(entry, dict) and SURVIVAL_COND_TAG in entry,
+            False,
+        )
         # --- the SECOND gate on the mode's entry (APP-6, 2026-09-30) -----------------------------
         # `getAreaIdWithBannerTouch` (0x1a6fa00) returns the area on an early `mov w0,w20 ; ret`
         # (0x1a6fb04) reached only when a `UserBreakThroughProgressInfo` row exists for that area with
         # `hN57axnr` (+0x40) non-zero. These four cases are the whole claim, and each can fail.
         b = serve_survival(None, "6H1R9WID")
         brow = (b.get(SURVIVAL_BREAK_TAG) or [{}])[0]
-        want("survival: the break-through list lands on its own carrier",
-             len(b.get(SURVIVAL_BREAK_TAG) or []), 1)
-        want("survival: the break row's +0x24 carries the EVENT row's pair, not the area",
-             brow.get("L9IAY8iW"), SURVIVAL_PAIR)
-        want("survival: ...with the +0x40 gate non-zero, which is what opens the early return",
-             str(brow.get("hN57axnr")) not in ("", "0", "None"), True)
-        want("survival: ...and the +0x2c progress gate positive",
-             int(brow.get("IRca7hx9") or 0) > 0, True)
-        want("survival: the event row's +0x100 is the 1/2 selector, so it must not be 0",
-             (b.get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"), SURVIVAL_EVENT_KIND)
+        want(
+            "survival: the break-through list lands on its own carrier",
+            len(b.get(SURVIVAL_BREAK_TAG) or []),
+            1,
+        )
+        want(
+            "survival: the break row's +0x24 carries the EVENT row's pair, not the area",
+            brow.get("L9IAY8iW"),
+            SURVIVAL_PAIR,
+        )
+        want(
+            "survival: ...with the +0x40 gate non-zero, which is what opens the early return",
+            str(brow.get("hN57axnr")) not in ("", "0", "None"),
+            True,
+        )
+        want(
+            "survival: ...and the +0x2c progress gate positive",
+            int(brow.get("IRca7hx9") or 0) > 0,
+            True,
+        )
+        want(
+            "survival: the event row's +0x100 is the 1/2 selector, so it must not be 0",
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"),
+            SURVIVAL_EVENT_KIND,
+        )
         # The gate that should have caught the inert row (2026-09-30): `getObjectWithAreaId` matches the
         # break row's (+0x28,+0x24) against the EVENT row's (+0x24,+0x28) -- a SWAPPED pair, reached
         # through the area. Sourcing `L9IAY8iW` from the area instead of from the event row leaves the
         # row permanently unfindable, and no single-row assertion can see that: both rows look right.
-        want("survival: the break row's +0x28 equals the EVENT row's +0x24 (swapped pair)",
-             brow.get("pvS5A4kE"), (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"))
-        want("survival: the break row's +0x24 equals the EVENT row's +0x28 -- NOT the area",
-             brow.get("L9IAY8iW"), (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"))
-        want("survival: ...so the two-key lookup can actually resolve the row",
-             (brow.get("L9IAY8iW"), brow.get("pvS5A4kE"))
-             == ((b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
-                 (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE")), True)
-        want("survival: every token the break-through class reads is served (no raw key on screen)",
-             len(brow), 12)
+        want(
+            "survival: the break row's +0x28 equals the EVENT row's +0x24 (swapped pair)",
+            brow.get("pvS5A4kE"),
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"),
+        )
+        want(
+            "survival: the break row's +0x24 equals the EVENT row's +0x28 -- NOT the area",
+            brow.get("L9IAY8iW"),
+            (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
+        )
+        want(
+            "survival: ...so the two-key lookup can actually resolve the row",
+            (brow.get("L9IAY8iW"), brow.get("pvS5A4kE"))
+            == (
+                (b.get(SURVIVAL_TAG) or [{}])[0].get("L9IAY8iW"),
+                (b.get(SURVIVAL_TAG) or [{}])[0].get("pvS5A4kE"),
+            ),
+            True,
+        )
+        want(
+            "survival: every token the break-through class reads is served (no raw key on screen)",
+            len(brow),
+            12,
+        )
         # --- the 2w9Iyeaq party-state block (APP-8) ------------------------------------------------
         # The grammar was decoded from the client; these assert the three properties the parser needs
         # and that every one of them fails SILENTLY when wrong, so a regression is invisible in a run.
         s = serve_survival(None, "6H1R9WID")
         sblock = (s.get(SURVIVAL_STATE_TAG) or [{}])[0].get(SURVIVAL_STATE_TOKEN)
-        want("survival: the party-state block rides its own carrier", isinstance(sblock, str), True)
-        want("survival: ...with exactly one token, as the class reads exactly one",
-             len((s.get(SURVIVAL_STATE_TAG) or [{}])[0]), 1)
-        want("survival: the block is NEVER empty (readParam stores nothing for an empty value)",
-             bool(sblock), True)
+        want(
+            "survival: the party-state block rides its own carrier",
+            isinstance(sblock, str),
+            True,
+        )
+        want(
+            "survival: ...with exactly one token, as the class reads exactly one",
+            len((s.get(SURVIVAL_STATE_TAG) or [{}])[0]),
+            1,
+        )
+        want(
+            "survival: the block is NEVER empty (readParam stores nothing for an empty value)",
+            bool(sblock),
+            True,
+        )
         # A gate that CRASHES reads as pass to anything that only counts FAIL lines, and a truncated
         # block is the one thing this block can get wrong -- so every access below is bounds-guarded
         # and reports a mismatch instead of raising. (Found 2026-09-30: a header-only block raised
         # IndexError here, and `grep -c '^quest FAIL'` reported 0 failures.)
-        fields = lambda s: s.split("|")                      # noqa: E731 - local, selftest only
+        fields = lambda s: s.split("|")  # noqa: E731 - local, selftest only
         blocks = sblock.split("@") if isinstance(sblock, str) else []
-        parts_of = lambda b: fields(b) if b else []            # noqa: E731
+        parts_of = lambda b: fields(b) if b else []  # noqa: E731
         p0 = parts_of(blocks[0] if len(blocks) > 0 else None)
         p1 = parts_of(blocks[1] if len(blocks) > 1 else None)
         units = blocks[2:] if len(blocks) > 2 else []
         uf = [fields(u) for u in units]
-        want("survival: the block is NEVER empty (readParam stores nothing for an empty value)",
-             bool(sblock), True)
-        want("survival: ...and has at least two @-blocks, or only the version is read",
-             len(blocks) >= 2, True)
-        want("survival: block 0 is the format version", p0[:1], [SURVIVAL_STATE_VERSION])
+        want(
+            "survival: the block is NEVER empty (readParam stores nothing for an empty value)",
+            bool(sblock),
+            True,
+        )
+        want(
+            "survival: ...and has at least two @-blocks, or only the version is read",
+            len(blocks) >= 2,
+            True,
+        )
+        want(
+            "survival: block 0 is the format version", p0[:1], [SURVIVAL_STATE_VERSION]
+        )
         want("survival: block 1 is the summon gauge", p1[:1], [SURVIVAL_SUMMON_GAUGE])
-        want("survival: one unit block per party member", len(units), len(State.player.party_instance_ids()))
-        want("survival: every unit block has NINE fields (the grammar's 8 pipes)",
-             sorted({len(f) for f in uf}) or [-1], [9] if uf else [9])
-        want("survival: <pos> is the SLOT INDEX, which is the dictionary key entry() looks up",
-             [f[0] if f else None for f in uf], [str(i) for i in range(len(uf))])
-        want("survival: hp/mp are the six-stat table's first two entries (HP/MP order, plain decimals)",
-             all(len(f) >= 3 and f[1].isdigit() and f[2].isdigit() for f in uf), True)
-        want("survival: the four CSV fields are empty, which is what the client emits for a bare unit",
-             sorted({c for f in uf for c in f[5:]}) or [""], [""])
+        want(
+            "survival: one unit block per party member",
+            len(units),
+            len(State.player.party_instance_ids()),
+        )
+        want(
+            "survival: every unit block has NINE fields (the grammar's 8 pipes)",
+            sorted({len(f) for f in uf}) or [-1],
+            [9] if uf else [9],
+        )
+        want(
+            "survival: <pos> is the SLOT INDEX, which is the dictionary key entry() looks up",
+            [f[0] if f else None for f in uf],
+            [str(i) for i in range(len(uf))],
+        )
+        want(
+            "survival: hp/mp are the six-stat table's first two entries (HP/MP order, plain decimals)",
+            all(len(f) >= 3 and f[1].isdigit() and f[2].isdigit() for f in uf),
+            True,
+        )
+        want(
+            "survival: the four CSV fields are empty, which is what the client emits for a bare unit",
+            sorted({c for f in uf for c in f[5:]}) or [""],
+            [""],
+        )
         g["SURVIVAL_STATE_CARRIERS"] = ()
-        want("survival: the UN-GATED destructive state list rides ONLY its carriers",
-             SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"), False)
+        want(
+            "survival: the UN-GATED destructive state list rides ONLY its carriers",
+            SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"),
+            False,
+        )
         g["SURVIVAL_STATE_CARRIERS"] = was_state_carriers
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break")
-        want("survival: PARTS without 'state' serves no state block",
-             SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"), False)
+        want(
+            "survival: PARTS without 'state' serves no state block",
+            SURVIVAL_STATE_TAG in serve_survival(None, "6H1R9WID"),
+            False,
+        )
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break", "state")
         g["SURVIVAL_BREAK_CARRIERS"] = ()
         off = serve_survival(None, "6H1R9WID")
-        want("survival: the destructive break list rides ONLY its carriers",
-             SURVIVAL_BREAK_TAG in off, False)
+        want(
+            "survival: the destructive break list rides ONLY its carriers",
+            SURVIVAL_BREAK_TAG in off,
+            False,
+        )
         g["SURVIVAL_BREAK_CARRIERS"] = was_brk_carriers
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break")
         g["SURVIVAL_BREAK_GATE"] = "0"
         zero = serve_survival(None, "6H1R9WID")
-        want("survival: a zero +0x40 reproduces the pre-fix failure (the function would return 0)",
-             (zero.get(SURVIVAL_BREAK_TAG) or [{}])[0].get("hN57axnr"), "0")
+        want(
+            "survival: a zero +0x40 reproduces the pre-fix failure (the function would return 0)",
+            (zero.get(SURVIVAL_BREAK_TAG) or [{}])[0].get("hN57axnr"),
+            "0",
+        )
         g["SURVIVAL_BREAK_GATE"] = was_gate
         g["SURVIVAL_EVENT_KIND"] = "0"
-        want("survival: a +0x100 of 0 is what made the mode unreachable (the loop skips both branches)",
-             (serve_survival(None, "6H1R9WID").get(SURVIVAL_TAG) or [{}])[0].get("Z0EN6jSh"), "0")
+        want(
+            "survival: a +0x100 of 0 is what made the mode unreachable (the loop skips both branches)",
+            (serve_survival(None, "6H1R9WID").get(SURVIVAL_TAG) or [{}])[0].get(
+                "Z0EN6jSh"
+            ),
+            "0",
+        )
         g["SURVIVAL_EVENT_KIND"] = was_kind
         # the BISECT knob: the reference needs the event row (the predicate) AND a gate row (the tile), so
         # either alone must be servable without the other.
         g["SURVIVAL_PARTS"] = ("event",)
         ev_only = serve_survival(base, "lEHBdOEf")
-        want("survival: PARTS=event serves the event row only",
-             (SURVIVAL_TAG in ev_only, SURVIVAL_USER_TAG in ev_only), (True, False))
-        want("survival: ...and adds no gate row", len(ev_only.get(SURVIVAL_COND_TAG) or []), 2)
+        want(
+            "survival: PARTS=event serves the event row only",
+            (SURVIVAL_TAG in ev_only, SURVIVAL_USER_TAG in ev_only),
+            (True, False),
+        )
+        want(
+            "survival: ...and adds no gate row",
+            len(ev_only.get(SURVIVAL_COND_TAG) or []),
+            2,
+        )
         g["SURVIVAL_PARTS"] = ("gate",)
         gate_only = serve_survival(base, "lEHBdOEf")
-        want("survival: PARTS=gate adds the row and no lists",
-             (SURVIVAL_TAG in gate_only, len(gate_only.get(SURVIVAL_COND_TAG) or [])), (False, 3))
+        want(
+            "survival: PARTS=gate adds the row and no lists",
+            (SURVIVAL_TAG in gate_only, len(gate_only.get(SURVIVAL_COND_TAG) or [])),
+            (False, 3),
+        )
         # The knob that decides WHICH AREAS is `SURVIVAL_AREAS` (a family), not `SURVIVAL_AREA` (the
         # single-area default it is derived from at import). Driving the wrong one is exactly the drift
         # this feature exists to remove, so the cases name the effective knob.
@@ -4131,23 +4677,41 @@ def _selftest() -> int:
         # silently inherits the previous case's knobs is how a family feature looks broken when it is fine.
         g["SURVIVAL_PARTS"] = ("event", "user", "gate", "break", "state")
         g["SURVIVAL_AREAS"] = ("nope",)
-        want("survival: an area with no dungeon row serves nothing (and is reported)",
-             serve_survival({"a": 1}, "lEHBdOEf"), {"a": 1})
+        want(
+            "survival: an area with no dungeon row serves nothing (and is reported)",
+            serve_survival({"a": 1}, "lEHBdOEf"),
+            {"a": 1},
+        )
         g["SURVIVAL_AREAS"] = ("0",)
-        want("survival: area 0 serves nothing", serve_survival({"a": 1}, "lEHBdOEf"), {"a": 1})
+        want(
+            "survival: area 0 serves nothing",
+            serve_survival({"a": 1}, "lEHBdOEf"),
+            {"a": 1},
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3123")
         fam = serve_survival({"a": 1}, "lEHBdOEf")
-        want("survival: a FAMILY of areas yields one event row per area",
-             len(fam.get(SURVIVAL_TAG) or []), 2)
-        want("survival: ...and one gate row per area, each with ITS OWN resolved dungeon",
-             [(r["uv60hgDW"], r["U9iHsau3"]) for r in fam.get(SURVIVAL_COND_TAG) or []],
-             [("3122", "312201"), ("3123", "312301")])
-        want("survival: ...each with its own first mission, read from the corpus not typed",
-             [r["qo3PECw6"] for r in fam.get(SURVIVAL_COND_TAG) or []], ["31220101", "31230101"])
+        want(
+            "survival: a FAMILY of areas yields one event row per area",
+            len(fam.get(SURVIVAL_TAG) or []),
+            2,
+        )
+        want(
+            "survival: ...and one gate row per area, each with ITS OWN resolved dungeon",
+            [(r["uv60hgDW"], r["U9iHsau3"]) for r in fam.get(SURVIVAL_COND_TAG) or []],
+            [("3122", "312201"), ("3123", "312301")],
+        )
+        want(
+            "survival: ...each with its own first mission, read from the corpus not typed",
+            [r["qo3PECw6"] for r in fam.get(SURVIVAL_COND_TAG) or []],
+            ["31220101", "31230101"],
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3122")
         dup = serve_survival({"a": 1}, "lEHBdOEf")
-        want("survival: a repeated area is served ONCE, not twice",
-             len(dup.get(SURVIVAL_TAG) or []), 1)
+        want(
+            "survival: a repeated area is served ONCE, not twice",
+            len(dup.get(SURVIVAL_TAG) or []),
+            1,
+        )
         g["SURVIVAL_AREAS"] = was_areas
         # THE ART COLLISION GATE. One wrong string here produced THREE reported symptoms at once: a
         # duplicated banner, a family that looked like a different event, and -- because the tiles could
@@ -4159,45 +4723,78 @@ def _selftest() -> int:
         # version compared against an EMPTY set and could never fire -- the exact mutation it exists to
         # catch passed straight through.
         shipped_art = set()
-        _payload = os.path.join(os.path.dirname(os.path.abspath(__file__)), "responses.json")
+        _payload = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "responses.json"
+        )
         try:
             with open(_payload, encoding="utf-8") as _fh:
                 for _spec in json.load(_fh).values():
                     if isinstance(_spec, dict):
-                        for _row in (_spec.get(SURVIVAL_COND_TAG) or []):
+                        for _row in _spec.get(SURVIVAL_COND_TAG) or []:
                             if isinstance(_row, dict) and _row.get("4yT7FUqj"):
                                 shipped_art.add(_row["4yT7FUqj"])
         except (OSError, ValueError):
             pass
-        want("survival: the shipped-art set is NON-EMPTY (a gate over an empty set can never fail)",
-             bool(shipped_art), True)
+        want(
+            "survival: the shipped-art set is NON-EMPTY (a gate over an empty set can never fail)",
+            bool(shipped_art),
+            True,
+        )
         g["SURVIVAL_AREAS"] = ("3122", "3123")
-        art_rows = [r for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
-                    if isinstance(r, dict)]
-        served_art = {str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in art_rows}
+        art_rows = [
+            r
+            for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
+            if isinstance(r, dict)
+        ]
+        served_art = {
+            str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in art_rows
+        }
         # A case that RAISES reads as zero failures, which is how this block hid a bug once already,
         # so every access here is bounds-guarded and every assertion reads the SERVED row.
-        want("survival: the family serves one gate row per area (the art cases read THESE rows)",
-             len(art_rows), 2)
+        want(
+            "survival: the family serves one gate row per area (the art cases read THESE rows)",
+            len(art_rows),
+            2,
+        )
         # ASSERT ON WHAT IS SERVED, not on the constant. The first version compared `SURVIVAL_BANNER_ART`
         # itself, and a mutation that hard-coded the filename into the row sailed straight past both cases
         # -- caught only by an unrelated per-area case. A gate has to read the artifact.
-        want("survival: the SERVED banner art exists in the shipped area pack (else the tile draws nothing)",
-             bool(served_art) and all(a and os.path.isfile(os.path.join(
-                 AREA_ART_ROOTS[0], "Ver461_spdungeon1", a))
-                 for a in served_art.values()), True)
-        want("survival: no SERVED area wears a shipped row's art (the duplicate-banner bug)",
-             sorted(set(served_art.values()) & shipped_art), [])
+        want(
+            "survival: the SERVED banner art exists in the shipped area pack (else the tile draws nothing)",
+            bool(served_art)
+            and all(
+                a
+                and os.path.isfile(
+                    os.path.join(AREA_ART_ROOTS[0], "Ver461_spdungeon1", a)
+                )
+                for a in served_art.values()
+            ),
+            True,
+        )
+        want(
+            "survival: no SERVED area wears a shipped row's art (the duplicate-banner bug)",
+            sorted(set(served_art.values()) & shipped_art),
+            [],
+        )
         art = served_art
-        want("survival: every area in the family gets the same art by default",
-             len(set(art.values())), 1)
-        g["SURVIVAL_BANNER_ART_BY_AREA"] = {"3123": "spd_20200511_bn_list_bossrush_02.png"}
-        per = {str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "") for r in
-               (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
-               if isinstance(r, dict)}
-        want("survival: ...and a per-area override wins, so tiers can differ",
-             (per.get("3122"), per.get("3123")),
-             (SURVIVAL_BANNER_ART, "spd_20200511_bn_list_bossrush_02.png"))
+        want(
+            "survival: every area in the family gets the same art by default",
+            len(set(art.values())),
+            1,
+        )
+        g["SURVIVAL_BANNER_ART_BY_AREA"] = {
+            "3123": "spd_20200511_bn_list_bossrush_02.png"
+        }
+        per = {
+            str(r.get("uv60hgDW")): str(r.get("4yT7FUqj") or "")
+            for r in (serve_survival({"a": 1}, "lEHBdOEf").get(SURVIVAL_COND_TAG) or [])
+            if isinstance(r, dict)
+        }
+        want(
+            "survival: ...and a per-area override wins, so tiers can differ",
+            (per.get("3122"), per.get("3123")),
+            (SURVIVAL_BANNER_ART, "spd_20200511_bn_list_bossrush_02.png"),
+        )
         g["SURVIVAL_BANNER_ART_BY_AREA"] = {}
     finally:
         g["SURVIVAL_ON"] = was_on
@@ -4214,110 +4811,247 @@ def _selftest() -> int:
         # The 2026-09-30 failure: no group at all -> `MessageState::exist()` false -> "A connection error".
         # An EMPTY owned list is the fresh-account truth and is NOT the bug, so the group must be present
         # either way -- that is the whole difference between the two cases below.
-        want("emblem: the entry reply carries the group even with NOTHING owned (the connection-error fix)",
-             EMBLEM_GROUP in (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}), True)
-        want("emblem: ...and an empty owned list serves no rows, rather than an absent group",
-             (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP), [])
-        want("emblem: another request is left alone (the step is scoped to the entry)",
-             serve_emblem_info({"LhVz6aD2": []}, "wMWvnYDR"), {"LhVz6aD2": []})
-        want("emblem: grant refuses an id that is not in the shipped table",
-             ep.grant_emblem(999999), False)
-        want("emblem: grant refuses the 0 sentinel -- it is 'none', never an owned emblem",
-             ep.grant_emblem(0), False)
-        want("emblem: ...so a refused grant leaves the owned set empty",
-             ep.owned_emblem_ids(), [])
-        want("emblem: grant takes a REAL row of F_EMBLEM_ITEM_MST (10201 = All Rounder Bronze)",
-             ep.grant_emblem(10201), True)
-        want("emblem: the entry reply is a PROJECTION of the state, not a literal",
-             (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
-             [{EMBLEM_ID: "10201"}])
+        want(
+            "emblem: the entry reply carries the group even with NOTHING owned (the connection-error fix)",
+            EMBLEM_GROUP in (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}),
+            True,
+        )
+        want(
+            "emblem: ...and an empty owned list serves no rows, rather than an absent group",
+            (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
+            [],
+        )
+        want(
+            "emblem: another request is left alone (the step is scoped to the entry)",
+            serve_emblem_info({"LhVz6aD2": []}, "wMWvnYDR"),
+            {"LhVz6aD2": []},
+        )
+        want(
+            "emblem: grant refuses an id that is not in the shipped table",
+            ep.grant_emblem(999999),
+            False,
+        )
+        want(
+            "emblem: grant refuses the 0 sentinel -- it is 'none', never an owned emblem",
+            ep.grant_emblem(0),
+            False,
+        )
+        want(
+            "emblem: ...so a refused grant leaves the owned set empty",
+            ep.owned_emblem_ids(),
+            [],
+        )
+        want(
+            "emblem: grant takes a REAL row of F_EMBLEM_ITEM_MST (10201 = All Rounder Bronze)",
+            ep.grant_emblem(10201),
+            True,
+        )
+        want(
+            "emblem: the entry reply is a PROJECTION of the state, not a literal",
+            (serve_emblem_info(None, EMBLEM_ENTRY_REQUEST) or {}).get(EMBLEM_GROUP),
+            [{EMBLEM_ID: "10201"}],
+        )
 
         def _emblem_body(eid, user=None):
-            return json.dumps({EMBLEM_GROUP: [{EMBLEM_USER_ID: user or ep.data["identity"]["user_id"],
-                                               EMBLEM_ID: str(eid)}]})
+            return json.dumps(
+                {
+                    EMBLEM_GROUP: [
+                        {
+                            EMBLEM_USER_ID: user or ep.data["identity"]["user_id"],
+                            EMBLEM_ID: str(eid),
+                        }
+                    ]
+                }
+            )
 
         # A set of an UNOWNED emblem must not move the header; that is the case that would put a crest on
         # the status HUD with no catalogue row behind it. And it must still ANSWER -- an empty body is the
         # connection error, so a silent refusal is the same defect wearing a different hat.
         ref = apply_emblem_setting(_emblem_body(10301), None)
-        want("emblem: setting an UNOWNED emblem is REFUSED (no crest with no row behind it)",
-             ep.data["profile"]["player_emblem_id"], 0)
-        want("emblem: ...and the refusal still answers with a group, so it is not a connection error",
-             EMBLEM_GROUP in (ref or {}), True)
+        want(
+            "emblem: setting an UNOWNED emblem is REFUSED (no crest with no row behind it)",
+            ep.data["profile"]["player_emblem_id"],
+            0,
+        )
+        want(
+            "emblem: ...and the refusal still answers with a group, so it is not a connection error",
+            EMBLEM_GROUP in (ref or {}),
+            True,
+        )
         ref = apply_emblem_setting(_emblem_body(10201, user="999999"), None)
-        want("emblem: a body naming ANOTHER user is refused",
-             ep.data["profile"]["player_emblem_id"], 0)
+        want(
+            "emblem: a body naming ANOTHER user is refused",
+            ep.data["profile"]["player_emblem_id"],
+            0,
+        )
         want("emblem: ...and answers too", EMBLEM_GROUP in (ref or {}), True)
         out = apply_emblem_setting(_emblem_body(10201), None)
-        want("emblem: setting an OWNED emblem moves the DISPLAYED id",
-             ep.data["profile"]["player_emblem_id"], 10201)
-        want("emblem: ...and it is the token the header reads that changes",
-             ep._team_row()["n69quiCJ"], "10201")
-        want("emblem: ...and the reply carries the owned set plus the team-info PLACEHOLDER for the "
-             "projection to fill", (EMBLEM_GROUP in out, TEAM_INFO_TAG in out), (True, True))
-        want("emblem: the sentinel is always settable, so the crest can be taken back off",
-             (apply_emblem_setting(_emblem_body(0), None) or {}).get(EMBLEM_GROUP) is not None
-             and ep.data["profile"]["player_emblem_id"], 0)
+        want(
+            "emblem: setting an OWNED emblem moves the DISPLAYED id",
+            ep.data["profile"]["player_emblem_id"],
+            10201,
+        )
+        want(
+            "emblem: ...and it is the token the header reads that changes",
+            ep._team_row()["n69quiCJ"],
+            "10201",
+        )
+        want(
+            "emblem: ...and the reply carries the owned set plus the team-info PLACEHOLDER for the "
+            "projection to fill",
+            (EMBLEM_GROUP in out, TEAM_INFO_TAG in out),
+            (True, True),
+        )
+        want(
+            "emblem: the sentinel is always settable, so the crest can be taken back off",
+            (apply_emblem_setting(_emblem_body(0), None) or {}).get(EMBLEM_GROUP)
+            is not None
+            and ep.data["profile"]["player_emblem_id"],
+            0,
+        )
         # A body that will not parse must never break the reply -- the same rule every other reader follows.
-        want("emblem: a malformed body leaves the reply alone rather than raising",
-             (apply_emblem_setting("not json", {"LhVz6aD2": []}),
-              apply_emblem_setting(json.dumps({EMBLEM_GROUP: []}), {"LhVz6aD2": []})),
-             ({"LhVz6aD2": []}, {"LhVz6aD2": []}))
+        want(
+            "emblem: a malformed body leaves the reply alone rather than raising",
+            (
+                apply_emblem_setting("not json", {"LhVz6aD2": []}),
+                apply_emblem_setting(json.dumps({EMBLEM_GROUP: []}), {"LhVz6aD2": []}),
+            ),
+            ({"LhVz6aD2": []}, {"LhVz6aD2": []}),
+        )
 
         # --- the EMBLEM EVENT: the shipped campaign tables, the crest, and the tier mail -----------------
         # The tables ARE the feature: the client reads the SCHEDULE from them and the account's progress from
         # us, so a model that mis-joins them draws a board that is off by a row -- and nothing else would say so.
-        want("emblem event: the live campaign has the 22 reward rows and 12 objectives the community table has",
-             (len(ps2.emblem_monthly_mst()), len(ps2.emblem_weekly_mst())), (22, 12))
-        want("emblem event: ...keyed by the community table's crest counts 0/1/5/7/8/9/10/11/12",
-             sorted({r[ps2.EMBLEM_MONTHLY_CRESTS] for r in ps2.emblem_monthly_mst()}, key=int),
-             ["0", "1", "5", "7", "8", "9", "10", "11", "12"])
-        want("emblem event: every objective's milestone id is also a reward row's (the join holds)",
-             [o["id"] for o in State.player.emblem_objectives()
-              if o["id"] not in {r[ps2.EMBLEM_MONTHLY_MILESTONE] for r in ps2.emblem_monthly_mst()}], [])
+        want(
+            "emblem event: the live campaign has the 22 reward rows and 12 objectives the community table has",
+            (len(ps2.emblem_monthly_mst()), len(ps2.emblem_weekly_mst())),
+            (22, 12),
+        )
+        want(
+            "emblem event: ...keyed by the community table's crest counts 0/1/5/7/8/9/10/11/12",
+            sorted(
+                {r[ps2.EMBLEM_MONTHLY_CRESTS] for r in ps2.emblem_monthly_mst()},
+                key=int,
+            ),
+            ["0", "1", "5", "7", "8", "9", "10", "11", "12"],
+        )
+        want(
+            "emblem event: every objective's milestone id is also a reward row's (the join holds)",
+            [
+                o["id"]
+                for o in State.player.emblem_objectives()
+                if o["id"]
+                not in {
+                    r[ps2.EMBLEM_MONTHLY_MILESTONE] for r in ps2.emblem_monthly_mst()
+                }
+            ],
+            [],
+        )
         ev_out = serve_emblem_event(None, EMBLEM_EVENT_REQUEST)
-        want("emblem event: the event reply carries all THREE groups the screen reads",
-             all(g in (ev_out or {}) for g in (EMBLEM_MONTHLY_GROUP, EMBLEM_WEEKLY_GROUP,
-                                               EMBLEM_MILESTONE_GROUP)), True)
-        want("emblem event: ...announcing the live campaign",
-             ((ev_out or {}).get(EMBLEM_MONTHLY_GROUP) or [{}])[0].get(EMBLEM_CAMPAIGN_TOKEN), "9000001")
-        want("emblem event: ...one weekly row per shipped objective, and the same ids in the windows",
-             (len((ev_out or {}).get(EMBLEM_WEEKLY_GROUP) or []),
-              [w.get(EMBLEM_MILESTONE_TOKEN) for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or []]),
-             (12, [o["id"] for o in State.player.emblem_objectives()]))
-        want("emblem event: the milestone windows bracket NOW -- the client's own gate",
-             all(w[EMBLEM_START_DATE] <= time.strftime(PANEL_QUEST_WINDOW_FORMAT) <= w[EMBLEM_END_DATE]
-                 for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or [{}]), True)
-        want("emblem event: another request is left alone",
-             serve_emblem_event({"LhVz6aD2": []}, EMBLEM_ENTRY_REQUEST), {"LhVz6aD2": []})
+        want(
+            "emblem event: the event reply carries all THREE groups the screen reads",
+            all(
+                g in (ev_out or {})
+                for g in (
+                    EMBLEM_MONTHLY_GROUP,
+                    EMBLEM_WEEKLY_GROUP,
+                    EMBLEM_MILESTONE_GROUP,
+                )
+            ),
+            True,
+        )
+        want(
+            "emblem event: ...announcing the live campaign",
+            ((ev_out or {}).get(EMBLEM_MONTHLY_GROUP) or [{}])[0].get(
+                EMBLEM_CAMPAIGN_TOKEN
+            ),
+            "9000001",
+        )
+        want(
+            "emblem event: ...one weekly row per shipped objective, and the same ids in the windows",
+            (
+                len((ev_out or {}).get(EMBLEM_WEEKLY_GROUP) or []),
+                [
+                    w.get(EMBLEM_MILESTONE_TOKEN)
+                    for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or []
+                ],
+            ),
+            (12, [o["id"] for o in State.player.emblem_objectives()]),
+        )
+        want(
+            "emblem event: the milestone windows bracket NOW -- the client's own gate",
+            all(
+                w[EMBLEM_START_DATE]
+                <= time.strftime(PANEL_QUEST_WINDOW_FORMAT)
+                <= w[EMBLEM_END_DATE]
+                for w in (ev_out or {}).get(EMBLEM_MILESTONE_GROUP) or [{}]
+            ),
+            True,
+        )
+        want(
+            "emblem event: another request is left alone",
+            serve_emblem_event({"LhVz6aD2": []}, EMBLEM_ENTRY_REQUEST),
+            {"LhVz6aD2": []},
+        )
         # ...and the credit path. A mission end names a MISSION and nothing else, so a mission-shaped
         # objective is the only shape that can be honoured; that is the tested contract, not a claim about
         # the point-shaped rows (they stay uncleared -- see the note's Open section).
         evep = ps2.PlayerState.load("/nonexistent", slot="selftest-emblem-event")
         State.player = evep
         clear_rows = [o for o in evep.emblem_objectives() if o["type"] == "2"]
-        want("emblem event: the campaign has clear-shaped objectives, and their target is a MISSION id",
-             [(len(clear_rows) > 0), (clear_rows[0]["target"].isdigit() if clear_rows else False)], [True, True])
+        want(
+            "emblem event: the campaign has clear-shaped objectives, and their target is a MISSION id",
+            [
+                (len(clear_rows) > 0),
+                (clear_rows[0]["target"].isdigit() if clear_rows else False),
+            ],
+            [True, True],
+        )
         target = clear_rows[0]["target"]
-        want("emblem event: clearing that mission clears the objective and earns ONE crest",
-             (evep.credit_emblem_objective(target), evep.emblem_tokens()), ([clear_rows[0]["id"]], 1))
-        want("emblem event: ...and the crest is the shipped IMPORTANT item 20 in the type-23 bag",
-             evep.item_count(ps2.EMBLEM_CREST_TYPE, ps2.EMBLEM_CREST_ITEM), 1)
-        want("emblem event: clearing the same mission again changes nothing",
-             (evep.credit_emblem_objective(target), evep.emblem_tokens()), ([], 1))
+        want(
+            "emblem event: clearing that mission clears the objective and earns ONE crest",
+            (evep.credit_emblem_objective(target), evep.emblem_tokens()),
+            ([clear_rows[0]["id"]], 1),
+        )
+        want(
+            "emblem event: ...and the crest is the shipped IMPORTANT item 20 in the type-23 bag",
+            evep.item_count(ps2.EMBLEM_CREST_TYPE, ps2.EMBLEM_CREST_ITEM),
+            1,
+        )
+        want(
+            "emblem event: clearing the same mission again changes nothing",
+            (evep.credit_emblem_objective(target), evep.emblem_tokens()),
+            ([], 1),
+        )
         mails = deliver_emblem_tier_mail()
-        want("emblem event: the opening tier (crest 0) and the earned one (crest 1) are mailed, once each",
-             (len(mails), len(evep.mailbox)), (2, 2))
-        want("emblem event: ...and a second delivery mails nothing (the idempotence)",
-             deliver_emblem_tier_mail(), [])
-        want("emblem event: the tier-1 mail is the shipped reward set (Lapis 100+100, VIP Coin 100)",
-             sorted((i["item_type"], i["item_id"], i["count"]) for i in evep.mailbox[-1]["items"]),
-             [(23, 110003, 100), (50, 1, 100), (50, 1, 100)])
-        want("emblem event: the mail is an ORDINARY mail, not a daily-login one (a day number here would "
-             "make the client hunt for a calendar day)",
-             (bool(evep.mailbox[-1].get("daily_login")),
-              evep.mailbox[-1].get("title") == "SG_DAILY_LOGIN_TITLE", bool(evep.mailbox[-1].get("attach_type"))),
-             (False, False, True))
+        want(
+            "emblem event: the opening tier (crest 0) and the earned one (crest 1) are mailed, once each",
+            (len(mails), len(evep.mailbox)),
+            (2, 2),
+        )
+        want(
+            "emblem event: ...and a second delivery mails nothing (the idempotence)",
+            deliver_emblem_tier_mail(),
+            [],
+        )
+        want(
+            "emblem event: the tier-1 mail is the shipped reward set (Lapis 100+100, VIP Coin 100)",
+            sorted(
+                (i["item_type"], i["item_id"], i["count"])
+                for i in evep.mailbox[-1]["items"]
+            ),
+            [(23, 110003, 100), (50, 1, 100), (50, 1, 100)],
+        )
+        want(
+            "emblem event: the mail is an ORDINARY mail, not a daily-login one (a day number here would "
+            "make the client hunt for a calendar day)",
+            (
+                bool(evep.mailbox[-1].get("daily_login")),
+                evep.mailbox[-1].get("title") == "SG_DAILY_LOGIN_TITLE",
+                bool(evep.mailbox[-1].get("attach_type")),
+            ),
+            (False, False, True),
+        )
     finally:
         State.player = was_player
 
@@ -4327,42 +5061,93 @@ def _selftest() -> int:
     # arrival, so replacing it would delete another event's tiles.
     was_player = State.player
     try:
-        import player_state as _ps4
         from unittest.mock import patch
+
+        import player_state as _ps4
         from ffbe_battle import roll_drops as _roll
-        State.player = _ps4.PlayerState(_ps4.default_state("100000001", "Rain", now_ms=1789000000000),
-                                        mode="live")
+
+        State.player = _ps4.PlayerState(
+            _ps4.default_state("100000001", "Rain", now_ms=1789000000000), mode="live"
+        )
         facts = _event_area_facts()
-        want("event gate: naming an area resolves its dungeon and first mission from the shipped tables",
-             facts[0], ("970", "97001", "9700101"))
-        want("event gate: ...for EVERY named area -- a new event is one word, not a table edit",
-             [(a, d, m) for a, d, m in facts if a == "888"], [("888", "88801", "8880100")])
-        carrier = {EVENT_GATE_TAG: [{"uv60hgDW": "226", "U9iHsau3": "21104", "qo3PECw6": "2110401"}]}
-        with patch.dict(os.environ, {'EXVIUS_EVENT_ARCHIVE': '0'}), patch(
-                __name__ + '.load_policy', return_value={
-                    'version': 1, 'areas': list(EVENT_GATE_AREAS), 'permanent': True}):
+        want(
+            "event gate: naming an area resolves its dungeon and first mission from the shipped tables",
+            facts[0],
+            ("970", "97001", "9700101"),
+        )
+        want(
+            "event gate: ...for EVERY named area -- a new event is one word, not a table edit",
+            [(a, d, m) for a, d, m in facts if a == "888"],
+            [("888", "88801", "8880100")],
+        )
+        carrier = {
+            EVENT_GATE_TAG: [
+                {"uv60hgDW": "226", "U9iHsau3": "21104", "qo3PECw6": "2110401"}
+            ]
+        }
+        with (
+            patch.dict(os.environ, {"EXVIUS_EVENT_ARCHIVE": "0"}),
+            patch(
+                __name__ + ".load_policy",
+                return_value={
+                    "version": 1,
+                    "areas": list(EVENT_GATE_AREAS),
+                    "permanent": True,
+                },
+            ),
+        ):
             out = serve_event_gate(carrier, EVENT_GATE_CARRIERS[0])
         rows = (out or {}).get(EVENT_GATE_TAG) or []
-        want("event gate: the original tile stays first and each opening mission appears once",
-             (rows[0] == carrier[EVENT_GATE_TAG][0],
-              all(sum(r.get("qo3PECw6") == mid for r in rows) == 1 for _, _, mid in facts)),
-             (True, True))
+        want(
+            "event gate: the original tile stays first and each opening mission appears once",
+            (
+                rows[0] == carrier[EVENT_GATE_TAG][0],
+                all(
+                    sum(r.get("qo3PECw6") == mid for r in rows) == 1
+                    for _, _, mid in facts
+                ),
+            ),
+            (True, True),
+        )
         ev = next((r for r in rows if r.get("uv60hgDW") == "888"), {})
-        want("event gate: ...carrying the derived area/dungeon/mission and the 1-BASED Event tab",
-             (ev.get("U9iHsau3"), ev.get("qo3PECw6"), ev.get("qnUhs32P")),
-             ("88801", "8880100", "1"))
-        want("event gate: a request that does not carry the list is left alone",
-             serve_event_gate(carrier, "RoutineHomeUpdateRequest"), carrier)
+        want(
+            "event gate: ...carrying the derived area/dungeon/mission and the 1-BASED Event tab",
+            (ev.get("U9iHsau3"), ev.get("qo3PECw6"), ev.get("qnUhs32P")),
+            ("88801", "8880100", "1"),
+        )
+        want(
+            "event gate: a request that does not carry the list is left alone",
+            serve_event_gate(carrier, "RoutineHomeUpdateRequest"),
+            carrier,
+        )
         # The currency: additive by construction, and only under an event area -- so it cannot change an
         # existing mission's drops.
-        ev_rolled = (_roll({DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]}, mid="9700101",
-                           is_battle_bundle=True) or {}).get(DROP_TAG_ROWS) or [{}]
-        norm_rolled = (_roll({DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]}, mid="1110101",
-                             is_battle_bundle=True) or {}).get(DROP_TAG_ROWS) or [{}]
-        want("event currency: the event area's battle carries the authored item",
-             "20:310001240:5:100" in (ev_rolled[0].get(DROP_TOKEN) or ""), True)
-        want("event currency: a non-event mission is untouched",
-             "310001240" in (norm_rolled[0].get(DROP_TOKEN) or ""), False)
+        ev_rolled = (
+            _roll(
+                {DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]},
+                mid="9700101",
+                is_battle_bundle=True,
+            )
+            or {}
+        ).get(DROP_TAG_ROWS) or [{}]
+        norm_rolled = (
+            _roll(
+                {DROP_TAG_ROWS: [{DROP_TOKEN: "20:101000100:1:100"}]},
+                mid="1110101",
+                is_battle_bundle=True,
+            )
+            or {}
+        ).get(DROP_TAG_ROWS) or [{}]
+        want(
+            "event currency: the event area's battle carries the authored item",
+            "20:310001240:5:100" in (ev_rolled[0].get(DROP_TOKEN) or ""),
+            True,
+        )
+        want(
+            "event currency: a non-event mission is untouched",
+            "310001240" in (norm_rolled[0].get(DROP_TOKEN) or ""),
+            False,
+        )
     finally:
         State.player = was_player
 
@@ -4373,8 +5158,10 @@ def _selftest() -> int:
     was_player = State.player
     try:
         import player_state as _ps
-        State.player = _ps.PlayerState(_ps.default_state("100000001", "Rain", now_ms=1789000000000),
-                                       mode="live")
+
+        State.player = _ps.PlayerState(
+            _ps.default_state("100000001", "Rain", now_ms=1789000000000), mode="live"
+        )
 
         def _reset_ticket():
             """Clear the mailbox, the per-day marker AND the bag.
@@ -4386,45 +5173,80 @@ def _selftest() -> int:
             State.player.mailbox.clear()
             State.player.data["anniversary"] = {"last_issued": "", "issued_total": 0}
             try:
-                State.player.spend_item(ANNIVERSARY_TICKET_TYPE, ANNIVERSARY_TICKET_ITEM,
-                                        ANNIVERSARY_TICKET_COUNT)
+                State.player.spend_item(
+                    ANNIVERSARY_TICKET_TYPE,
+                    ANNIVERSARY_TICKET_ITEM,
+                    ANNIVERSARY_TICKET_COUNT,
+                )
             except Exception:  # noqa: BLE001 - the row may simply not exist yet
                 pass
 
         _reset_ticket()
         n0 = len(State.player.mailbox)
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
         delivered = State.player.mailbox[n0:]
-        want("anniversary: one ticket mail is delivered on its carrier",
-             (len(delivered), delivered[0]["items"] if delivered else None),
-             (1, [{"item_type": ANNIVERSARY_TICKET_TYPE, "item_id": ANNIVERSARY_TICKET_ITEM,
-                   "count": ANNIVERSARY_TICKET_COUNT}]))
+        want(
+            "anniversary: one ticket mail is delivered on its carrier",
+            (len(delivered), delivered[0]["items"] if delivered else None),
+            (
+                1,
+                [
+                    {
+                        "item_type": ANNIVERSARY_TICKET_TYPE,
+                        "item_id": ANNIVERSARY_TICKET_ITEM,
+                        "count": ANNIVERSARY_TICKET_COUNT,
+                    }
+                ],
+            ),
+        )
         m = delivered[0] if delivered else {}
-        want("anniversary: it is an ORDINARY mail, not a daily-login one -- the client reads those by TITLE "
-             "and MESSAGE (isDailyLoginReward 0x1d80058) and would look for a day number here",
-             (bool(m.get("daily_login")), m.get("title") == "SG_DAILY_LOGIN_TITLE", bool(m.get("attach_type"))),
-             (False, False, True))
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
+        want(
+            "anniversary: it is an ORDINARY mail, not a daily-login one -- the client reads those by TITLE "
+            "and MESSAGE (isDailyLoginReward 0x1d80058) and would look for a day number here",
+            (
+                bool(m.get("daily_login")),
+                m.get("title") == "SG_DAILY_LOGIN_TITLE",
+                bool(m.get("attach_type")),
+            ),
+            (False, False, True),
+        )
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
         deliver_anniversary_ticket({}, "PBSP9qn5")
-        want("anniversary: idempotent within a day, and a NON-carrier reply delivers nothing",
-             len(State.player.mailbox) - n0, 1)
+        want(
+            "anniversary: idempotent within a day, and a NON-carrier reply delivers nothing",
+            len(State.player.mailbox) - n0,
+            1,
+        )
 
         # THE POLLED CARRIER: what removes the need for a reset, on an EMPTY mailbox (a case that cannot
         # fail is not a case -- the first version of this ran after the others had delivered and passed with
         # the carrier struck out of the config).
         _reset_ticket()
         deliver_anniversary_ticket({"QB47tpMF": []}, "Daud71Hn")
-        want("anniversary: the 30-minute RoutineHomeUpdate carrier delivers the mail on its own (an "
-             "already-running client needs NO reset)",
-             (len(State.player.mailbox),
-              State.player.mailbox[0]["items"][0]["item_id"] if State.player.mailbox else None),
-             (1, ANNIVERSARY_TICKET_ITEM))
+        want(
+            "anniversary: the 30-minute RoutineHomeUpdate carrier delivers the mail on its own (an "
+            "already-running client needs NO reset)",
+            (
+                len(State.player.mailbox),
+                State.player.mailbox[0]["items"][0]["item_id"]
+                if State.player.mailbox
+                else None,
+            ),
+            (1, ANNIVERSARY_TICKET_ITEM),
+        )
         _reset_ticket()
         for c in ANNIVERSARY_TICKET_CARRIER.split(","):
             deliver_anniversary_ticket({}, c)
-        want("anniversary: EVERY carrier together still yields ONE mail a day (the daily marker, not the "
-             "carrier set, is what makes it idempotent)",
-             len(State.player.mailbox), 1)
+        want(
+            "anniversary: EVERY carrier together still yields ONE mail a day (the daily marker, not the "
+            "carrier set, is what makes it idempotent)",
+            len(State.player.mailbox),
+            1,
+        )
 
         # THE LOOP THE OPERATOR FOUND (2026-10-01): receive, delete, and the ticket is BACK. The inbox
         # request is the carrier AND the delete path, so a marker living in the mail was erased by the
@@ -4435,28 +5257,51 @@ def _selftest() -> int:
         State.player.delete_received_mail()
         deliver_anniversary_ticket({"QB47tpMF": []}, "KQHpi0D7")
         deliver_anniversary_ticket({"QB47gpMF": []}, "KQHpi0D7")
-        want("anniversary: a DELETED ticket is not re-issued by the very inbox refresh that deleted it -- "
-             "the receive/delete/receive loop the operator reported",
-             (len(claimed), len(State.player.mailbox)), (1, 0))
+        want(
+            "anniversary: a DELETED ticket is not re-issued by the very inbox refresh that deleted it -- "
+            "the receive/delete/receive loop the operator reported",
+            (len(claimed), len(State.player.mailbox)),
+            (1, 0),
+        )
 
         _reset_ticket()
-        deliver_anniversary_ticket({"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0])
-        want("anniversary: nothing is in the bag until the mail is RECEIVED (that is the whole point of "
-             "posting it -- an over-full bag was harmless)",
-             any(r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM) for r in State.player.item_rows()), False)
+        deliver_anniversary_ticket(
+            {"c1qYg84Q": []}, ANNIVERSARY_TICKET_CARRIER.split(",")[0]
+        )
+        want(
+            "anniversary: nothing is in the bag until the mail is RECEIVED (that is the whole point of "
+            "posting it -- an over-full bag was harmless)",
+            any(
+                r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)
+                for r in State.player.item_rows()
+            ),
+            False,
+        )
         m = State.player.mailbox[0]
         granted = State.player.receive_mail(m["mail_id"])
-        want("anniversary: claiming grants the ticket exactly once",
-             (len(granted), State.player.receive_mail(m["mail_id"])), (1, []))
-        want("anniversary: and the BAG now projects it -- a grant nothing projects did not happen "
-             "(the 2026-09-27 rule)",
-             [r for r in State.player.item_rows() if r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)],
-             [{"tL6G9egd": str(ANNIVERSARY_TICKET_ITEM), "Qy5EvcK1": "1"}])
+        want(
+            "anniversary: claiming grants the ticket exactly once",
+            (len(granted), State.player.receive_mail(m["mail_id"])),
+            (1, []),
+        )
+        want(
+            "anniversary: and the BAG now projects it -- a grant nothing projects did not happen "
+            "(the 2026-09-27 rule)",
+            [
+                r
+                for r in State.player.item_rows()
+                if r.get("tL6G9egd") == str(ANNIVERSARY_TICKET_ITEM)
+            ],
+            [{"tL6G9egd": str(ANNIVERSARY_TICKET_ITEM), "Qy5EvcK1": "1"}],
+        )
     finally:
         State.player = was_player
 
     for label, ok, got, expect in checks:
-        print(f"quest {'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f"  (got {got!r}, want {expect!r})"))
+        print(
+            f"quest {'ok  ' if ok else 'FAIL'} {label}"
+            + ("" if ok else f"  (got {got!r}, want {expect!r})")
+        )
     if rc:
         print(f"SELFTEST FAIL: {rc} quest-join case(s)")
     return rc

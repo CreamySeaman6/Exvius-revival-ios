@@ -1,3 +1,12 @@
 __pycache__/
 *.pyc
 .env
+
+# Local scratch and personal files (not shared)
+.DS_Store
+*.ips
+docker-compose.override.yml
+ios-server/output.txt
+ios-server/banner_dates.txt
+ios-server/diag_*
+ios-server/lookup.sh

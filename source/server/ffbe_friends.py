@@ -18,15 +18,23 @@ already proves). Offline check without the client:
     python3 harness/reply_payload_replay.py --dump AJhnI37s
     python3 harness/reply_payload_replay.py --dump u7Id4bMg
 """
+
 from __future__ import annotations
 
 import os
 import time
 
 import yaml
-
-from player_state import (STAT_TOKENS, TEAM_NEED_EXP, UNIT_KEY, beast_stats, unit_stats,
-                          vision_card_mst, limit_burst)
+from player_state import (
+    STAT_TOKENS,
+    unit_ex_stats,
+    TEAM_NEED_EXP,
+    UNIT_KEY,
+    beast_stats,
+    limit_burst,
+    unit_stats,
+    vision_card_mst,
+)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRIENDS_FILE = os.environ.get("FRIENDS_FILE") or os.path.join(HERE, "friends.yaml")
@@ -102,9 +110,11 @@ def _entry(index: int, raw: dict) -> dict:
         _fail("entry %r: unit.level must be >= 1" % name)
     stats = unit_stats(master_id, level)
     if not any(stats):
-        _fail("entry %r: unit.master_id %s is not a shipped unit (unit_stats returned all zeros)"
-              % (name, master_id))
-    abilities = [str(x) for x in (unit.get("abilities") or [])][:4]
+        _fail(
+            "entry %r: unit.master_id %s is not a shipped unit (unit_stats returned all zeros)"
+            % (name, master_id)
+        )
+    abilities = [str(x) for x in (unit.get("abilities") or [])][:5]
     equipment = [str(x) for x in (unit.get("equipment") or [])][:6]
     return {
         "display_name": name,
@@ -117,8 +127,12 @@ def _entry(index: int, raw: dict) -> dict:
             "level": level,
             # GL9 dereferences the LB level row when an AI or player casts it.
             # Level zero has no row, including on otherwise valid companions.
-            "lb_level": max(int(unit.get("lb_level") or 0), 1 if limit_burst(master_id) else 0),
+            "lb_level": max(
+                int(unit.get("lb_level") or 0), 1 if limit_burst(master_id) else 0
+            ),
             "lb_exp": int(unit.get("lb_exp") or 0),
+            # NV EX awakening (NV+1..+3), F_NV_EX_CLASS_UP_MST; only NV units have the rows (2026-11-22).
+            "nv_ex_level": max(0, min(3, int(unit.get("nv_ex_level") or 0))),
             "vision_card": str(unit.get("vision_card") or ""),
             "esper": int(unit.get("esper") or 0),
             "esper_rarity": int(unit.get("esper_rarity") or 3),
@@ -159,16 +173,25 @@ def load_friends(path: str | None = None) -> list:
 def all_friends() -> list:
     """Your friends: friends.yaml's (minus any you removed) and the players you added (friend_players.py)."""
     from ffbe_state import State
+
     friends = load_friends()
     player = State.player
-    state = player.data.get('exvius_friends', {}) if player is not None else {}
-    removed = {int(x) for x in state.get('yaml_removed', [])}
-    out = [f for f in friends if f['friend_id'] not in removed]
+    state = player.data.get("exvius_friends", {}) if player is not None else {}
+    removed = {int(x) for x in state.get("yaml_removed", [])}
+    out = [f for f in friends if f["friend_id"] not in removed]
     try:
         import friend_players
+
         out += [friend_players.by_id(x) for x in friend_players.friend_ids(player)]
     except Exception as exc:  # noqa: BLE001 -- the hand-picked friends still work
         print(f"[friends] generated players skipped ({exc})", flush=True)
+    try:
+        # Your own top units as companions (mirror_companions.py, local change 2026-11-24).
+        import mirror_companions
+
+        out = mirror_companions.mirror_friends(player) + out
+    except Exception as exc:  # noqa: BLE001 -- the other companions still work
+        print(f"[friends] mirror companions skipped ({exc})", flush=True)
     return [f for f in out if f]
 
 
@@ -176,10 +199,20 @@ def _anyone(friend_id) -> dict | None:
     """A friend, or any generated player, by id."""
     target = str(friend_id)
     for f in load_friends():
-        if str(f['friend_id']) == target:
+        if str(f["friend_id"]) == target:
             return f
     try:
+        import mirror_companions
+        from ffbe_state import State
+
+        mirror = mirror_companions.by_id(State.player, target)
+        if mirror:
+            return mirror
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import friend_players
+
         return friend_players.by_id(target)
     except Exception:  # noqa: BLE001
         return None
@@ -198,24 +231,26 @@ def _reinforce_row(f: dict) -> dict:
     u = f["unit"]
     row = {
         # friend-only tokens
-        "m3Wghr1j": str(f["friend_id"]),        # FriendId
-        "9qh17ZUf": f["display_name"],          # the row's user name
-        "n69quiCJ": str(f["emblem_id"]),        # player emblem (badge) id
+        "m3Wghr1j": str(f["friend_id"]),  # FriendId
+        "9qh17ZUf": f["display_name"],  # the row's user name
+        "n69quiCJ": str(f["emblem_id"]),  # player emblem (badge) id
         # unit tokens, this class's names
-        "og2GHy49": f["instance_id"],           # UserUnitId
-        UNIT_KEY: str(u["master_id"]),          # 3HriTp6B, UnitId
-        "10fNKueF": str(u["level"]),           # Level (NOT the roster's 7wV3QZ80)
-        TEAM_NEED_EXP: "0",                     # Exp, display only
-        "X9ABM7En": "0",                        # TotalExp, display only
-        "a71oxzCH": str(u["lb_level"]),         # UnitLbLvl
-        "EXf5G3Mk": str(u["lb_exp"]),           # UnitLb
-        "80NUYFMJ": "@".join("%d-%s" % (i + 1, m) for i, m in enumerate(u["abilities"])) or "@".join(
-            "%d-0" % (i + 1) for i in range(4)),
-        "93Y6evuT": "@".join("%d-%s" % (i + 1, e) for i, e in enumerate(u["equipment"])) or "@".join(
-            "%d-0" % (i + 1) for i in range(6)),
-        Y58ENcB4_KEY: "1",                      # the selected friend tab, echoed as sent
-        "L8d0fqpT": str(f["rank"]),      # TeamLv -- what the client shows as the friend Rank
-        "9Tbns0eI": str(f["friend_id"]),        # commits the object (the row's owning user)
+        "og2GHy49": f["instance_id"],  # UserUnitId
+        UNIT_KEY: str(u["master_id"]),  # 3HriTp6B, UnitId
+        "10fNKueF": str(u["level"]),  # Level (NOT the roster's 7wV3QZ80)
+        TEAM_NEED_EXP: "0",  # Exp, display only
+        "X9ABM7En": "0",  # TotalExp, display only
+        "a71oxzCH": str(u["lb_level"]),  # UnitLbLvl
+        "EXf5G3Mk": str(u["lb_exp"]),  # UnitLb
+        "80NUYFMJ": "@".join("%d-%s" % (i + 1, m) for i, m in enumerate(u["abilities"]))
+        or "@".join("%d-0" % (i + 1) for i in range(5)),
+        "93Y6evuT": "@".join("%d-%s" % (i + 1, e) for i, e in enumerate(u["equipment"]))
+        or "@".join("%d-0" % (i + 1) for i in range(6)),
+        Y58ENcB4_KEY: "1",  # the selected friend tab, echoed as sent
+        "L8d0fqpT": str(
+            f["rank"]
+        ),  # TeamLv -- what the client shows as the friend Rank
+        "9Tbns0eI": str(f["friend_id"]),  # commits the object (the row's owning user)
         # DELIBERATELY OMITTED unless the YAML sets them: 5giCMUd2/nQ1iAGf3 (vision card),
         # XZ4Kh7Ic (esper deck), umTJJ97w (hidden skill). Absent = the client's own default, which
         # is the row that served a clean companion; a value here is an experiment with the arm on.
@@ -235,10 +270,24 @@ def _reinforce_row(f: dict) -> dict:
         # first dash is kept, so it must be "<ignored>-<key>" with <key> equal to the row's gXb32xzQ in
         # VCINFO_TAG. A bare id stores an empty string and resolves nothing - which is why the earlier
         # attempt drew no card at all.
-        row["5giCMUd2"] = u["vision_card"]     # the vision-card id (int, StrToInt on the wire)
+        row["5giCMUd2"] = u[
+            "vision_card"
+        ]  # the vision-card id (int, StrToInt on the wire)
         row["nQ1iAGf3"] = "0-" + _vc_key(f, u["vision_card"])
-    for tok, val in zip(STAT_TOKENS, unit_stats(u["master_id"], u["level"])):
-        row[tok] = "%d-0-0-0-0" % val
+    # NV EX (NV+1..+3): the roster's own token and stat slot (player_state._unit_rows), 2026-11-22.
+    ex_stats = unit_ex_stats(u)
+    if u["nv_ex_level"] > 0:
+        row["f8vk4JrD"] = str(u["nv_ex_level"])
+    # Pots/doors/EX bonus: only mirror companions (your own units) carry them; zeros otherwise.
+    pots = u.get("stat_pots") or [0] * 6
+    doors = u.get("stat_doors") or [0] * 6
+    exbonus = u.get("exbonus_stats") or [0] * 6
+    for i, (tok, val, ex) in enumerate(
+        zip(STAT_TOKENS, unit_stats(u["master_id"], u["level"]), ex_stats)
+    ):
+        row[tok] = "%d-%d-%d-%d-%d" % (val, int(pots[i]), int(doors[i]), ex, int(exbonus[i]))
+    if int(u.get("ex_lv") or 0) > 0:
+        row["P8S2IV7C"] = str(int(u["ex_lv"]))  # Over-Level, as the roster row sends it
     return row
 
 

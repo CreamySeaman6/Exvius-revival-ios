@@ -10,16 +10,29 @@ dependency table in `ffbe_pipeline`.
 
 Extracted 2026-09-26 from `capture_server.py` (docs/SERVER_REFACTOR_PLAN.md, Phase 3, last seam).
 """
+
 from __future__ import annotations
 
-import copy, json, os, random, re
+import copy
+import json
+import os
+import random
+import re
 
-from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
 import ffbe_state as st           # the REBOUND runtime state; see ffbe_state's docstring
+from ffbe_config import *          # noqa: F401,F403 -- constants; the table has no behaviour
 from ffbe_state import State, _note
-from player_state import (credit_exp, need_unit_exp, mission_open_switch, mission_wave_count, story_beast_for_mission, story_beast_stats,
-                          switch_position, unit_stats, _load_ndjson)
-
+from player_state import (
+    _load_ndjson,
+    credit_exp,
+    mission_open_switch,
+    mission_wave_count,
+    need_unit_exp,
+    story_beast_for_mission,
+    story_beast_stats,
+    switch_position,
+    unit_stats,
+)
 
 __all__ = [
     "CONDITION_CHECKS",
@@ -45,6 +58,8 @@ __all__ = [
 ]
 
 _CHALLENGE_INFO_LOGGED: set = set()   # reply ids already announced by serve_challenge_clear_all
+
+
 def _roll_items(src: str | None) -> str:
     """Roll a `cat:item:count:rate,...` candidate list; never empty (see roll_drops)."""
     src = src or ",".join(DROP_TABLE.split(","))
@@ -199,6 +214,8 @@ def roll_drops(spec, mid: str | None = None, is_battle_bundle: bool = False):
     if is_battle_bundle and mid is not None:
         st.LAST_DROPS[str(mid)] = [f"{c}:{i}:{counts[(c, i)]}" for c, i in order]
     return spec
+
+
 def apply_result_drops(spec, mid: str | None = None):
     """Put THIS battle's roll into the result screen's item channels.
 
@@ -251,6 +268,8 @@ def apply_result_drops(spec, mid: str | None = None):
         out.append(row)
     spec[RESULT_TAG] = out
     return spec
+
+
 def apply_battle_bgm(spec):
     """SW-105 A/B: drop `MissionPhaseMst.YS9kfCX7` (the battle BGM) when `BATTLE_BGM=0`.
 
@@ -277,6 +296,8 @@ def apply_battle_bgm(spec):
     _note(f"battle-bgm: BATTLE_BGM=0 -- dropped {PHASE_BGM_TOKEN} from {stripped} of {len(rows)} "
           f"{PHASE_TAG} row(s)")
     return spec
+
+
 def apply_result_item_columns(spec):
     """SW-93(b) A/B: strip the `09HRWXDf` addItem columns when `RESULT_ITEM_COLUMNS=0`.
 
@@ -311,6 +332,8 @@ def apply_result_item_columns(spec):
     _note(f"result-items: RESULT_ITEM_COLUMNS=0 -- stripped {stripped} item column(s) from "
           f"{len(rows)} {RESULT_TAG} row(s)")
     return spec
+
+
 def mission_id_from(plaintext: str | None) -> str | None:
     """The mission id a request names, so a battle bundle can be selected per mission.
 
@@ -343,7 +366,9 @@ def mission_id_from(plaintext: str | None) -> str | None:
                     if v:
                         return str(v)
     return None
-def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0) -> str:
+
+
+def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0, ex_lv=0) -> str:
     """One 15-field `Qic38SuC` half — `Lv:LimitExLvNum:Exp:HP:MP:ATK:DEF:MAG:SPR:f9:LbLv:LbExp:a12:0:a14`.
 
     Format read end to end in `docs/notes/result_scene_selection.md` §7 (`UserUnitLvInfo::init`): 15 colon
@@ -369,14 +394,23 @@ def _lv_half(level, exp, stats, lb_level, lb_exp, trust=0, earned=0) -> str:
     kind of screen (`MissionResultGetUnitExpScene`, `TowerMissionResultUnitExpScene`); fusion and EX
     awakening don't read it.
     """
-    fields = [str(level), "0", str(exp)]
-    fields += [f"{int(s)}-0-0-0" for s in stats]          # HP, MP, ATK, DEF, MAG, SPR
+    fields = [str(level), str(int(ex_lv or 0)), str(exp)]  # field 2 = LimitExLvNum (Over-Level "EX Lvl.")
+    fields += [f"{int(s)}-0-0-0" for s in stats]  # HP, MP, ATK, DEF, MAG, SPR
     # f9 is the unit's TRUST points (client param 27): `MissionResultUnitInfo::init` sets the result copy's
     # trust from the BEFORE half and `ResultUnitExpScene::setTrustExp` animates AFTER minus BEFORE
     # (2026-11-07, quest_trust.py). It was "0", which only zeroed the result copy's trust for the screen.
-    fields += [str(int(trust or 0)), str(lb_level), str(lb_exp), str(int(earned or 0)), "0", "0"]   # f9, LbLv, LbExp, a12=earned, a13, a14
+    fields += [
+        str(int(trust or 0)),
+        str(lb_level),
+        str(lb_exp),
+        str(int(earned or 0)),
+        "0",
+        "0",
+    ]  # f9, LbLv, LbExp, a12=earned, a13, a14
     assert len(fields) == 15, len(fields)
     return ":".join(fields)
+
+
 def mission_lv_info(player, exp_gain: int, trust: dict | None = None, lb: dict | None = None) -> str:
     """The `Qic38SuC` value: one row per party member, `KEY@BEFORE_AFTER`.
 
@@ -410,6 +444,8 @@ def mission_lv_info(player, exp_gain: int, trust: dict | None = None, lb: dict |
                          exp_absorbed(u["master_id"], lv, ex, new_lv, new_ex))
         rows.append(f"{iid}@{before}_{after}")
     return ",".join(rows)
+
+
 def exp_absorbed(master_id, level, exp, new_level, new_exp) -> int:
     """The EXP a unit really took going from (`level`, residual `exp`) to (`new_level`, `new_exp`), walking the
     same steps as `credit_exp`: what the results screen adds to the BEFORE half to land on the AFTER half
@@ -418,6 +454,8 @@ def exp_absorbed(master_id, level, exp, new_level, new_exp) -> int:
     for lv in range(int(level), int(new_level)):
         total += need_unit_exp(master_id, lv + 1)
     return max(0, total)
+
+
 def per_unit_exp(total_exp) -> tuple[int, int, int]:
     """`S4U09svH` is a PARTY TOTAL; each member's share is `total // n`. Returns `(per_unit, n, remainder)`.
 
@@ -439,6 +477,8 @@ def per_unit_exp(total_exp) -> tuple[int, int, int]:
     n = len(State.player.party_instance_ids()) or 1
     per = int(total_exp) // n
     return per, n, int(total_exp) - per * n
+
+
 def mission_end_echo(spec, plaintext: str | None):
     """Make the mission-end reply carry the values the CLIENT computed and reported.
 
@@ -488,6 +528,8 @@ def mission_end_echo(spec, plaintext: str | None):
         # real before/after params, so it is built from the player state in `credit_mission_rewards` (once
         # the exp has been credited). See mission_lv_info.
     return out
+
+
 def credit_mission_rewards(plaintext: str | None, spec=None):
     """Credit original normal drops once per loaded attempt, with save rollback."""
     if not plaintext or not isinstance(spec, dict) or RESULT_TAG not in spec:
@@ -542,29 +584,41 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
     try:
         req = json.JSONDecoder().raw_decode(plaintext)[0]
     except Exception as exc:  # noqa: BLE001 - a body that will not parse must never break the reply
-        _note(f"credit_mission_rewards: request body did not parse ({exc!r}); rewards NOT credited")
+        _note(
+            f"credit_mission_rewards: request body did not parse ({exc!r}); rewards NOT credited"
+        )
         return spec
     rows = req.get("09HRWXDf")
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
         return spec
     src = rows[0]
     if isinstance(spec, dict):
-        spec = copy.deepcopy(spec)   # every write below lands on a private copy, never the shared payload
+        spec = copy.deepcopy(
+            spec
+        )  # every write below lands on a private copy, never the shared payload
     # This mutation runs under claim_mission_rewards' durable attempt guard.
     reported = {}
-    archive = req.get('nSG9Jb1s') or []
+    archive = req.get("nSG9Jb1s") or []
     for row in archive if isinstance(archive, list) else []:
-        if isinstance(row, dict) and row.get('NYb0Cri6'):
-            key = str(row['NYb0Cri6'])
-            if key not in {'TOTAL_GIL_GET', 'TOTAL_FRIEND_POINT', 'TOTAL_MISSION_CLEAR'}:
-                reported[key] = row.get('6gAX1BpC', '')
+        if isinstance(row, dict) and row.get("NYb0Cri6"):
+            key = str(row["NYb0Cri6"])
+            if key not in {
+                "TOTAL_GIL_GET",
+                "TOTAL_FRIEND_POINT",
+                "TOTAL_MISSION_CLEAR",
+            }:
+                reported[key] = row.get("6gAX1BpC", "")
     State.player.record_archive(reported)
-    paid: list[str] = []          # only what ACTUALLY changed -- `frozen` refuses and must log nothing
+    paid: list[
+        str
+    ] = []  # only what ACTUALLY changed -- `frozen` refuses and must log nothing
     lvl_before = int(State.player.data["rank"].get("level", 1))
     gil = src.get("Wdi3MAs2")
     if gil is not None and str(gil).isdigit() and int(gil) > 0:
+        import gil_economy
+
         before = int(State.player.currencies.get("gil", 0))
-        if State.player.add_currency("gil", int(gil)) != before:
+        if State.player.add_currency("gil", gil_economy.earned(int(gil))) != before:
             paid.append(f"{int(gil)}gil")
     # Each reported drop goes through `_grant_items`, which puts every kind where the phone reads it. A unit's
     # pot (kind 28, e.g. Reno's Power/Shield/... Pots from The Youngest Turk in History's collection stages) is
@@ -576,19 +630,25 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
         if len(f) < 3 or not f[0].isdigit() or not f[1].isdigit() or not f[2].isdigit():
             continue
         row = {"kind": int(f[0]), "id": int(f[1]), "count": int(f[2])}
-        reported[(row["kind"], str(row["id"]))] = reported.get((row["kind"], str(row["id"])), 0) + row["count"]
+        reported[(row["kind"], str(row["id"]))] = (
+            reported.get((row["kind"], str(row["id"])), 0) + row["count"]
+        )
         if State.player._can_credit(row) and State.player._grant_items([row]) == [row]:
             paid.append(f"{f[0]}:{f[1]}x{f[2]}")
     # Pots the battle dropped that the phone didn't report (its drop list only names kinds 20-23): paid here on
     # a cleared run, from what the bundle placed (exvius_repeat.observe_load keeps it on the attempt).
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         attempt = State.player.data.get("exvius_repeat", {}).get("attempt", {})
         # The same for a unit the battle dropped (kind 10, attempt `unit_drops`): the phone's list can't name it either.
         for kind, kept in ((28, "series_drops"), (10, "unit_drops")):
             for iid, count in (attempt.get(kept) or {}).items():
                 missing = int(count) - reported.get((kind, str(iid)), 0)
                 row = {"kind": kind, "id": int(iid), "count": missing}
-                if missing > 0 and State.player._can_credit(row) and State.player._grant_items([row]) == [row]:
+                if (
+                    missing > 0
+                    and State.player._can_credit(row)
+                    and State.player._grant_items([row]) == [row]
+                ):
                     paid.append(f"{kind}:{iid}x{missing} (not reported)")
     # Rank points come from the REPLY (the request never carries them): `wuUakq71` is the delta granted
     # for this battle. Credit the total into `rank.exp` so the next `3oU9Ktb7` agrees with the client.
@@ -606,40 +666,70 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
     # before `Qic38SuC` is built so its halves carry the before/after values; this whole function runs under
     # claim_mission_rewards' once-per-attempt guard and its rollback.
     trust = {}
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         import quest_trust
+
         trust = quest_trust.roll(State.player, State.player.party_instance_ids())
-        gains = {k: v for k, v in trust.items() if k != '_rewards' and v[1] > v[0]}
+        gains = {k: v for k, v in trust.items() if k != "_rewards" and v[1] > v[0]}
         if gains:
-            paid.append('trust ' + ' '.join(f"{k}:{a / 10:g}%->{b / 10:g}%" for k, (a, b) in gains.items()))
+            paid.append(
+                "trust "
+                + " ".join(
+                    f"{k}:{a / 10:g}%->{b / 10:g}%" for k, (a, b) in gains.items()
+                )
+            )
             from ffbe_player import score_daily
-            score_daily('trust_up', len(gains))
-        for reward in trust.get('_rewards', []):
-            paid.append(f"trust-master {reward['kind']}:{reward['id']}x{reward['count']}")
+
+            score_daily("trust_up", len(gains))
+        for reward in trust.get("_rewards", []):
+            paid.append(
+                f"trust-master {reward['kind']}:{reward['id']}x{reward['count']}"
+            )
     # LB EXP from the quest's stamina/orb cost (lb_exp.py), on a clear only. Planned from the current state so
     # `Qic38SuC` shows the before/after halves, then written.
     lb_gains = {}
-    if mission_result_from(plaintext).get('cleared') is True:
+    if mission_result_from(plaintext).get("cleared") is True:
         import lb_exp
+
         lb_gains = lb_exp.plan(State.player, mission_id_from(plaintext))
         lb_exp.apply(State.player, lb_gains)
         if lb_gains:
-            paid.append('lb ' + ' '.join(f"{k}:{a}/{b}->{c}/{d}" for k, (a, b, c, d) in lb_gains.items()))
+            paid.append(
+                "lb "
+                + " ".join(
+                    f"{k}:{a}/{b}->{c}/{d}" for k, (a, b, c, d) in lb_gains.items()
+                )
+            )
     uexp = src.get("S4U09svH")
-    if (lb_gains and isinstance(spec, dict)
-            and not (uexp is not None and str(uexp).isdigit() and int(uexp) > 0)):
+    if (
+        lb_gains
+        and isinstance(spec, dict)
+        and not (uexp is not None and str(uexp).isdigit() and int(uexp) > 0)
+    ):
         lv_info = mission_lv_info(State.player, 0, trust, lb_gains)
         for r in spec.get("09HRWXDf", []):
             if isinstance(r, dict) and lv_info:
                 r["Qic38SuC"] = lv_info
-    if uexp is not None and str(uexp).isdigit() and int(uexp) > 0 and isinstance(spec, dict):
+    if (
+        uexp is not None
+        and str(uexp).isdigit()
+        and int(uexp) > 0
+        and isinstance(spec, dict)
+    ):
         gain, n_members, remainder = per_unit_exp(uexp)
         # The party's TOTAL is logged alongside the share, so a run's exp can be re-derived from the log
         # alone -- and so an over-credit (the pre-2026-09-26 bug) is visible in the transcript rather
         # than only in the roster's levels.
-        print(f"unit-exp: party total {int(uexp)} over {n_members} member(s) -> {gain} each"
-              + (f" (remainder {remainder}, floored)" if remainder else ""), flush=True)
-        lv_info = mission_lv_info(State.player, gain, trust, lb_gains) if gain > 0 or lb_gains else ""
+        print(
+            f"unit-exp: party total {int(uexp)} over {n_members} member(s) -> {gain} each"
+            + (f" (remainder {remainder}, floored)" if remainder else ""),
+            flush=True,
+        )
+        lv_info = (
+            mission_lv_info(State.player, gain, trust, lb_gains)
+            if gain > 0 or lb_gains
+            else ""
+        )
         levels = 0
         for iid in State.player.party_instance_ids():
             was = int((State.player.roster_row(iid) or {}).get("level", 1))
@@ -650,7 +740,8 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
                 paid.append(f"unit{u['master_id']}->Lv{u['level']}")
         if levels:
             from ffbe_player import score_daily
-            score_daily('level_up', levels)
+
+            score_daily("level_up", levels)
         for r in spec.get("09HRWXDf", []):
             if isinstance(r, dict) and lv_info:
                 r["Qic38SuC"] = lv_info
@@ -659,14 +750,19 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
         # reached-and-empty, and the reply half of that question is exactly this string going out.
         if lv_info:
             ids = State.player.party_instance_ids()
-            print(f"unit-exp: served Qic38SuC for {len(ids)} unit(s), +{gain} each: {lv_info[:110]}",
-                  flush=True)
+            print(
+                f"unit-exp: served Qic38SuC for {len(ids)} unit(s), +{gain} each: {lv_info[:110]}",
+                flush=True,
+            )
     if paid:
         rank = State.player.data["rank"]
         items = State.player.data.get("inventory", {}).get("items", [])
-        print(f"rewards: credited {' '.join(paid)} -> gil={State.player.currencies.get('gil', 0)} "
-              f"bag={sum(int(i.get('count', 0)) for i in items)} item(s) over {len(items)} kind(s) "
-              f"rank={rank.get('level')}({rank.get('exp')}pt)", flush=True)
+        print(
+            f"rewards: credited {' '.join(paid)} -> gil={State.player.currencies.get('gil', 0)} "
+            f"bag={sum(int(i.get('count', 0)) for i in items)} item(s) over {len(items)} kind(s) "
+            f"rank={rank.get('level')}({rank.get('exp')}pt)",
+            flush=True,
+        )
         if int(rank.get("level", 1)) > lvl_before:
             # THE RANK-UP BONUS -- the one thing that was missing from a rank-up, and the display reads it
             # from THIS reply. See `RANKUP_BONUS_LAPIS` for why the token is proven and the number authored.
@@ -674,6 +770,7 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
             # reply tells, which is the same rule the challenge awards follow.
             gained = int(rank.get("level", 1)) - lvl_before
             from lapis_economy import earned
+
             bonus = earned(RANKUP_BONUS_LAPIS * gained)
             if bonus > 0:
                 if isinstance(spec, dict):
@@ -682,11 +779,18 @@ def _credit_mission_rewards(plaintext: str | None, spec=None):
                             r["GfQmi4h5"] = str(bonus)
                 State.player.add_currency("lapis_free", bonus)
                 paid.append(f"{bonus}rankup-lapis")
-            print(f"rewards: RANK UP {lvl_before} -> {rank.get('level')} "
-                  f"(bonus {bonus} lapis served as GfQmi4h5)", flush=True)
+            print(
+                f"rewards: RANK UP {lvl_before} -> {rank.get('level')} "
+                f"(bonus {bonus} lapis served as GfQmi4h5)",
+                flush=True,
+            )
     return spec
+
+
 _CHALLENGE_TABLE: dict | None = None
 _CHALLENGE_SIG: str | None = None
+
+
 def challenge_table() -> dict:
     """mission id -> {challenge id: (lapis amount, condition spec, display order)} from the SHIPPED table.
 
@@ -749,6 +853,8 @@ def challenge_table() -> dict:
         _note(f"challenge_table: {CHALLENGE_MST} not found -- no challenge can be recorded")
     _CHALLENGE_TABLE = out
     return out
+
+
 def party_size(mission_id=None) -> int:
     """Units in the active party, counted from the ONE player state -- the server owns the party.
 
@@ -770,6 +876,8 @@ def party_size(mission_id=None) -> int:
                         if str(m.get("instance_id") or "").strip()])
     _note(f"party_size: no deck row carries the active deck id {active!r} -- cannot be evaluated")
     return 0
+
+
 def mission_result_from(plaintext: str | None) -> dict:
     """The client's own mission-end report, as the context the condition evaluators read."""
     ctx = {"cleared": None, "dead_count": None, "continue_count": None, "party_size": party_size(),
@@ -886,18 +994,28 @@ def mission_result_from(plaintext: str | None) -> dict:
         if str(mission.get('gQR24kST')) == '5' and str(mission.get('Y4VoF8yu')) == '1':
             ctx['cleared'] = True
     return ctx
+
+
 def _cond_clear(ctx, _param):
     return ctx["cleared"]
+
+
 def _cond_no_ally_ko(ctx, _param):
     return None if ctx["dead_count"] is None else ctx["dead_count"] == 0
+
+
 def _cond_no_continue(ctx, _param):
     return None if ctx["continue_count"] is None else ctx["continue_count"] == 0
+
+
 def _cond_party(ctx, param):
     try:
         want = int(param) + 1
     except (TypeError, ValueError):
         want = 1
     return None if not ctx["party_size"] else ctx["party_size"] >= want
+
+
 def _cond_no_items(ctx, _param):
     """type 1: no item used. `None` (cannot judge) unless the group is present AND the absence of the
     token has been witnessed on a run that really used an item -- "absent => zero" is mechanically true,
@@ -905,17 +1023,23 @@ def _cond_no_items(ctx, _param):
     if not ctx["group_present"] or ctx["used_item"] is None:
         return None
     return None if not ABSENCE_WITNESSED else not ctx["used_item"]
+
+
 def _cond_no_magic(ctx, _param):
     """type 6: no magic used. Same guard as _cond_no_items."""
     if not ctx["group_present"] or ctx["used_magic"] is None:
         return None
     return None if not ABSENCE_WITNESSED else not ctx["used_magic"]
+
+
 def _cond_used_lb(ctx, _param):
     """type 16: use a limit burst. "present => used", so a wrong token name can only UNDER-credit --
     no witness needed, unlike the two above."""
     if not ctx["group_present"] or ctx["used_lb"] is None:
         return None
     return bool(ctx["used_lb"])
+
+
 def _cond_turns_within(ctx, param):
     """types 73 (and the same shape in 75/76/77): clear within `param` turns.
 
@@ -931,6 +1055,7 @@ def _cond_turns_within(ctx, param):
     if ctx["turns"] is None:
         return None
     return ctx["turns"] <= limit
+
 
 def _cond_wave_turns_within(ctx, param):
     """Type 75 carries wave:limit, for example King Mog's 75:1:5."""
@@ -1005,7 +1130,10 @@ CONDITION_CHECKS = {
     "75": _cond_wave_turns_within,  # clear the named wave within its turn limit
 }
 from exvius_challenges import install as _install_challenge_checks
+
 _install_challenge_checks(CONDITION_CHECKS)
+
+
 def credit_mission_lapis(spec, mid: str | None, plaintext: str | None = None):
     """Record the challenges this mission CLEARED, and pay the first clear's lapis.
 
@@ -1080,6 +1208,8 @@ def credit_mission_lapis(spec, mid: str | None, plaintext: str | None = None):
           f"free={State.player.currencies['lapis_free']} paid={State.player.currencies['lapis_paid']}"
           f"{outcome}", flush=True)
     return spec
+
+
 def serve_challenge_clear(spec, mid: str | None, prior: set | None = None):
     """Tell the client which of this mission's challenges are cleared -- and which were cleared by THIS battle.
 
@@ -1131,6 +1261,8 @@ def serve_challenge_clear(spec, mid: str | None, prior: set | None = None):
             row["qdhWF7z9"] = ",".join(sorted(now))    # cumulative -> state 2 on a first clear
             row["wf5Toh4k"] = ",".join(sorted(fresh))  # provisional (not this path)
     return out
+
+
 def serve_challenge_clear_all(spec, reply_id: str | None = None):
     """Attach `UserChallengeInfoResponse` (`TQ5AJd2K`) carrying EVERY mission's cleared set to a user-state reply.
 
@@ -1181,6 +1313,8 @@ def serve_challenge_clear_all(spec, reply_id: str | None = None):
         _CHALLENGE_INFO_LOGGED.add(reply_id)
         print(f"challenge-info: attached TQ5AJd2K ({len(rows)} row(s)) to {reply_id}", flush=True)
     return out
+
+
 def _set_switch_bit(container: str, index: int) -> str:
     """Set `index` in a switch container: 4 bits per hex character, MSB first inside each character."""
     k, rem = divmod(index, 4)
@@ -1189,6 +1323,8 @@ def _set_switch_bit(container: str, index: int) -> str:
         chars.append("0")
     chars[k] = "0123456789abcdef"[int(chars[k], 16) | (8 >> rem)]
     return "".join(chars)
+
+
 def _switch_container(spec, stype: str) -> str | None:
     """The container to serve for ONE switch type, from tracked state, at the width that reply already uses.
 
@@ -1215,6 +1351,8 @@ def _switch_container(spec, stype: str) -> str | None:
     for i in tracked:
         container = _set_switch_bit(container, i)
     return container
+
+
 def grant_cleared_mission(spec, mid: str | None, plaintext: str | None = None):
     """Record that `mid` was cleared (and grant its own switch) -- MISSION-END reply only.
 
@@ -1273,6 +1411,8 @@ def grant_cleared_mission(spec, mid: str | None, plaintext: str | None = None):
         print(f"    switch: mission {mid} cleared -> granting {sw} (type {SWITCH_TYPE_MISSION} "
               f"index {new})", flush=True)
     return spec
+
+
 def record_pushed_switches(plaintext: str | None) -> None:
     """Accumulate the switches the CLIENT has granted to ITSELF, so our container stops erasing them.
 
@@ -1335,7 +1475,11 @@ def record_pushed_switches(plaintext: str | None) -> None:
                 got.add(idx)
                 State.state_dirty = True
                 print(f"    switch: client granted {sid} -> recorded (type {stype} index {idx})", flush=True)
+
+
 VERSION_TABLE: list = [None, {}]
+
+
 def version_table() -> dict:
     """`F_XXX` -> version, from the SHIPPED client's own persisted table.
 
@@ -1356,6 +1500,8 @@ def version_table() -> dict:
                 rows[name] = ver
         VERSION_TABLE[0], VERSION_TABLE[1] = mtime, rows
     return VERSION_TABLE[1]
+
+
 def serve_version_table(spec):
     """Answer `c1qYg84Q` with the WHOLE per-table table, not only the handful we hand-authored.
 

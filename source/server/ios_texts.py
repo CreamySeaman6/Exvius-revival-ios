@@ -22,6 +22,7 @@ Colosseum, the "Story" dungeon entry, Clash of Wills / Dark Visions area names),
 long descriptions, and the obtainable items whose English text is missing (ios_text_items.json). Those
 are written only where the shipped table has no usable English text.
 """
+
 from __future__ import annotations
 
 import base64
@@ -65,6 +66,11 @@ TABLES = {
     "F_TEXT_TOWN_STORE": ("h23JuUGF", "Jovaw62m"),
     "F_TEXT_TOWN_STORE_OWNER_NAME": ("KFL34pbm", "Q9HMWNZG"),
 }
+# Units ported from the fork's newer data (fork_units.py, 2026-11-30): their names, descriptions and skill text.
+import fork_units as _fork_units  # noqa: E402
+
+for _name, _keys in _fork_units.TEXT_KEYS.items():
+    TABLES.setdefault(_name, _keys)
 # Tables whose text follows the replay week: they also take captain_menu's names revision, which only goes up.
 WEEKLY = ("F_TEXT_TOWN_STORE", "F_TEXT_TOWN_STORE_OWNER_NAME")
 # Per reward kind: (name table, prefix), (short table, prefix), (long table, prefix).
@@ -117,7 +123,11 @@ TICKET_LONG = " The summon appears on the Summon screen while you hold this tick
 #      Borders' stock; content/event_exchanges.json rebuilt 2026-11-12).
 # 13 = the moogle's line for summons without a text of their own says what the summon does (gacha_explain.py,
 #      2026-11-13); the number must go up so phones fetch the summon text table again.
-GENERATION = 13
+# 14 = 168 more EX-bonus ability names and descriptions added (content/exbonus_text.json, 2026-11-19) --
+#      shared EX-bonus/series abilities granted via F_UNIT_EX_BONUS_MST and F_UNIT_SERIES_LV_ACQUIRE_MST
+#      that had no restored text (e.g. Tifa's "Bane of Humans"/"Burst Force"/"Bane of Machinas",
+#      ids 155260/151340/151760), closing the gap for all 263 currently-granted ability ids.
+GENERATION = 52  # 15: the fork units' text; 16: their Vision Cards; 17: Acting Debut! (FFVIII); 18: United Souls; 19: Legendary Hero Sephiroth NV; 20: Bane of Humans; 21: back to the fork's name, Force of Annihilation·Human; 22: 60 EX-bonus names and 185 descriptions from the fork; 23: Spirit Imparted to Blade; 24: Young Hero Zack NV; 25: 27 more NV forms; 26: NV fragment and awakening item names; 27: Rain, Lasswell and Fina NV leader skill text (2026-12-01); 28: Revolver (FFVIII), hand-built (2026-12-01); 29: Light of Hope Onion Knight, KOG -Revenge of the Lost Nation-, Chosen King's Guide Lunafreya (2026-12-01); 30: Phantom Crystal of Sorrow (KOG), hand-built (2026-12-01); 31: Mythril Ore (FFXV) (Lunafreya), hand-built (2026-12-01); 32: Rain & Lasswell, Onyx Wings Sephiroth, Chosen Future King Noctis, NV Elena/Richt/Hyoh (2026-12-02); 33: NV EX reward card and materia names (2026-12-02); 34: Onyx Wings Sephiroth Boost Skill description (2026-12-03); 35: Boost Skill: Darkness, hand-built (2026-12-03); 36: Rain & Lasswell Boost Skill rebuilt (2026-12-03); 37: Onyx Wings Sephiroth renames, Bugenhagen card text (2026-12-03); 38: Careena (2026-12-03); 39: Origin of Awakening Taivas, Destined Bloodline Lasswell, Blades of Revolution Rhus (2026-12-03); 40: Onion gear and I Wanted to Go with You text (2026-12-03); 41: I Wanted to Go with You card name and descriptions (2026-12-03); 42: Taboo of Lucis, Resolve to Face Chaos (Lasswell), Prayer of the Priestess Who Tamed Omega (2026-12-05); 43: Astralayer Eos text, Square Vanström text (2026-12-05); 44: Boost Skill rebuilt for Taivas/Rhus/Lasswell (2026-12-05); 45: Triple/Quadruple Ability command rows for Taivas/Rhus/Cecil/Fina (2026-12-05); 46: Cecil Boost Skill rebuilt (2026-12-05); 47: Fina Boost Skill MP part (2026-12-05); 48: child ability rows for the ported units (2026-12-05); 49: Fina Boost Skill MP refill rebuilt (2026-12-05); 50: A Shield to Protect Friends Daisy (2026-12-05); 51: Daisy Cover - Physical III/V (2026-12-07); 52: Boost Skill damage rebuilt for Sephiroth and Fina (2026-12-07)
 
 _CACHE: dict = {}
 _JAPANESE = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
@@ -180,21 +190,40 @@ def additions() -> dict[str, dict[str, tuple[str, bool]]]:
         out["F_TEXT_BUNDLE"]["MST_BUNDLE_DESC_" + bid] = (_clean(name), False)
     for iid, name in TICKET_NAMES.items():
         out["F_TEXT_ITEM_NAME"]["MST_ITEM_NAME_" + iid] = (name, False)
-        out["F_TEXT_ITEM_EXPLAIN_SHORT"]["MST_ITEM_SHORTDESCRIPTION_" + iid] = (TICKET_DESCRIPTIONS[iid], False)
+        out["F_TEXT_ITEM_EXPLAIN_SHORT"]["MST_ITEM_SHORTDESCRIPTION_" + iid] = (
+            TICKET_DESCRIPTIONS[iid],
+            False,
+        )
         out["F_TEXT_ITEM_EXPLAIN_LONG"]["MST_ITEM_LONGDESCRIPTION_" + iid] = (
-            TICKET_DESCRIPTIONS[iid] + TICKET_LONG, False)
+            TICKET_DESCRIPTIONS[iid] + TICKET_LONG,
+            False,
+        )
     _hook_texts(out)
     _daily_quests(out)
-    try:                     # the challenges restored from the wiki (2026-11-10)
+    try:  # the challenges restored from the wiki (2026-11-10)
         import reward_overrides
+
         for row in reward_overrides.added_challenges():
-            out["F_TEXT_CHALLENGE_NAME"]["MST_CHALLENGE_NAME_" + str(row["V36ygRYs"])] = (_clean(row["name"]), False)
+            out["F_TEXT_CHALLENGE_NAME"][
+                "MST_CHALLENGE_NAME_" + str(row["V36ygRYs"])
+            ] = (_clean(row["name"]), False)
     except Exception as exc:  # noqa: BLE001 -- the other texts still go out
         print(f"[ios-texts] restored challenge names skipped ({exc})", flush=True)
     _reachable_items(out)
     _shop_products(out)
+    try:  # units ported from the fork (fork_units.py): replace ours, which lack the record or have it unfinished
+        for name, records in _fork_units.texts().items():
+            if name not in out:
+                continue
+            for key, values in records.items():
+                text = next((v for v in values or [] if v), "")
+                if text:
+                    out[name][key] = (_clean(text), True)
+    except Exception as exc:  # noqa: BLE001 -- the other texts still go out
+        print(f"[ios-texts] fork unit text skipped ({exc})", flush=True)
     try:
         from ffbe_gacha import all_banners, missing_gacha_names
+
         banners = all_banners()
         for gid, name in missing_gacha_names(banners).items():
             out["F_TEXT_GACHA"]["MST_GACHA_NAME_" + gid] = (_clean(name), True)
@@ -202,10 +231,17 @@ def additions() -> dict[str, dict[str, tuple[str, bool]]]:
         # own texts are never replaced (`False`). What is filled in says what the summon does (gacha_explain.py);
         # until 2026-11-13 it was one generic line for every banner, "Summon 1 reward(s). The button shows ...".
         import gacha_explain
+
         for b in banners:
             gid = str(b["id"])
-            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_LONG_" + gid] = (_clean(gacha_explain.long_text(b)), False)
-            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_SHORT_" + gid] = (_clean(gacha_explain.short_text(b)), False)
+            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_LONG_" + gid] = (
+                _clean(gacha_explain.long_text(b)),
+                False,
+            )
+            out["F_TEXT_GACHA"]["MST_GACHA_EXPLAIN_SHORT_" + gid] = (
+                _clean(gacha_explain.short_text(b)),
+                False,
+            )
     except Exception as exc:  # noqa: BLE001 -- bundles and tickets still get their names
         print(f"[ios-texts] banner names skipped ({exc})", flush=True)
     _CACHE["additions"] = out
@@ -243,28 +279,62 @@ def _hook_texts(out: dict) -> None:
         if not isinstance(row, dict):
             continue
         _fill(out, "F_TEXT_ABILITY_NAME", "MST_ABILITY_NAME_" + aid, row.get("name"))
-        for prefix in ("MST_ABILITY_SHORTDESCRIPTION_", "MST_ABILITY_EXPLAIN_SHORT_", "MST_ABILITY_LONGDESCRIPTION_"):
-            _fill(out, "F_TEXT_ABILITY_EXPLAIN_SHORT", prefix + aid, row.get("description"))
+        for prefix in (
+            "MST_ABILITY_SHORTDESCRIPTION_",
+            "MST_ABILITY_EXPLAIN_SHORT_",
+            "MST_ABILITY_LONGDESCRIPTION_",
+        ):
+            _fill(
+                out,
+                "F_TEXT_ABILITY_EXPLAIN_SHORT",
+                prefix + aid,
+                row.get("description"),
+            )
     # Abilities of units restored with hand-written English (Kira) that the restore missed (2026-11-12).
-    for aid, row in ((_load("content/restored_unit_text.json") or {}).get("abilities") or {}).items():
+    for aid, row in (
+        (_load("content/restored_unit_text.json") or {}).get("abilities") or {}
+    ).items():
         _fill(out, "F_TEXT_ABILITY_NAME", "MST_ABILITY_NAME_" + aid, row.get("name"))
-        _fill(out, "F_TEXT_ABILITY_EXPLAIN_SHORT", "MST_ABILITY_SHORTDESCRIPTION_" + aid, row.get("description"))
+        _fill(
+            out,
+            "F_TEXT_ABILITY_EXPLAIN_SHORT",
+            "MST_ABILITY_SHORTDESCRIPTION_" + aid,
+            row.get("description"),
+        )
     # Monster and monster-skill names of the reconstructed battles and the Colosseum.
     battle = _load("battle_names.json") or {}
     colosseum = _load("colosseum_names.json") or {}
     for mid, name in {**colosseum, **(battle.get("monster") or {})}.items():
         _fill(out, "F_TEXT_MONSTER_NAME", "MST_MONSTER_NAME_" + str(mid), name)
     for sid, name in (battle.get("skill") or {}).items():
-        _fill(out, "F_TEXT_MONSTER_SKILL_NAME", "MST_MONSTER_SKILL_NAME_" + str(sid), name)
+        _fill(
+            out, "F_TEXT_MONSTER_SKILL_NAME", "MST_MONSTER_SKILL_NAME_" + str(sid), name
+        )
     # The story's own dungeon list entry, and the two native event modes' area names.
     _fill(out, "F_TEXT_DUNGEON_NAME", "MST_DUNGEONS_NAME_99999", "Story")
+    try:  # World of Visions maps' story stages (e.g. 94309): the game has no English name for them
+        from exvius_actions_modes import _mst, _rm_story
+
+        missions = _mst("F_MISSION_MST.ndjson", "qo3PECw6")
+        for mid in _rm_story():
+            _fill(out, "F_TEXT_DUNGEON_NAME", "MST_DUNGEONS_NAME_" + str(missions[mid]["U9iHsau3"]), "Story")
+    except Exception as exc:  # noqa: BLE001 -- the rest still applies
+        print(f"[ios-texts] story stage names skipped ({exc})", flush=True)
     try:
         from event_archive import events
+
         for row in events():
             mode = row.get("native_mode")
             label = {"tfa": "Clash of Wills", "parade": "Dark Visions"}.get(mode)
+            # World of Visions events share Dark Visions' mission type, so they come out as "parade" too; they
+            # keep their own names (until 2026-12-02 their map header read "Dark Visions").
+            if "world of visions" in str(row.get("kind") or "").lower():
+                label = None
             if label:
-                out["F_TEXT_AREA_NAME"]["MST_AREA_NAME_" + str(row["area"])] = (label, True)
+                out["F_TEXT_AREA_NAME"]["MST_AREA_NAME_" + str(row["area"])] = (
+                    label,
+                    True,
+                )
     except Exception as exc:  # noqa: BLE001 -- the rest still applies
         print(f"[ios-texts] event mode names skipped ({exc})", flush=True)
 

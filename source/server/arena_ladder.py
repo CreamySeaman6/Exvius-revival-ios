@@ -26,6 +26,7 @@ Offline, the other players are the made-up accounts of friend_players.py:
 
 Everything is derived from the player id and the week; only your own points and results are saved.
 """
+
 from __future__ import annotations
 
 import math
@@ -60,6 +61,7 @@ def enabled():
 
 # --- the week and its season ---------------------------------------------------------------------------
 
+
 def week(now=None):
     """(number, start, end) of the current rotation week (gacha_rotation.week)."""
     import gacha_rotation
@@ -90,6 +92,7 @@ def season_id(now=None):
 
 
 # --- players and their teams ---------------------------------------------------------------------------
+
 
 def players():
     """The made-up players (friend_players), this week's entries."""
@@ -173,25 +176,44 @@ def ratio(units, party):
 def rival_string(units):
     """UserRbVsInfo VsBattleInfo: one ':'-separated entry per unit, ';' between units (leader type 0)."""
     from player_state import limit_burst
-    patterns = list(_mst('F_RB_AI_PATTERN_MST.ndjson', 'UE3vKA5y').values())
-    total = sum(int(row['ixDq7yJ8']) for row in patterns)
+
+    patterns = list(_mst("F_RB_AI_PATTERN_MST.ndjson", "UE3vKA5y").values())
+    total = sum(int(row["ixDq7yJ8"]) for row in patterns)
     entries = []
     for order, unit in enumerate(units):
-        draw = random.Random(f"arena-ai-{unit['instance_id']}-{time.time_ns()}").randrange(total)
-        pattern = patterns[-1]['UE3vKA5y']
+        draw = random.Random(
+            f"arena-ai-{unit['instance_id']}-{time.time_ns()}"
+        ).randrange(total)
+        pattern = patterns[-1]["UE3vKA5y"]
         for row in patterns:
-            draw -= int(row['ixDq7yJ8'])
+            draw -= int(row["ixDq7yJ8"])
             if draw < 0:
-                pattern = row['UE3vKA5y']
+                pattern = row["UE3vKA5y"]
                 break
-        stats = [f'{v}-{round(v * unit["gear"])}' for v in _base(unit)]
-        lb = str(max(int(unit['lb_level']), 1 if limit_burst(unit['master_id']) else 0))
-        equipment = '@'.join(f'{i + 1}-0' for i in range(6))
-        materia = '@'.join(f'{i + 1}-0' for i in range(4))
-        entries.append(':'.join([unit['instance_id'], unit['master_id'], unit['master_id'], str(unit['level']),
-                                 *stats, lb, equipment, materia, '', '', '0' if order == 0 else '1',
-                                 str(order), pattern]))
-    return ';'.join(entries)
+        stats = [f"{v}-{round(v * unit['gear'])}" for v in _base(unit)]
+        lb = str(max(int(unit["lb_level"]), 1 if limit_burst(unit["master_id"]) else 0))
+        equipment = "@".join(f"{i + 1}-0" for i in range(6))
+        materia = "@".join(f"{i + 1}-0" for i in range(5))
+        entries.append(
+            ":".join(
+                [
+                    unit["instance_id"],
+                    unit["master_id"],
+                    unit["master_id"],
+                    str(unit["level"]),
+                    *stats,
+                    lb,
+                    equipment,
+                    materia,
+                    "",
+                    "",
+                    "0" if order == 0 else "1",
+                    str(order),
+                    pattern,
+                ]
+            )
+        )
+    return ";".join(entries)
 
 
 # --- the weekly leaderboard ----------------------------------------------------------------------------
@@ -301,6 +323,7 @@ def candidate_entries(rows, now=None):
 
 
 # --- placement --------------------------------------------------------------------------------------------
+
 
 def placement(final_rank, total):
     """Your rank on Global's scale: the bracket edges in F_RB_SS_REWARD_MST run to rank 300,000."""

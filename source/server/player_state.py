@@ -15,18 +15,19 @@ Mechanism (schema §1) — three knobs, all decided at construction:
 
 Not here: the client's `shared_prefs` half of a checkpoint (schema §1.5 — the harness snapshots it).
 """
+
 from __future__ import annotations
 
 import calendar
 import copy
 import json
-import re
 import os
-from collections import Counter
 import random
+import re
 import sys
 import tempfile
 import time
+from collections import Counter
 
 import convert_rules
 import data_paths   # the data-root contract (`FFBE_DATA` / `--data`); see its docstring
@@ -255,6 +256,7 @@ def item_set_apart() -> bool:
 def event_clear_switches() -> bool:
     return str(os.environ.get('EXVIUS_CLEAR_SWITCHES', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
 
+
 # ---------------------------------------------------------------------------------------------------
 # The authored STORY-UNLOCK sets (`STORY_UNLOCK=vortex,espers`). A synthetic server CHOOSES a world
 # state; these are the switch bits retail grants through story beats we deliberately skip (the beats
@@ -336,6 +338,7 @@ def map_ext_unservable_ignores(is_served) -> list:
                 out.append(sw)
                 break
     return sorted(set(out))
+
 
 # ---------------------------------------------------------------------------------------------------
 # Shipped-table access (lazy, cached). These tables are the DERIVATION source; never written here.
@@ -1006,14 +1009,26 @@ def story_beast_for_mission(mission_id, rarity=1) -> int | None:
         return None
     for raw in str(sw).split(","):
         sid = raw.strip()
-        if len(sid) != 8 or not sid.startswith("820") or not sid.endswith(str(int(rarity)) + "00"):
+        if (
+            len(sid) != 8
+            or not sid.startswith("820")
+            or not sid.endswith(str(int(rarity)) + "00")
+        ):
             continue
         ee = sid[3:5]
         if not ee.isdigit():
             continue
-        if beast_status(str(int(ee)), rarity) is not None:
-            return int(ee)
+        # Ramuh and Carbuncle are the one exception: their switches follow the art numbering
+        # (Ramuh = beast41, Carbuncle = beast71), so Thunder Summit's `82004xxx` is Ramuh (7) and
+        # Carbuncle Forest's `82007xxx` is Carbuncle (4). Swapping the switches themselves breaks the
+        # trials' unlock and clear checks on the phone, so only the esper id is corrected (issue #28).
+        esper = _STORY_ESPER_SWAP.get(int(ee), int(ee))
+        if beast_status(str(esper), rarity) is not None:
+            return esper
     return None
+
+
+_STORY_ESPER_SWAP = {4: 7, 7: 4}
 
 
 _UNIT_ROOTS: dict | None = None
@@ -1356,6 +1371,22 @@ def gacha_period(banner, now: float | None = None):
     return start.strftime('%Y-%m-%d'), start.strftime(fmt), end.strftime(fmt)
 
 
+def featured_share_boost() -> float:
+    """`EXVIUS_FEATURED_RATE_BOOST` (default 1.0, i.e. off): multiplies every tier's `featured_share` before
+    it is split across that tier's featured units in `expand_pool` below. 2.0 doubles a rate-up unit's own
+    chance (taking it out of the tier's other units, not out of lower rarities); clamped to [0, 1/share] by
+    the `min(1.0, ...)` at the call site, so it can raise a featured unit's share to the whole tier but never
+    push the OTHER rarities' totals around -- a banner's overall 5★/NV odds are unchanged, only how that
+    tier's own total splits between its featured and non-featured units.
+
+    Operator's request, 2026-11-16: get featured/rate-up units more often. 1.0 is the stock game's printed
+    rates."""
+    try:
+        return max(0.0, float(os.environ.get("EXVIUS_FEATURED_RATE_BOOST", "1")))
+    except ValueError:
+        return 1.0
+
+
 def expand_pool(banner: dict) -> list:
     """A banner's pool as EXPLICIT `{unit_id, rarity, rate}` rows.
 
@@ -1371,40 +1402,72 @@ def expand_pool(banner: dict) -> list:
     # featured units always stay (a holiday set shown ahead of history keeps its own units).
     try:
         import replay
+
         cutoff = replay.pool_cutoff(banner)
     except Exception:  # noqa: BLE001 -- no replay limit
         cutoff = None
     if cutoff is not None:
         import replay
-        featured_ids = {str(u) for t in ((pool or {}).get("tiers") or [] if isinstance(pool, dict) else [])
-                        for u in (t.get("featured") or [])}
-        featured_ids |= {str(u) for u in ((banner.get("community") or {}).get("unit_ids") or [])}
+
+        featured_ids = {
+            str(u)
+            for t in ((pool or {}).get("tiers") or [] if isinstance(pool, dict) else [])
+            for u in (t.get("featured") or [])
+        }
+        featured_ids |= {
+            str(u) for u in ((banner.get("community") or {}).get("unit_ids") or [])
+        }
         allowed = lambda u: str(u) in featured_ids or replay.released_by(u, cutoff)  # noqa: E731
     else:
         allowed = lambda u: True  # noqa: E731
     # A deal banner's printed pool rule (gacha_deals.json): "units released up to <date>, excluding
     # limited/collab units". Applies to the units a tier draws by default, never to its featured units.
-    rule = banner.get('pool_rule') or {}
+    rule = banner.get("pool_rule") or {}
     if rule:
         from datetime import date as _date
+
         import replay as _replay
-        upto = _date.fromisoformat(rule['released_by']) if rule.get('released_by') else None
-        since = str(rule.get('released_from') or '')   # "units added from <date> to <date>"
+
+        upto = (
+            _date.fromisoformat(rule["released_by"])
+            if rule.get("released_by")
+            else None
+        )
+        since = str(
+            rule.get("released_from") or ""
+        )  # "units added from <date> to <date>"
         if since:
             _dates = _replay.unit_dates()
         excluded = set()
-        if {'limited', 'collab'} & set(rule.get('exclude') or []):
+        if {"limited", "collab"} & set(rule.get("exclude") or []):
             import gacha_archive
+
             excluded = gacha_archive.limited_unit_ids()
         base_allowed = allowed
-        rule_featured = {str(u) for t in ((pool or {}).get("tiers") or [] if isinstance(pool, dict) else [])
-                         for u in (t.get("featured") or [])}
-        allowed = lambda u: base_allowed(u) and (str(u) in rule_featured or (  # noqa: E731
-            (upto is None or _replay.released_by(u, upto)) and str(u) not in excluded
-            and (not since or (_dates.get(str(u)) or '') >= since)))
+        rule_featured = {
+            str(u)
+            for t in ((pool or {}).get("tiers") or [] if isinstance(pool, dict) else [])
+            for u in (t.get("featured") or [])
+        }
+        allowed = lambda u: (
+            base_allowed(u)
+            and (
+                str(u) in rule_featured
+                or (  # noqa: E731
+                    (upto is None or _replay.released_by(u, upto))
+                    and str(u) not in excluded
+                    and (not since or (_dates.get(str(u)) or "") >= since)
+                )
+            )
+        )
     if isinstance(pool, list):
-        return _only_named(one_row_per_unit(without_shift_forms(
-            [row for row in pool if allowed(row.get("unit_id"))])))
+        return _only_named(
+            one_row_per_unit(
+                without_shift_forms(
+                    [row for row in pool if allowed(row.get("unit_id"))]
+                )
+            )
+        )
     roots = unit_roots_by_rarity()
     # Retail summons (Lapis, tickets) never drew the 9xxxxxxxx fusion/material units (moogles, pots):
     # those come from the Friend Point summon and events. Only a friend-point banner keeps them.
@@ -1417,16 +1480,26 @@ def expand_pool(banner: dict) -> list:
     rate_up = [str(u) for u in ((banner.get("community") or {}).get("unit_ids") or [])]
     if rate_up and tiers and not any(t.get("featured") for t in tiers):
         top = max(tiers, key=lambda t: int(t.get("rarity") or 0))
-        tiers = [dict(t, featured=rate_up, featured_share=0.5) if t is top else t for t in tiers]
+        tiers = [
+            dict(t, featured=rate_up, featured_share=0.5) if t is top else t
+            for t in tiers
+        ]
     # Story, reward, Star Quartz and Raid Summon units never came from a rarity tier's draw on Global
     # (summon_exclusions.py, operator 2026-11-10); a featured one is added back below.
     import summon_exclusions
+
     left_out = summon_exclusions.excluded()
     # Limited, collaboration and seasonal units came only from the banners that featured them (operator,
     # 2026-11-10): out of a rarity tier's default draw unless this banner features them.
     banner_featured = {str(u) for t in tiers for u in (t.get("featured") or [])}
-    banner_featured |= {str(u) for u in ((banner.get("community") or {}).get("unit_ids") or [])}
-    left_out = left_out | (summon_exclusions.limited_out() - banner_featured - summon_exclusions.guessed_limited())
+    banner_featured |= {
+        str(u) for u in ((banner.get("community") or {}).get("unit_ids") or [])
+    }
+    left_out = left_out | (
+        summon_exclusions.limited_out()
+        - banner_featured
+        - summon_exclusions.guessed_limited()
+    )
     # A unit's other form (Brave Shift, NV-awakened) is never drawn from a tier's default list (2026-11-12: the
     # rebuilt late banners' Neo Vision tier has no unit list and drew 424 of them).
     left_out = left_out | (unit_other_forms() - banner_featured)
@@ -1435,8 +1508,8 @@ def expand_pool(banner: dict) -> list:
     # limited and collab units it doesn't feature (Demon Rain on the Noctis banner) and lacked Gilgamesh (FFV).
     # Its 3-5★ tiers draw like a tier with no list, the regular pool of this week; its Neo Vision tier keeps
     # its list (the 7★ roots include awakened forms of older units) without the limited units it doesn't feature.
-    source = banner.get('rate_source')
-    own_lists = not (isinstance(source, dict) and source.get('eligibility_authored'))
+    source = banner.get("rate_source")
+    own_lists = not (isinstance(source, dict) and source.get("eligibility_authored"))
     out: list = []
     for tier in tiers:
         rate = max(0.0, float(tier.get("rate", 0)))
@@ -1444,20 +1517,40 @@ def expand_pool(banner: dict) -> list:
             continue
         listed = tier.get("units") or None
         if listed is not None and not own_lists:
-            listed = (None if str(tier.get("rarity")) in ("3", "4", "5")
-                      else [u for u in (str(x) for x in listed) if u not in left_out])
-        units = [str(u) for u in (listed if listed is not None
-                                  else [u for u in roots.get(str(tier.get("rarity")), [])
-                                                          if (keep_materials or not u.startswith("9"))
-                                                          and u not in left_out])
-                 if allowed(u)]
+            listed = (
+                None
+                if str(tier.get("rarity")) in ("3", "4", "5")
+                else [u for u in (str(x) for x in listed) if u not in left_out]
+            )
+        units = [
+            str(u)
+            for u in (
+                listed
+                if listed is not None
+                else [
+                    u
+                    for u in roots.get(str(tier.get("rarity")), [])
+                    if (keep_materials or not u.startswith("9")) and u not in left_out
+                ]
+            )
+            if allowed(u)
+        ]
         # A featured unit drawn at its own rarity (an NV unit is not a base 5★ root) still belongs here.
-        units += [u for u in (str(x) for x in (tier.get("featured") or [])) if u not in units]
+        units += [
+            u for u in (str(x) for x in (tier.get("featured") or [])) if u not in units
+        ]
         if not units:
             continue
-        featured = [u for u in (str(x) for x in (tier.get("featured") or [])) if u in units]
+        featured = [
+            u for u in (str(x) for x in (tier.get("featured") or [])) if u in units
+        ]
         if featured:
-            share = min(1.0, max(0.0, float(tier.get("featured_share", 0.0))))
+            share = min(
+                1.0,
+                max(
+                    0.0, float(tier.get("featured_share", 0.0)) * featured_share_boost()
+                ),
+            )
             f_rate = rate * share / len(featured)
             others = [u for u in units if u not in featured]
             o_rate = rate * (1.0 - share) / len(others) if others else 0.0
@@ -1465,8 +1558,13 @@ def expand_pool(banner: dict) -> list:
                 rarity = tier.get("rarity")
                 if u in featured:
                     rarity = (unit_mst(u) or {}).get("9fW0TePj", rarity)
-                out.append({"unit_id": u, "rarity": rarity,
-                            "rate": f_rate if u in featured else o_rate})
+                out.append(
+                    {
+                        "unit_id": u,
+                        "rarity": rarity,
+                        "rate": f_rate if u in featured else o_rate,
+                    }
+                )
         else:
             per = rate / len(units)
             for u in units:
@@ -1767,15 +1865,29 @@ def _parse_utc(value) -> float | None:
 def _unit(master_id: str, instance_id) -> dict:
     """A roster row. A unit starts BARE: no equipment, no materia (retail -- and see the STARTER_EQUIP
     note above for why handing everyone the starter kit is a bug the client actively undoes)."""
-    return {"instance_id": str(instance_id), "master_id": str(master_id), "level": 1, "exp": 0,
-            "total_exp": 0, "lb_exp": 0, "nv_ex_level": 0, "guest": 0,
-            "storage_state": 0, "favourite": 0, "granted_rarity": None, "first_get_unit_id": None,
-            # lb_level must be >= 1 for any unit that HAS an LB: `LimitBurstLvMstList::getObject(lbId, 0)`
-            # is null and `BattleCharacter::reserveLimitBurstAction` dereferences it UNGUARDED, so serving 0
-            # crashes the client the moment the LB is activated (docs/notes/limit_burst_path.md).
-            "lb_level": 1 if limit_burst(master_id) else 0,
-            "equipment": {}, "materia": ["0", "0", "0", "0"], "vision_card": "",
-            "affinity_points": ["", ""], "affinity_info": ["", ""]}
+    return {
+        "instance_id": str(instance_id),
+        "master_id": str(master_id),
+        "level": 1,
+        "exp": 0,
+        "total_exp": 0,
+        "lb_exp": 0,
+        "nv_ex_level": 0,
+        "guest": 0,
+        "storage_state": 0,
+        "favourite": 0,
+        "granted_rarity": None,
+        "first_get_unit_id": None,
+        # lb_level must be >= 1 for any unit that HAS an LB: `LimitBurstLvMstList::getObject(lbId, 0)`
+        # is null and `BattleCharacter::reserveLimitBurstAction` dereferences it UNGUARDED, so serving 0
+        # crashes the client the moment the LB is activated (docs/notes/limit_burst_path.md).
+        "lb_level": 1 if limit_burst(master_id) else 0,
+        "equipment": {},
+        "materia": ["0", "0", "0", "0", "0"],
+        "vision_card": "",
+        "affinity_points": ["", ""],
+        "affinity_info": ["", ""],
+    }
 
 
 def _starter_unit(master_id: str, instance_id) -> dict:
@@ -2421,6 +2533,12 @@ def _serve_nv_ex() -> bool:
         return False
 
 
+# Replies the client gets between editing a party and sending PartyDeckEditRequest: they must not carry the
+# saved decks or active-party numbers (see PlayerState.apply_to_reply). pB3st6Tg UnitEquipRequest,
+# mRPo5n2j UpdateSwitchInfoRequest.
+PARTY_EDIT_PRELUDE = ("pB3st6Tg", "mRPo5n2j")
+
+
 class PlayerState:
     def __init__(self, data: dict, mode: str = "live"):
         if mode not in MODES:
@@ -2971,29 +3089,46 @@ class PlayerState:
         return values, bool(override)
 
     def _plan_trust_fusion(self, base, materials):
-        points = [int(p) if str(p).isdigit() else 0 for p in (base.get('affinity_points') or ['', ''])]
+        points = [
+            int(p) if str(p).isdigit() else 0
+            for p in (base.get("affinity_points") or ["", ""])
+        ]
         points += [0] * max(0, 2 - len(points))
         rewards = []
-        claimed = list(base.get('affinity_reward_claimed', []))
+        claimed = list(base.get("affinity_reward_claimed", []))
         for channel in (0, 1):
-            if (channel and not str(base['master_id']).startswith('906') and
-                    int((unit_mst(base['master_id']) or {}).get('9fW0TePj', 0)) < 7):
+            if (
+                channel
+                and not str(base["master_id"]).startswith("906")
+                and int((unit_mst(base["master_id"]) or {}).get("9fW0TePj", 0)) < 7
+            ):
                 continue
             target, _ = self._unit_trust_info(base, channel)
-            if not target or target[0] == 71 or target[3] <= 0 or points[channel] >= target[3]:
+            if (
+                not target
+                or target[0] == 71
+                or target[3] <= 0
+                or points[channel] >= target[3]
+            ):
                 continue
             gain = 0
             for material in materials:
                 source, override = self._unit_trust_info(material, channel)
                 if not source or source[0] == 71:
                     continue
-                if (channel and source[0] != 70 and
-                        int((unit_mst(material['master_id']) or {}).get('9fW0TePj', 0)) < 7):
+                # Bound 906-series STMR moogles donate trust despite their own rarity
+                if (
+                    channel
+                    and source[0] != 70
+                    and not str(material["master_id"]).startswith("906")
+                    and int((unit_mst(material["master_id"]) or {}).get("9fW0TePj", 0))
+                    < 7
+                ):
                     continue
                 if source[0] != 70 and source[:3] != target[:3]:
                     continue
-                values = material.get('affinity_points') or []
-                value = values[channel] if len(values) > channel else ''
+                values = material.get("affinity_points") or []
+                value = values[channel] if len(values) > channel else ""
                 owned = int(value) if str(value).isdigit() else 0
                 # UserUnitInfo::getMixTrustPoint: an instance override donates
                 # its current points; otherwise add the master's mix bonus.
@@ -3002,9 +3137,13 @@ class PlayerState:
                 elif not source[3] or owned < source[3]:
                     gain += owned + source[6]
             points[channel] = min(target[3], points[channel] + gain)
-            key = str(channel) + ':' + ':'.join(map(str, target[:3]))
-            if points[channel] == target[3] and target[0] not in (70, 71) and key not in claimed:
-                rewards.append(dict(zip(('kind', 'id', 'count'), target[:3])))
+            key = str(channel) + ":" + ":".join(map(str, target[:3]))
+            if (
+                points[channel] == target[3]
+                and target[0] not in (70, 71)
+                and key not in claimed
+            ):
+                rewards.append(dict(zip(("kind", "id", "count"), target[:3])))
                 claimed.append(key)
         return list(map(str, points)), claimed, rewards
 
@@ -3065,7 +3204,7 @@ class PlayerState:
         affinity descriptors, cap at their required points, and grant the original mastery item once.
         """
         base = self.roster_row(base_id)
-        if base is None or self.mode == 'frozen':
+        if base is None or self.mode == "frozen":
             return None
         seen, materials = set(), []
         for iid in material_ids:
@@ -3082,28 +3221,41 @@ class PlayerState:
         trust, claimed, trust_rewards = self._plan_trust_fusion(base, materials)
         if any(not self._can_credit(reward) for reward in trust_rewards):
             return None
-        gain = sum(unit_mix_exp(u) for u in materials)
+        # Over-Level materials (unit role `27GkYdEu` == 14, e.g. Emperor Gigantuar) raise the base's EX Lvl.
+        # (max 10) and give no exp; the phone sends them in the same UnitMixRequest as ordinary fodder.
+        over = [u for u in materials if str((unit_mst(u.get('master_id')) or {}).get('27GkYdEu', '')) == '14']
+        ex_before = int(base.get('ex_lv', 0) or 0)
+        ex_after = min(10, ex_before + len(over))
+        gain = sum(unit_mix_exp(u) for u in materials if u not in over)
         lb_gain = sum(unit_mix_lb_exp(u) for u in materials)
         before_level, before_exp = int(base.get("level", 1)), int(base.get("exp", 0))
         before, dirty = copy.deepcopy(self.data), self.dirty
         try:
             removed = self.drop_units([u["instance_id"] for u in materials])
             self.add_unit_exp(base["instance_id"], gain)
+            if over:
+                base["ex_lv"] = ex_after
             if lb_gain:
                 base["lb_exp"] = int(base.get("lb_exp", 0) or 0) + lb_gain
-            base['affinity_points'] = trust
-            base['affinity_reward_claimed'] = claimed
+            base["affinity_points"] = trust
+            base["affinity_reward_claimed"] = claimed
             if self._grant_items(trust_rewards) != trust_rewards:
-                raise ValueError('Trust mastery reward was not granted completely')
+                raise ValueError("Trust mastery reward was not granted completely")
         except Exception:
             self.data, self.dirty = before, dirty
             raise
         self.dirty = True
-        return {"base_id": str(base["instance_id"]),
-                "materials": [str(u["instance_id"]) for u in materials],
-                "removed": removed, "gain": gain, "lb_gain": lb_gain, 'trust_rewards': trust_rewards,
-                "before": (before_level, before_exp),
-                "after": (int(base.get("level", 1)), int(base.get("exp", 0)))}
+        return {
+            "base_id": str(base["instance_id"]),
+            "materials": [str(u["instance_id"]) for u in materials],
+            "removed": removed,
+            "gain": gain,
+            "lb_gain": lb_gain,
+            "trust_rewards": trust_rewards,
+            "before": (before_level, before_exp),
+            "after": (int(base.get("level", 1)), int(base.get("exp", 0))),
+            "ex_lv": (ex_before, ex_after),
+        }
 
     def drop_units(self, ids) -> list:
         """Remove roster rows by instance id and prune any deck membership that named them.
@@ -4182,6 +4334,10 @@ class PlayerState:
                  "TnZ3J4v8": str(protect), "sC84jvZH": str(unread)}]
 
     def grant_switch(self, stype, index: int) -> None:
+        # A bit already set changes nothing: marking dirty anyway made every request rewrite the whole save
+        # (serve_switches grants the Vortex unlock on each reply; 0.4-0.9 s each, 2026-12-02).
+        if int(index) in self.switches.get(str(stype), ()):
+            return
         if not self._mutate():
             return
         self.switches.setdefault(str(stype), set()).add(int(index))
@@ -4310,6 +4466,28 @@ class PlayerState:
         if cid in self.paid_challenges.get(mid, set()):
             return False
         self.paid_challenges.setdefault(mid, set()).add(cid)
+        return True
+
+    # UserActualInfo deck choices kept per mode (2026-12-01): Isc1ga3G Colosseum (+0x30), igrz05CY Arena (+0x34).
+    # The phone sends them in every PartyDeckEditRequest (`CN92arJK`); -1 means "the active party"
+    # (UserActualInfo::getUseArenaDeckNum 0x1daba84). Sending a fixed -1 back reset the choice.
+    MODE_DECK_FIELDS = ("Isc1ga3G", "igrz05CY")
+
+    def mode_deck(self, field) -> int:
+        value = (self.data.get("party") or {}).get("mode_decks", {}).get(field, -1)
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            return -1
+        ids = {int(d.get("id")) for d in (self.data.get("party") or {}).get("decks") or []}
+        return value if value in ids else -1
+
+    def set_mode_deck(self, field, deck_id) -> bool:
+        if field not in self.MODE_DECK_FIELDS:
+            return False
+        if self.data["party"].get("mode_decks", {}).get(field, -1) == int(deck_id) or not self._mutate():
+            return False
+        self.data["party"].setdefault("mode_decks", {})[field] = int(deck_id)
         return True
 
     def set_active_deck(self, deck_id) -> None:
@@ -4843,40 +5021,69 @@ class PlayerState:
         today = time.strftime("%Y-%m-%d")
         daily = (self.data.get("gacha") or {}).get("daily") or {}
         for b in banners or []:
-            state_id = str(b.get('state_id', b['id']))
-            if b.get('steps'):
-                from ffbe_gacha import _served_start, SERVED_END
-                laps = int(self.data['gacha'].get('completed_laps', {}).get(state_id, 0))
+            state_id = str(b.get("state_id", b["id"]))
+            if b.get("steps"):
+                from ffbe_gacha import SERVED_END, _served_start
+
+                laps = int(
+                    self.data["gacha"].get("completed_laps", {}).get(state_id, 0)
+                )
                 current = self.gacha_step(b)
-                window = (b.get('schedule') or {}).get('window') or {}
-                for index, _step in enumerate(b['steps']):
+                window = (b.get("schedule") or {}).get("window") or {}
+                for index, _step in enumerate(b["steps"]):
                     count = laps + int(index < current)
-                    rows.append({'X1IuZnj2': str(b['id']),
-                        'nqzG3b2v': str(int(b['id']) * 10 + index + 1),
-                        'Lqenh7d2': _served_start(b, window), 'u7dM3XwK': SERVED_END,
-                        '08MuyfqD': str(count), 'L4QmV0Nz': str(count)})
+                    rows.append(
+                        {
+                            "X1IuZnj2": str(b["id"]),
+                            "nqzG3b2v": str(int(b["id"]) * 10 + index + 1),
+                            "Lqenh7d2": _served_start(b, window),
+                            "u7dM3XwK": SERVED_END,
+                            "08MuyfqD": str(count),
+                            "L4QmV0Nz": str(count),
+                        }
+                    )
                 continue
-            if b.get("daily_limit") or b.get('weekly_limit'):
+            if b.get("daily_limit") or b.get("weekly_limit"):
                 # Today's row for a once-a-day offer: the term is today, the count today's pulls.
                 used = daily.get(state_id) or {}
                 period, first, last = gacha_period(b)
-                rows.append({"X1IuZnj2": str(b["id"]), "nqzG3b2v": str(b.get("detail_id", "")),
-                             "Lqenh7d2": first, "u7dM3XwK": last,
-                             "08MuyfqD": str(int(used.get("count") or 0) if used.get("date") == period else 0),
-                             "L4QmV0Nz": str(self.banner_state(state_id)["total_exe_count"])})
+                rows.append(
+                    {
+                        "X1IuZnj2": str(b["id"]),
+                        "nqzG3b2v": str(b.get("detail_id", "")),
+                        "Lqenh7d2": first,
+                        "u7dM3XwK": last,
+                        "08MuyfqD": str(
+                            int(used.get("count") or 0)
+                            if used.get("date") == period
+                            else 0
+                        ),
+                        "L4QmV0Nz": str(self.banner_state(state_id)["total_exe_count"]),
+                    }
+                )
                 continue
-            from ffbe_gacha import _served_start, SERVED_END   # the same never-ending window the schedule serves
+            from ffbe_gacha import (  # the same never-ending window the schedule serves
+                SERVED_END,
+                _served_start,
+            )
+
             st = self.banner_state(state_id)
             window = (b.get("schedule") or {}).get("window") or {}
-            current_detail = str(b.get('detail_id', ''))
-            if b.get('boxes'):
+            current_detail = str(b.get("detail_id", ""))
+            if b.get("boxes"):
                 from gacha_box import detail_id
+
                 current_detail = detail_id(self, b)
-            rows.append({"X1IuZnj2": str(b["id"]), "nqzG3b2v": current_detail,
-                         "Lqenh7d2": _served_start(b, window),
-                         "u7dM3XwK": SERVED_END,
-                         "08MuyfqD": str(st["term_exe_count"]),
-                         "L4QmV0Nz": str(st["total_exe_count"])})
+            rows.append(
+                {
+                    "X1IuZnj2": str(b["id"]),
+                    "nqzG3b2v": current_detail,
+                    "Lqenh7d2": _served_start(b, window),
+                    "u7dM3XwK": SERVED_END,
+                    "08MuyfqD": str(st["term_exe_count"]),
+                    "L4QmV0Nz": str(st["total_exe_count"]),
+                }
+            )
         return rows
 
     # --- derived views (schema §2.4) ---------------------------------------------------------------
@@ -5064,72 +5271,122 @@ class PlayerState:
     def groups(self) -> dict:
         """The player-state reply groups, keyed by the client's response tag."""
         out = {
-            "B71MekS8": self._unit_rows(),     # UserUnitInfoResponse (FULL list -- clears first)
-            "TJ9eL80N": self._equip_rows(),    # UnitEquipResponse (clears first)
-            "5Eb0Rig6": self._deck_rows(),     # UserPartyDeckInfoResponse, party type 1
-            "gP9TW2Bf": self._beast_rows(),        # UserBeastInfoResponse (FULL list -- clears first)
+            "B71MekS8": self._unit_rows(),  # UserUnitInfoResponse (FULL list -- clears first)
+            "TJ9eL80N": self._equip_rows(all_parties=True),  # UnitEquipResponse (clears first)
+            "5Eb0Rig6": self._deck_rows(),  # UserPartyDeckInfoResponse, party type 1
+            "gP9TW2Bf": self._beast_rows(),  # UserBeastInfoResponse (FULL list -- clears first)
             "1S8P2u9f": self._beast_piece_rows(),  # UserBeastPieceInfoResponse (FULL list)
-            "49rQB3fP": self._beast_deck_rows(),   # UserBeastDeckInfoResponse, deck-list type 1
+            "49rQB3fP": self._beast_deck_rows(),  # UserBeastDeckInfoResponse, deck-list type 1
             # Native -1 selects the active party for both offline battle modes.
-            "8PEB5o7G": [{"r21y0YzS": str(self.data["party"]["active_deck"]),
-                          "Isc1ga3G": "-1", "igrz05CY": "-1"}],  # UserActualInfo
-            "3oU9Ktb7": [self._team_row()],    # UserTeamInfoResponse
-            "J3pAG0I5": [{"T7sah9rc": str(self.currencies["lapis_free"]),
-                          "cb3WmiD0": str(self.currencies["lapis_paid"])}],     # UserDiamondInfo
-            "Md0N5abE": self.important_item_rows(),   # UserImportantItemInfoResponse (clears first)
-            "0dNXQa3R": self.item_rows(),             # UserItemInfoResponse mode 0 (clears first): the bag
-            "MBPCGT84": self.equip_item_rows(),       # UserEquipItemInfoResponse mode 0: OWNED equipment
+            "8PEB5o7G": [
+                {
+                    "r21y0YzS": str(self.data["party"]["active_deck"]),
+                    # The Colosseum and Arena party choices (-1 = the active party), as the phone last set them.
+                    "Isc1ga3G": str(self.mode_deck("Isc1ga3G")),
+                    "igrz05CY": str(self.mode_deck("igrz05CY")),
+                }
+            ],  # UserActualInfo
+            "3oU9Ktb7": [self._team_row()],  # UserTeamInfoResponse
+            "J3pAG0I5": [
+                {
+                    "T7sah9rc": str(self.currencies["lapis_free"]),
+                    "cb3WmiD0": str(self.currencies["lapis_paid"]),
+                }
+            ],  # UserDiamondInfo
+            "Md0N5abE": self.important_item_rows(),  # UserImportantItemInfoResponse (clears first)
+            "0dNXQa3R": self.item_rows(),  # UserItemInfoResponse mode 0 (clears first): the bag
+            "MBPCGT84": self.equip_item_rows(),  # UserEquipItemInfoResponse mode 0: OWNED equipment
         }
-        for kind in tuple(self.data.get('party', {}).get('special', {})):
-            if kind in ('7', '8', '11'):
+        # PROBE (2026-11-22): Over-Level ("EX Lvl.") as its own group, `UserUnitAddLvInfoResponse` (tags
+        # 4ixEZ1Pt / IJwN0yW3, response_tag_map.json). Its field names are NOT documented; the unit id plus the
+        # LimitExLvNum token `P8S2IV7C` is a guess. Only present when some unit has an over-level.
+        add_lv = [
+            {
+                "og2GHy49": str(u["instance_id"]),
+                "P8S2IV7C": str(int(u["ex_lv"])),
+                "9Tbns0eI": str(self.data["identity"]["user_id"]),
+            }
+            for u in self.data["roster"]
+            if int(u.get("ex_lv") or 0) > 0
+        ]
+        if add_lv:
+            out["4ixEZ1Pt"] = add_lv
+            out["IJwN0yW3"] = add_lv
+        for kind in tuple(self.data.get("party", {}).get("special", {})):
+            if kind in ("7", "8", "11"):
                 out.update(self.special_party_groups(kind))
-        parade = self.data.get('party', {}).get('special', {}).get('8')
+        parade = self.data.get("party", {}).get("special", {}).get("8")
         if parade:
-            out['8PEB5o7G'][0]['b61ICxJk'] = str(parade['active_deck'])
+            out["8PEB5o7G"][0]["b61ICxJk"] = str(parade["active_deck"])
         # ONLY when the state actually owns vision cards. An empty list would still register the group in
         # every user-state reply, changing replies that have nothing to do with vision cards — the golden
         # replay (`harness/server_regression.py`) is the check that this stays true while the feature is
         # unused, which is what lets APP-15 land without perturbing a run.
         vcs = self.vision_card_rows()
         if vcs:
-            out["4hPYneL3"] = vcs            # UserVisionCardInfoResponse, non-destructive mode
+            out["4hPYneL3"] = vcs  # UserVisionCardInfoResponse, non-destructive mode
         materia = self.materia_rows()
         if materia:
-            out['rL81fVUI'] = materia        # default constructor: mode 0, clear then add
+            out["rL81fVUI"] = materia  # default constructor: mode 0, clear then add
         recipes = self.recipe_book_rows()
         if recipes:
-            out['ZrDPm3j5'] = recipes
-        import guide                     # the Guide's units/items/equipment/materia/cards/monsters (issue #4)
+            out["ZrDPm3j5"] = recipes
+        import guide  # the Guide's units/items/equipment/materia/cards/monsters (issue #4)
+
         out.update(guide.rows(self))
-        medal = self.data.get('exvius_medal_exchange')
-        if medal is not None or (self.data.get('exvius_shop_catalogue') or {}).get('counts'):
+        medal = self.data.get("exvius_medal_exchange")
+        if medal is not None or (self.data.get("exvius_shop_catalogue") or {}).get(
+            "counts"
+        ):
             # GL9 UserMedalExchangeInfoResponse is a full count map. Product
             # IDs share their limit across merchants and survive reopening.
             # The Shop's exchange list sells the same rows and shares the count (2026-11-10).
             from exvius_shop_catalogue import shared_medal_counts
+
             counts = shared_medal_counts(self.data)
             if medal is not None or counts:
-                out['R5kozET8'] = [{'S21FT3L8': str(iid), 'ngQX7a3N': str(count)}
-                                  for iid, count in sorted(counts.items(), key=lambda entry: int(entry[0]))
-                                  if int(count) > 0]
-        quests = self.data.get('exvius_map', {}).get('quests')
+                out["R5kozET8"] = [
+                    {"S21FT3L8": str(iid), "ngQX7a3N": str(count)}
+                    for iid, count in sorted(
+                        counts.items(), key=lambda entry: int(entry[0])
+                    )
+                    if int(count) > 0
+                ]
+        quests = self.data.get("exvius_map", {}).get("quests")
         if quests is not None:
-            out['hQKAwj18'] = list(quests.values())
+            out["hQKAwj18"] = list(quests.values())
             # The quest-level list (UserQuestInfoResponse) the Quest Report reads; see quest_report_rows.
-            out['XoPQ5Rs3'] = self.quest_report_rows()
-        slots = self.data.get('exvius_party_register', {}).get('slots')
+            out["XoPQ5Rs3"] = self.quest_report_rows()
+        slots = self.data.get("exvius_party_register", {}).get("slots")
         if slots is not None:
-            out['dEA91X0o'] = [{**{k: str(v) for k, v in slot.items()
-                                  if k not in ('loadouts', 'espers', '2A6fYiEC', 'xBi3L6yR', 'Na7YM2v4')},
-                               '52W9gGbR': str(slot.get('2A6fYiEC') or '')}
-                              for slot in slots.values()]
-        if self.data.get('exvius_exbonus', {}).get('units'):
+            out["dEA91X0o"] = [
+                {
+                    **{
+                        k: str(v)
+                        for k, v in slot.items()
+                        if k
+                        not in (
+                            "loadouts",
+                            "espers",
+                            "2A6fYiEC",
+                            "xBi3L6yR",
+                            "Na7YM2v4",
+                        )
+                    },
+                    "52W9gGbR": str(slot.get("2A6fYiEC") or ""),
+                }
+                for slot in slots.values()
+            ]
+        if self.data.get("exvius_exbonus", {}).get("units"):
             out.update(self.exbonus_groups())
-        enhancements = self.data.get('exvius_sublimation', {}).get('skills', {})
+        enhancements = self.data.get("exvius_sublimation", {}).get("skills", {})
         if enhancements:
-            out['j0e1xIv9'] = [{'og2GHy49': str(iid), '1MH7Na23': str(root), '6bHxDEL0': str(skill)}
-                              for iid, skills in enhancements.items() for root, skill in skills.items()
-                              if any(str(u['instance_id']) == str(iid) for u in self.data['roster'])]
+            out["j0e1xIv9"] = [
+                {"og2GHy49": str(iid), "1MH7Na23": str(root), "6bHxDEL0": str(skill)}
+                for iid, skills in enhancements.items()
+                for root, skill in skills.items()
+                if any(str(u["instance_id"]) == str(iid) for u in self.data["roster"])
+            ]
         return out
 
     def exbonus_groups(self):
@@ -5148,6 +5405,11 @@ class PlayerState:
         player groups -- i.e. exactly the replies that used to hold hand-written player literals. A reply
         with none is left byte-for-byte alone.
 
+        The same holds for `UpdateSwitchInfoRequest` (`mRPo5n2j`), which a stock iPhone sends just BEFORE the
+        party edit when a Dark Visions battle starts (2026-12-01: party 6 with a new unit fought as party 2), and
+        for UserActualInfo (`8PEB5o7G`), whose active-party numbers would undo a party switch. See
+        PARTY_EDIT_PRELUDE.
+
         `reply_id` is an action boundary, not just metadata. `UnitEquipRequest` (`pB3st6Tg`) updates
         `UserUnitEquipInfoList`; its broad projection must NOT carry `5Eb0Rig6`, because the client treats
         `UserPartyDeckInfoResponse::onReadStarted` as clear-and-rebuild for `UserPartyDeckList`. Injecting
@@ -5158,55 +5420,71 @@ class PlayerState:
         if not isinstance(spec, dict):
             return spec
         groups = self.groups()
-        if str(reply_id) in ('68RQ9GwN', 'HaJp14F6'):
+        if str(reply_id) in ("68RQ9GwN", "HaJp14F6"):
             # The native enhancement screen retains its selected unit while
             # animating. EX bonuses change its bonus lists and fragments, not
             # ownership of the full roster or any party deck.
             out = {tag: rows for tag, rows in spec.items() if tag not in groups}
             out.update(self.exbonus_groups())
-            out['0dNXQa3R'] = groups['0dNXQa3R']
-            if str(reply_id) == '68RQ9GwN' and spec.get('Rv1YV69s'):
-                targets = {str(row['og2GHy49']) for row in spec['Rv1YV69s']}
+            out["0dNXQa3R"] = groups["0dNXQa3R"]
+            if str(reply_id) == "68RQ9GwN" and spec.get("Rv1YV69s"):
+                targets = {str(row["og2GHy49"]) for row in spec["Rv1YV69s"]}
                 # Mode 1 uses UserUnitInfoList::updateObject, preserving the
                 # rest of the roster and refreshing this unit's native stats.
-                out['8gSkPD6b'] = [row for row in self._unit_rows() if row['og2GHy49'] in targets]
+                out["8gSkPD6b"] = [
+                    row for row in self._unit_rows() if row["og2GHy49"] in targets
+                ]
             return out
-        if str(reply_id) == 'Q7jV6pno':
+        if str(reply_id) == "Q7jV6pno":
             # Slot loading changes assignments, not owned unit instances.
             # Replacing the full roster while the native confirmation scene
             # still owns its preview invalidates that scene's linked units.
             # Return the destination party and its equipment directly.
-            loaded = self.data.get('exvius_party_register', {}).get('last_load', {})
-            kind = str(loaded.get('party_type', '1'))
+            loaded = self.data.get("exvius_party_register", {}).get("last_load", {})
+            kind = str(loaded.get("party_type", "1"))
             out = {tag: rows for tag, rows in spec.items() if tag not in groups}
-            if kind in ('7', '8', '11'):
+            if kind in ("7", "8", "11"):
                 out.update(self.special_party_groups(kind))
             else:
-                for tag in ('5Eb0Rig6', 'TJ9eL80N', '49rQB3fP'):
+                for tag in ("5Eb0Rig6", "TJ9eL80N", "49rQB3fP"):
                     out[tag] = groups[tag]
-            out['8PEB5o7G'] = groups['8PEB5o7G']
-            out['MBPCGT84'] = groups['MBPCGT84']
+            out["8PEB5o7G"] = groups["8PEB5o7G"]
+            out["MBPCGT84"] = groups["MBPCGT84"]
             return out
         if "LhVz6aD2" not in spec and not any(tag in spec for tag in groups):
             return spec
-        out = dict(spec)                      # never mutate the loaded payload (State.replies is shared)
+        out = dict(spec)  # never mutate the loaded payload (State.replies is shared)
         if "LhVz6aD2" in out:
             # UserGiftInfoList compares FriendID, independently of UserID.
-            out["LhVz6aD2"] = [dict(row, m3Wghr1j=self.friend_id(),
-                                         **({'9qh17ZUf': self.data['identity']['handle_name']}
-                                            if '9qh17ZUf' in row else {}))
-                                for row in (out["LhVz6aD2"] or [{}])]
-            favourites = self.data.get('inventory_favourites', {})
-            if favourites.get('K8pR0Fvb'):
-                out['q7NfU6FH'] = [{'J1YX9kmM': iid, 'XjLm3Y0r': '0', 'zF6QIY2r': group}
-                                   for iid, group in favourites['K8pR0Fvb'].items()]
-            if favourites.get('pJ9Eo6cn'):
-                out['8QNSBeP9'] = [{'H5jBL0Vf': iid, 'zF6QIY2r': group}
-                                   for iid, group in favourites['pJ9Eo6cn'].items()]
+            out["LhVz6aD2"] = [
+                dict(
+                    row,
+                    m3Wghr1j=self.friend_id(),
+                    **(
+                        {"9qh17ZUf": self.data["identity"]["handle_name"]}
+                        if "9qh17ZUf" in row
+                        else {}
+                    ),
+                )
+                for row in (out["LhVz6aD2"] or [{}])
+            ]
+            favourites = self.data.get("inventory_favourites", {})
+            if favourites.get("K8pR0Fvb"):
+                out["q7NfU6FH"] = [
+                    {"J1YX9kmM": iid, "XjLm3Y0r": "0", "zF6QIY2r": group}
+                    for iid, group in favourites["K8pR0Fvb"].items()
+                ]
+            if favourites.get("pJ9Eo6cn"):
+                out["8QNSBeP9"] = [
+                    {"H5jBL0Vf": iid, "zF6QIY2r": group}
+                    for iid, group in favourites["pJ9Eo6cn"].items()
+                ]
         for tag, rows in groups.items():
             out[tag] = rows
-        if str(reply_id) == "pB3st6Tg":
-            for tag in ('5Eb0Rig6', 'fqTUI1z6', 'GV7Ej6n0', 'zeucwm6H'):
+        if str(reply_id) in PARTY_EDIT_PRELUDE:
+            # Party decks (clear-and-rebuild) and UserActualInfo (`8PEB5o7G`, the active party numbers, incl.
+            # Dark Visions' `b61ICxJk`) would replace the party editor's unsaved edits with the saved copy.
+            for tag in ("5Eb0Rig6", "fqTUI1z6", "GV7Ej6n0", "zeucwm6H", "8PEB5o7G"):
                 out.pop(tag, None)
         return out
 
@@ -5241,16 +5519,22 @@ class PlayerState:
         user_id = self.data["identity"]["user_id"]
         rows = []
         for u in self.data["roster"]:
-            stats = unit_stats(u['master_id'], u['level'])
-            pots = u.get('stat_pots', [0] * 6)
-            doors = u.get('stat_doors', [0] * 6)
+            stats = unit_stats(u["master_id"], u["level"])
+            pots = u.get("stat_pots", [0] * 6)
+            doors = u.get("stat_doors", [0] * 6)
             ex_stats = unit_ex_stats(u)
-            exbonus = u.get('exbonus_stats', [0] * 6)
-            row = {"og2GHy49": str(u["instance_id"]), UNIT_KEY: str(u["master_id"]),
-                   TEAM_LEVEL_KEY: str(u["level"]), TEAM_NEED_EXP: str(u["exp"]),
-                   "X9ABM7En": str(u["total_exp"])}
+            exbonus = u.get("exbonus_stats", [0] * 6)
+            row = {
+                "og2GHy49": str(u["instance_id"]),
+                UNIT_KEY: str(u["master_id"]),
+                TEAM_LEVEL_KEY: str(u["level"]),
+                TEAM_NEED_EXP: str(u["exp"]),
+                "X9ABM7En": str(u["total_exp"]),
+            }
             for index, (tok, val) in enumerate(zip(STAT_TOKENS, stats)):
-                row[tok] = f"{val}-{pots[index]}-{doors[index]}-{ex_stats[index]}-{exbonus[index]}"
+                row[tok] = (
+                    f"{val}-{pots[index]}-{doors[index]}-{ex_stats[index]}-{exbonus[index]}"
+                )
             row["a71oxzCH"] = str(u["lb_level"])
             row["EXf5G3Mk"] = str(u["lb_exp"])
             # storageState (UnitInfoBase+0x2a4): the warehouse tab filters on `isWareHouseUnit` =
@@ -5258,10 +5542,14 @@ class PlayerState:
             # from the warehouse list at the next user-state refresh. SW-106.
             row["QHFU1k43"] = str(u.get("storage_state", 0))
             # initAffinityPoint reads one decimal integer for each trust channel.
-            for token, point in zip(('f17L8wuX', 'o6m7L38B'), u.get('affinity_points', [])):
+            for token, point in zip(
+                ("f17L8wuX", "o6m7L38B"), u.get("affinity_points", [])
+            ):
                 if str(point).isdigit():
                     row[token] = str(point)
-            for token, info in zip(('9mu4boy7', 'C74EmZ1I'), u.get('affinity_info', [])):
+            for token, info in zip(
+                ("9mu4boy7", "C74EmZ1I"), u.get("affinity_info", [])
+            ):
                 if info:
                     row[token] = str(info)
             # AX arm: the first-get locator, sourced from the STATE (see _serve_unit_history). Must precede
@@ -5273,15 +5561,21 @@ class PlayerState:
             # row it had before. Like every other key it must precede the commit tail.
             if _serve_nv_ex() and int(u.get("nv_ex_level") or 0) > 0:
                 row["f8vk4JrD"] = str(u["nv_ex_level"])
-            flags = self.data.get('exvius_sublimation', {}).get('slots', {})
-            if str(u['instance_id']) in flags:
-                row['T9Apq5fS'] = str(int(flags[str(u['instance_id'])]))
+            # Over-Level ("EX Lvl." 0-10): `P8S2IV7C` -> `UnitInfoBase::setLimitExLvNum` (+0x5f8), documented in the
+            # fork's arena report for the friend-unit reply; probed here for the user's own rows (2026-11-22).
+            if int(u.get("ex_lv") or 0) > 0:
+                row["P8S2IV7C"] = str(int(u["ex_lv"]))
+            flags = self.data.get("exvius_sublimation", {}).get("slots", {})
+            if str(u["instance_id"]) in flags:
+                row["T9Apq5fS"] = str(int(flags[str(u["instance_id"])]))
             # NV-awakened unit (convert_rules.py): without it the phone takes every NV for a summoned one and the
             # Convert to Fragments list skips awakened NVs. EXVIUS_NV_AWAKENED_FLAG=0 leaves it out.
-            awakened = convert_rules.unit_row_flag(u['master_id'])
+            awakened = convert_rules.unit_row_flag(u["master_id"])
             if awakened:
                 row[convert_rules.NV_FLAG] = awakened
-            row["9Tbns0eI"] = str(user_id)          # the last key commits the object (schema §3.3)
+            row["9Tbns0eI"] = str(
+                user_id
+            )  # the last key commits the object (schema §3.3)
             rows.append(row)
         return rows
 
@@ -5304,38 +5598,94 @@ class PlayerState:
 
     def special_party_groups(self, kind):
         kind = str(kind)
-        tags = {'7': ('fqTUI1z6', 'DW7uH6Mn', 'REbh19u0'),
-                '8': ('GV7Ej6n0', 'VE7KZ8CY', 'qVX5Lab8'),
-                '11': ('zeucwm6H', 'wc8vSHPS', 'g8ZuTVvQ')}[kind]
+        tags = {
+            "7": ("fqTUI1z6", "DW7uH6Mn", "REbh19u0"),
+            "8": ("GV7Ej6n0", "VE7KZ8CY", "qVX5Lab8"),
+            "11": ("zeucwm6H", "wc8vSHPS", "g8ZuTVvQ"),
+        }[kind]
         party = self.special_party(kind)
-        return {tags[0]: self._deck_rows(party), tags[1]: self._equip_rows(party),
-                tags[2]: self._beast_deck_rows(party)}
+        return {
+            tags[0]: self._deck_rows(party),
+            # The active special party only: the every-party copies are for the main unit screen's party
+            # switching, and three more full sets made each reply megabytes larger (2026-12-02).
+            tags[1]: self._equip_rows(party, all_parties=False),
+            tags[2]: self._beast_deck_rows(party),
+        }
 
-    def _equip_rows(self, party=None) -> list:
-        party = self.data['party'] if party is None else party
+    def _equip_rows(self, party=None, all_parties=False) -> list:
+        party = self.data["party"] if party is None else party
         rows = []
+        active = str(party["active_deck"])
+        extra_ids = {}
+        # The phone's equip list for a party marks gear worn by ANY unit from that party's cache. A unit
+        # missing from a party's cache counts as wearing nothing there, so after switching parties in the
+        # unit screen, gear worn by units outside the new party looked free (and could be taken twice) until
+        # going home made it the active party (2026-12-01). So every saved party also gets every unit that
+        # wears something, not only its members.
+        geared = {
+            str(u["instance_id"])
+            for u in self.data["roster"]
+            if any(str(v) not in ("", "0") for v in (u.get("equipment") or {}).values())
+            or any(str(v) not in ("", "0") for v in (u.get("materia") or []))
+            or u.get("vision_card") or u.get("shift_equipment") or u.get("shift_materia")
+        }
+        # Party 0 keeps a row for EVERY unit (2026-11-16). Trimming it to geared units crashed the phone on
+        # switching parties in the unit screen (2026-12-02), so only the special parties were trimmed.
+        for u in self.data["roster"]:
+            if active != "0":
+                extra_ids.setdefault(str(u["instance_id"]), []).append("0")
+        for deck in party.get("decks") or []:
+            did = str(deck.get("id"))
+            if did in (active, "0"):
+                continue
+            # Non-members' copies (the 2026-12-01 "gear looks free" fix) are OFF by default: with them the phone
+            # crashed while switching parties in the unit screen (three reports, 2026-12-02). EXVIUS_EQUIP_GEARED_COPIES=1
+            # turns them back on.
+            others = sorted(geared) if os.environ.get("EXVIUS_EQUIP_GEARED_COPIES", "0") == "1" else []
+            for iid in [str(m["instance_id"]) for m in deck.get("members") or []] + others:
+                ids = extra_ids.setdefault(iid, [])
+                if did not in ids:
+                    ids.append(did)
         for u in self.data["roster"]:
             equip = u.get("equipment") or {}
-            has_shift = bool(u.get('shift_equipment') or u.get('shift_materia'))
-            slots = "@".join(f"{slot}-{equip.get(str(slot), equip.get(slot, '0'))}"
-                             for slot in range(1, 7))
+            has_shift = bool(u.get("shift_equipment") or u.get("shift_materia"))
+            slots = "@".join(
+                f"{slot}-{equip.get(str(slot), equip.get(slot, '0'))}"
+                for slot in range(1, 7)
+            )
             if has_shift:
-                shift = u.get('shift_equipment') or {}
-                slots += '|' + '@'.join(f"{n}-{shift.get(str(n), shift.get(n, '0'))}" for n in range(1, 7))
+                shift = u.get("shift_equipment") or {}
+                slots += "|" + "@".join(
+                    f"{n}-{shift.get(str(n), shift.get(n, '0'))}" for n in range(1, 7)
+                )
             materia = u.get("materia") or []
             mat = "@".join(f"{i + 1}-{m}" for i, m in enumerate(materia))
             if has_shift:
-                mat += '|' + '@'.join(f'{n + 1}-{m}' for n, m in enumerate(u.get('shift_materia') or ['0'] * 4))
+                mat += "|" + "@".join(
+                    f"{n + 1}-{m}"
+                    for n, m in enumerate(u.get("shift_materia") or ["0"] * 5)
+                )
             # One card per unit, both forms: a '|' second form here became the key "<id>|0" on the
             # phone, so an NV unit's card never matched its owned card (vision_card_key).
-            card = vision_card_key(u.get('vision_card'))
-            card = f'0-{card}' if card else ''
-            rows.append({"og2GHy49": str(u["instance_id"]),
-                         "r21y0YzS": str(party["active_deck"]),
-                         "93Y6evuT": slots, "80NUYFMJ": mat,
-                         "nQ1iAGf3": card})
-            if 'skin_id' in u:
-                rows[-1]['2c8nqLrM'] = str(u['skin_id'])
+            card = vision_card_key(u.get("vision_card"))
+            card = f"0-{card}" if card else ""
+            row = {
+                "og2GHy49": str(u["instance_id"]),
+                "r21y0YzS": str(party["active_deck"]),
+                "93Y6evuT": slots,
+                "80NUYFMJ": mat,
+                "nQ1iAGf3": card,
+            }
+            if "skin_id" in u:
+                row["2c8nqLrM"] = str(u["skin_id"])
+            rows.append(row)
+            # The phone caches equipment per party id (`r21y0YzS`). Serving only the active party left the
+            # other parties' caches empty, so gear looked gone after switching parties or restarting, though
+            # the save still held it (issue #15 comment, 2026-11-16). Also serve party 0 for every unit and
+            # each other saved party for its own members. EXVIUS_EQUIP_ALL_PARTIES=0 restores the old reply.
+            if all_parties and os.environ.get("EXVIUS_EQUIP_ALL_PARTIES", "1") != "0":
+                for pid in extra_ids.get(str(u["instance_id"]), ()):
+                    rows.append(dict(row, r21y0YzS=pid))
         return rows
 
     def _deck_rows(self, party=None) -> list:
@@ -5665,10 +6015,30 @@ def _selftest() -> int:
     # level 20" is precisely the defect that reached a live client.
     _cases = [
         # (master_id, pattern, level, exp, in_range?, why)
-        ("100000315", "30", 20, 35709, False,
-         "the served value: needExp(21)=4415, so the client's getRestUnitExp was -31294"),
-        ("100000315", "30", 20, 4414, True, "one below the step -- the largest in-range residual"),
-        ("100000315", "30", 20, 4415, False, "exactly the step: that is level 21, not level 20"),
+        (
+            "100000315",
+            "30",
+            20,
+            35709,
+            False,
+            "the served value: needExp(21)=4415, so the client's getRestUnitExp was -31294",
+        ),
+        (
+            "100000315",
+            "30",
+            20,
+            4414,
+            True,
+            "one below the step -- the largest in-range residual",
+        ),
+        (
+            "100000315",
+            "30",
+            20,
+            4415,
+            False,
+            "exactly the step: that is level 21, not level 20",
+        ),
         ("100000315", "30", 20, 0, True, "a fresh level"),
         ("100000102", "10", 11, 871, True, "needExp(12)=872, so 871 is in range"),
     ]
@@ -5679,24 +6049,33 @@ def _selftest() -> int:
         got_pat = str((unit_mst(mid) or {}).get(EXP_PATTERN_KEY, ""))
         ok = (got_range == in_range) and got_pat == want_pat
         curve_fail += 0 if ok else 1
-        print(f"curve {'ok  ' if ok else 'FAIL'} {mid} pat={got_pat} Lv{lv} exp={exp} "
-              f"in_range={got_range} (want {in_range})  {why}")
+        print(
+            f"curve {'ok  ' if ok else 'FAIL'} {mid} pat={got_pat} Lv{lv} exp={exp} "
+            f"in_range={got_range} (want {in_range})  {why}"
+        )
     # The forward walk itself, on the real pattern -- the two directions that matter.
-    for lv, ex, amt, want, why in ((20, 0, 84, (20, 84), "a battle's 84 cannot fill a 4415 step"),
-                                   (20, 4400, 84, (21, 69), "84 over a 4415 step levels up exactly once"),
-                                   (20, 0, 10 ** 6, None, "a huge credit walks many levels and stops")):
+    for lv, ex, amt, want, why in (
+        (20, 0, 84, (20, 84), "a battle's 84 cannot fill a 4415 step"),
+        (20, 4400, 84, (21, 69), "84 over a 4415 step levels up exactly once"),
+        (20, 0, 10**6, None, "a huge credit walks many levels and stops"),
+    ):
         got = credit_exp("100000315", lv, ex, amt)
         ok = want is None or got == want
         curve_fail += 0 if ok else 1
-        print(f"walk  {'ok  ' if ok else 'FAIL'} Lv{lv} res{ex} +{amt} -> {got}"
-              + (f" (want {want})" if want else "") + f"  {why}")
+        print(
+            f"walk  {'ok  ' if ok else 'FAIL'} Lv{lv} res{ex} +{amt} -> {got}"
+            + (f" (want {want})" if want else "")
+            + f"  {why}"
+        )
     for mid, want_pat, exp, want_lv, why in []:
         got_pat = str((unit_mst(mid) or {}).get(EXP_PATTERN_KEY, ""))
         got_lv = level_for_exp(mid, exp)
         ok = got_lv == want_lv and got_pat == want_pat
         curve_fail += 0 if ok else 1
-        print(f"curve {'ok  ' if ok else 'FAIL'} {mid} pat={got_pat} exp={exp} -> lv {got_lv} "
-              f"(want {want_lv})  {why}")
+        print(
+            f"curve {'ok  ' if ok else 'FAIL'} {mid} pat={got_pat} exp={exp} -> lv {got_lv} "
+            f"(want {want_lv})  {why}"
+        )
     # The digit-level proofs, straight from the MST. TWO figures, from TWO different patterns, both given
     # by the operator from community data and both independently confirmed here:
     #   pattern 25   sum(1..80)   = 1,422,072  -- the TOTAL to take a unit from 1 to 80
@@ -5706,25 +6085,35 @@ def _selftest() -> int:
     _rows = _load_ndjson("F_UNIT_EXP_PATTERN_MST.ndjson").get("__rows__", [])
     _pats: dict = {}
     for _r in _rows:
-        _pats.setdefault(str(_r.get(EXP_PATTERN_KEY, "")), {})[int(_r[EXP_LEVEL])] = int(_r[EXP_NEED])
-    for pid, want_sum, want_step, label in (("25", 1422072, None, "sum(1..80)"),
-                                            ("20", None, 35661, "step 79->80"),
-                                            ("30", None, 35661, "step 79->80"),
-                                            ("99", None, 35661, "step 79->80")):
+        _pats.setdefault(str(_r.get(EXP_PATTERN_KEY, "")), {})[int(_r[EXP_LEVEL])] = (
+            int(_r[EXP_NEED])
+        )
+    for pid, want_sum, want_step, label in (
+        ("25", 1422072, None, "sum(1..80)"),
+        ("20", None, 35661, "step 79->80"),
+        ("30", None, 35661, "step 79->80"),
+        ("99", None, 35661, "step 79->80"),
+    ):
         _p = _pats.get(pid, {})
         got = exp_cumulative(_p, 80) if want_sum is not None else _p.get(80)
         ok = got == (want_sum if want_sum is not None else want_step)
         curve_fail += 0 if ok else 1
-        print(f"curve {'ok  ' if ok else 'FAIL'} pattern {pid:>2} {label}={got} "
-              f"(want {want_sum if want_sum is not None else want_step})")
+        print(
+            f"curve {'ok  ' if ok else 'FAIL'} pattern {pid:>2} {label}={got} "
+            f"(want {want_sum if want_sum is not None else want_step})"
+        )
 
     ps = PlayerState.load("/nonexistent", slot="selftest")
     print(f"mode={ps.mode} roster={[u['master_id'] for u in ps.data['roster']]}")
-    print(f"nrg_cap(1)={nrg_cap(1)}  nrg_cap(50)={nrg_cap(50)}  need_exp(1)={need_exp(1)}")
+    print(
+        f"nrg_cap(1)={nrg_cap(1)}  nrg_cap(50)={nrg_cap(50)}  need_exp(1)={need_exp(1)}"
+    )
     print(json.dumps(ps.groups(), indent=1))
     print("add_rank_exp(20) ->", ps.add_rank_exp(20))
-    print("grant_unit(100000315, granted_rarity=8) ->",
-          (ps.grant_unit("100000315", granted_rarity=8) or {}).get("master_id"))
+    print(
+        "grant_unit(100000315, granted_rarity=8) ->",
+        (ps.grant_unit("100000315", granted_rarity=8) or {}).get("master_id"),
+    )
     print("roster after grant:", [u["master_id"] for u in ps.data["roster"]])
 
     # Regression guard: an overlay is a test knob and must not persist (schema §1.3).
@@ -5735,44 +6124,86 @@ def _selftest() -> int:
     # every tier it crossed, a re-selected campaign starting a new calendar, and the one-shot welcome.
     # Each of these is a way the grant could double-pay or skip, and each must be able to FAIL.
     cu = PlayerState.load("/nonexistent", slot="selftest-catchup")
-    tiers = [{"index": i, "days": d, "bit": i, "items": [{"kind": 30, "id": 100, "count": 100}]}
-             for i, d in enumerate((2, 3, 5, 7, 14), start=1)]
-    virgin = cu.advance_catchup("2026-01-01", "1033", 20)               # a brand-new account's first login
+    tiers = [
+        {
+            "index": i,
+            "days": d,
+            "bit": i,
+            "items": [{"kind": 30, "id": 100, "count": 100}],
+        }
+        for i, d in enumerate((2, 3, 5, 7, 14), start=1)
+    ]
+    virgin = cu.advance_catchup(
+        "2026-01-01", "1033", 20
+    )  # a brand-new account's first login
     first = cu.advance_catchup("2026-01-02", "1033", 20)
-    again = cu.advance_catchup("2026-01-02", "1033", 20)               # the same date must not count twice
+    again = cu.advance_catchup(
+        "2026-01-02", "1033", 20
+    )  # the same date must not count twice
     paid1 = cu.pay_catchup_ladder(tiers)
-    paid2 = cu.pay_catchup_ladder(tiers)                              # ...nor re-pay a tier
+    paid2 = cu.pay_catchup_ladder(tiers)  # ...nor re-pay a tier
     cu.advance_catchup("2026-01-03", "1033", 20)
-    jump = cu.advance_catchup("2026-01-09", "1033", 20)               # a 7-day calendar gap is still ONE login
+    jump = cu.advance_catchup(
+        "2026-01-09", "1033", 20
+    )  # a 7-day calendar gap is still ONE login
     paid_jump = cu.pay_catchup_ladder(tiers)
     # The ladder's axis is LOGINS, not elapsed days, so a calendar gap advances it by one. A JUMP in the
     # count happens when a save is restored with a higher total (an operator's --set, an old slot), and then
     # every tier below the new total is owed at once -- so that is the case worth pinning.
     cu.data["catchup"]["total_login_days"] = 9
     paid_seeded = cu.pay_catchup_ladder(tiers)
-    switched = cu.advance_catchup("2026-01-10", "1409", 28)           # a new campaign is a new calendar
-    welcome1 = cu.grant_catchup_welcome({"gil": 1000, "lapis_free": 5, "not_a_currency": 9})
+    switched = cu.advance_catchup(
+        "2026-01-10", "1409", 28
+    )  # a new campaign is a new calendar
+    welcome1 = cu.grant_catchup_welcome(
+        {"gil": 1000, "lapis_free": 5, "not_a_currency": 9}
+    )
     welcome2 = cu.grant_catchup_welcome({"gil": 1000})
     cu.advance_catchup("2026-01-11", "1409", 28)
     cu_day = cu.pay_catchup_day("1409", 1, [{"kind": 20, "id": 555, "count": 2}])
     cur = cu.currencies
     bag = [i for i in cu.data["inventory"]["items"] if i.get("item_id") == 555]
     checks = [
-        ("advances once per date", first["total_login_days"] == 2 and first["campaign_day"] == 2),
-        ("same date does not advance", (not again["advanced"]) and again["total_login_days"] == 2),
-        ("the FIRST login is day 1 of both", virgin["total_login_days"] == 1 and virgin["campaign_day"] == 1),
+        (
+            "advances once per date",
+            first["total_login_days"] == 2 and first["campaign_day"] == 2,
+        ),
+        (
+            "same date does not advance",
+            (not again["advanced"]) and again["total_login_days"] == 2,
+        ),
+        (
+            "the FIRST login is day 1 of both",
+            virgin["total_login_days"] == 1 and virgin["campaign_day"] == 1,
+        ),
         ("tier 1 paid on total day 2", [t["days"] for t in paid1] == [2]),
         ("a paid tier is not re-paid", paid2 == []),
-        ("a calendar gap is still one login", jump["total_login_days"] == 4 and
-         [t["days"] for t in paid_jump] == [3]),
-        ("a restored higher total pays every tier below it",
-         [t["days"] for t in paid_seeded] == [5, 7] and cu.pay_catchup_ladder(tiers) == []),
-        ("a new campaign restarts the day",
-         switched["campaign_id"] == "1409" and switched["campaign_day"] == 1),
+        (
+            "a calendar gap is still one login",
+            jump["total_login_days"] == 4 and [t["days"] for t in paid_jump] == [3],
+        ),
+        (
+            "a restored higher total pays every tier below it",
+            [t["days"] for t in paid_seeded] == [5, 7]
+            and cu.pay_catchup_ladder(tiers) == [],
+        ),
+        (
+            "a new campaign restarts the day",
+            switched["campaign_id"] == "1409" and switched["campaign_day"] == 1,
+        ),
         ("welcome pays once", len(welcome1) == 2 and welcome2 == []),
-        ("welcome drops an unknown currency", "not_a_currency" not in {w["currency"] for w in welcome1}),
-        ("welcome credited the currency field", cur["gil"] >= 1000 and cur["lapis_free"] >= 5),
-        ("a campaign day grants into the bag", len(cu_day) == 1 and bag and bag[0]["count"] == 2),
+        (
+            "welcome drops an unknown currency",
+            "not_a_currency" not in {w["currency"] for w in welcome1},
+        ),
+        (
+            "welcome credited the currency field",
+            cur["gil"] >= 1000 and cur["lapis_free"] >= 5,
+        ),
+        (
+            "a campaign day grants into the bag",
+            len(cu_day) == 1 and bag and bag[0]["count"] == 2,
+        ),
     ]
     for label, ok in checks:
         print(f"catchup {'ok  ' if ok else 'FAIL'} {label}")
@@ -5780,23 +6211,38 @@ def _selftest() -> int:
     # --- the PROGRESS store: the invariants, not the numbers -------------------------------------------
     pr = PlayerState.load("/nonexistent", slot="selftest-progress")
     k = "spchallenge/1001/100101"
-    fresh = pr.progress_value(k)              # BEFORE any bump -- reading it after is the bug this
-    first = pr.bump_progress(k, 1, cap=1, what="equip a weapon")   # test just had (2026-09-26)
-    capped = pr.bump_progress(k, 1, cap=1, what="equip a weapon")      # one-shot: the cap holds
-    growing = pr.bump_progress("spchallenge/1001/15:999", 1)          # no cap -> it must grow
+    fresh = pr.progress_value(k)  # BEFORE any bump -- reading it after is the bug this
+    first = pr.bump_progress(
+        k, 1, cap=1, what="equip a weapon"
+    )  # test just had (2026-09-26)
+    capped = pr.bump_progress(
+        k, 1, cap=1, what="equip a weapon"
+    )  # one-shot: the cap holds
+    growing = pr.bump_progress("spchallenge/1001/15:999", 1)  # no cap -> it must grow
     unknown = pr.progress_value("never/seen")
     scope = pr.declare_scope("spchallenge/1001", period="week")
-    scope2 = pr.declare_scope("spchallenge/1001", period="week")       # re-declaring must not re-arm
+    scope2 = pr.declare_scope(
+        "spchallenge/1001", period="week"
+    )  # re-declaring must not re-arm
     frozen = PlayerState.load("/nonexistent", slot="selftest-frozen", mode="frozen")
     refused = frozen.bump_progress(k, 1, cap=1)
     pchecks = [
         ("a fresh store is empty", fresh == 0 and unknown == 0),
         ("one bump scores it", first == 1),
         ("a one-shot stays at its max", capped == 1),
-        ("an uncapped counter grows", growing == 1 and pr.bump_progress("spchallenge/1001/15:999", 1) == 2),
+        (
+            "an uncapped counter grows",
+            growing == 1 and pr.bump_progress("spchallenge/1001/15:999", 1) == 2,
+        ),
         ("a declared scope is recorded once", bool(scope) and scope == scope2),
-        ("frozen refuses", refused == 0 and not frozen.data.get("quest_progress", {}).get("counters")),
-        ("every bump leaves an audit row", len(pr.data["quest_progress"]["audit"]) == 3),
+        (
+            "frozen refuses",
+            refused == 0 and not frozen.data.get("quest_progress", {}).get("counters"),
+        ),
+        (
+            "every bump leaves an audit row",
+            len(pr.data["quest_progress"]["audit"]) == 3,
+        ),
     ]
 
     # --- the DAILY QUEST's day roll (docs/notes/daily_quests.md) --------------------------------------
@@ -5807,22 +6253,38 @@ def _selftest() -> int:
     #   * losing yesterday's progress when the day rolls -- a new period is a NEW KEY, never a wipe;
     #   * letting a claim pay twice, or pay for a quest that is not in today's set.
     dq = PlayerState.load("/nonexistent", slot="selftest-daily")
-    d1, ids1, rolled1 = dq.roll_daily_quests("2026-01-15", ["6000101", "6000201"], ["gifter", "explorer"])
-    _, ids_same_day, rolled2 = dq.roll_daily_quests("2026-01-15", ["6000301"], ["crafter"])  # ignored
+    d1, ids1, rolled1 = dq.roll_daily_quests(
+        "2026-01-15", ["6000101", "6000201"], ["gifter", "explorer"]
+    )
+    _, ids_same_day, rolled2 = dq.roll_daily_quests(
+        "2026-01-15", ["6000301"], ["crafter"]
+    )  # ignored
     frozen_ok = rolled2 is False and ids_same_day == ["6000101", "6000201"]
     dq.bump_progress(dq.daily_progress_key("6000101", "2026-01-15"), 5, cap=5)
     dq.bump_progress(dq.daily_claim_key("6000101", "2026-01-15"), 1, cap=1)
-    d2, ids2, rolled3 = dq.roll_daily_quests("2026-01-16", ["6000102"], ["gifter"])  # a new day: rolls
+    d2, ids2, rolled3 = dq.roll_daily_quests(
+        "2026-01-16", ["6000102"], ["gifter"]
+    )  # a new day: rolls
     dqchecks = [
         ("the first roll of a day happens", rolled1 and ids1 == ["6000101", "6000201"]),
         ("the set is FROZEN for the day", frozen_ok),
-        ("a new day IS a new key, not a wipe",
-         rolled3 and ids2 == ["6000102"] and dq.progress_value("dailyquest/2026-01-15/6000101") == 5
-         and dq.progress_value("claimed/daily/2026-01-15/6000101") == 1
-         and dq.progress_value("dailyquest/2026-01-16/6000102") == 0),
-        ("yesterday's counter cannot be spent on today's quest",
-         dq.progress_value(dq.daily_progress_key("6000102", "2026-01-16")) == 0),
-        ("a claim is idempotent", dq.bump_progress(dq.daily_claim_key("6000101", "2026-01-15"), 1, cap=1) == 1),
+        (
+            "a new day IS a new key, not a wipe",
+            rolled3
+            and ids2 == ["6000102"]
+            and dq.progress_value("dailyquest/2026-01-15/6000101") == 5
+            and dq.progress_value("claimed/daily/2026-01-15/6000101") == 1
+            and dq.progress_value("dailyquest/2026-01-16/6000102") == 0,
+        ),
+        (
+            "yesterday's counter cannot be spent on today's quest",
+            dq.progress_value(dq.daily_progress_key("6000102", "2026-01-16")) == 0,
+        ),
+        (
+            "a claim is idempotent",
+            dq.bump_progress(dq.daily_claim_key("6000101", "2026-01-15"), 1, cap=1)
+            == 1,
+        ),
         ("the reset count is auditable", dq.daily_quest_block()["resets"] == 2),
     ]
     for label, ok in dqchecks:
@@ -5836,23 +6298,32 @@ def _selftest() -> int:
             rc = 1
 
         if not ok:
-            rc = 1                        # accumulates: a later `ok` must not clear an earlier FAIL
+            rc = 1  # accumulates: a later `ok` must not clear an earlier FAIL
     with tempfile.TemporaryDirectory() as td:
         f = os.path.join(td, "s.json")
-        PlayerState.load(f, slot="t").save(f)                       # materialise the base (rank 1)
+        PlayerState.load(f, slot="t").save(f)  # materialise the base (rank 1)
         t = PlayerState.load(f, overlay=["rank.level=80", "orbs.event.point=5"])
-        applied = t.data["rank"]["level"] == 80 and t.data["orbs"]["event"]["point"] == 5
-        t.save(f)                                                   # ordinary autosave
+        applied = (
+            t.data["rank"]["level"] == 80 and t.data["orbs"]["event"]["point"] == 5
+        )
+        t.save(f)  # ordinary autosave
         disk = json.load(open(f))
-        ok_auto = (disk["rank"]["level"] == 1
-                   and disk["orbs"]["event"] == {"point": AUTHORED_ORB_CAP_EVENT, "anchor_utc": None}
-                   and disk["meta"]["overlay"] == [])
+        ok_auto = (
+            disk["rank"]["level"] == 1
+            and disk["orbs"]["event"]
+            == {"point": AUTHORED_ORB_CAP_EVENT, "anchor_utc": None}
+            and disk["meta"]["overlay"] == []
+        )
         k = PlayerState.load(f, overlay=["rank.level=80"])
-        k.save(f, force=True)                                       # --state-save keeps the injection
+        k.save(f, force=True)  # --state-save keeps the injection
         disk2 = json.load(open(f))
-        ok_keep = disk2["rank"]["level"] == 80 and disk2["meta"]["overlay"] == ["rank.level=80"]
-        print(f"overlay: applied-in-memory={applied}  autosave-writes-base={ok_auto}  "
-              f"state-save-keeps={ok_keep}")
+        ok_keep = disk2["rank"]["level"] == 80 and disk2["meta"]["overlay"] == [
+            "rank.level=80"
+        ]
+        print(
+            f"overlay: applied-in-memory={applied}  autosave-writes-base={ok_auto}  "
+            f"state-save-keeps={ok_keep}"
+        )
         if not (applied and ok_auto and ok_keep):
             print("SELFTEST FAIL: overlay persistence contract broken")
             rc = 1
@@ -5863,15 +6334,18 @@ def _selftest() -> int:
         clean = not state_coherence_issues(fresh.data)
         broken = copy.deepcopy(fresh.data)
         broken["party"]["decks"][0]["members"][0]["instance_id"] = "9999999999999"
-        caught = any("non-roster instance" in issue for issue in state_coherence_issues(broken))
+        caught = any(
+            "non-roster instance" in issue for issue in state_coherence_issues(broken)
+        )
         fresh.grant_unit("100000315", granted_rarity=8, instance_id="1000000315")
         post_grant_clean = not state_coherence_issues(fresh.data)
         equip_reply = fresh.apply_to_reply({"LhVz6aD2": [{}]}, reply_id="pB3st6Tg")
         party_reply = fresh.apply_to_reply({"LhVz6aD2": [{}]}, reply_id="TS5Dx9aZ")
-        action_projection = ("5Eb0Rig6" not in equip_reply and
-                             "5Eb0Rig6" in party_reply)
-        print(f"coherence: clean-state={clean} post-grant={post_grant_clean} "
-              f"orphan-deck-member-detected={caught} action-projection={action_projection}")
+        action_projection = "5Eb0Rig6" not in equip_reply and "5Eb0Rig6" in party_reply
+        print(
+            f"coherence: clean-state={clean} post-grant={post_grant_clean} "
+            f"orphan-deck-member-detected={caught} action-projection={action_projection}"
+        )
         if not (clean and post_grant_clean and caught and action_projection):
             print("SELFTEST FAIL: player-state coherence audit broken")
             rc = 1
@@ -5885,28 +6359,50 @@ def _selftest() -> int:
     mstate = PlayerState.load("/nonexistent", slot="selftest")
     got_1110404 = mstate.clear_mission("1110404")
     got_1110703 = mstate.clear_mission("1110703")
-    got_1110403 = mstate.clear_mission("1110403")     # single-id mission: must not regress
-    got_1110303 = mstate.clear_mission("1110303")     # the Dalnakya -> Siren's Tower link
-    got_noop = mstate.clear_mission("2110101")        # dIPkNn61 is empty: records the clear, grants nothing
-    got_200only = mstate.clear_mission("1135307")     # the ONLY grant is type 200: a no-op, never a guess
+    got_1110403 = mstate.clear_mission("1110403")  # single-id mission: must not regress
+    got_1110303 = mstate.clear_mission("1110303")  # the Dalnakya -> Siren's Tower link
+    got_noop = mstate.clear_mission(
+        "2110101"
+    )  # dIPkNn61 is empty: records the clear, grants nothing
+    got_200only = mstate.clear_mission(
+        "1135307"
+    )  # the ONLY grant is type 200: a no-op, never a guess
     s101 = mstate.switches.get("101", set())
     switch_cases = [
-        ("1110404 grants 10007400 (101,14) and skips the type-820 member",
-         got_1110404 == "10007400" and 14 in s101 and "820" not in mstate.switches),
-        ("1110703 grants BOTH members (101,26)+(101,55)",
-         got_1110703 == "10010300,10010004" and 26 in s101 and 55 in s101),
-        ("1110403 single id still granted (101,13)", got_1110403 == "10007300" and 13 in s101),
-        ("1110303 grants the tower's gate 10006300 (101,9)", got_1110303 == "10006300" and 9 in s101),
-        ("a mission opening nothing is None, but its clear is recorded",
-         got_noop is None and "2110101" in mstate.data["progress"]["cleared_missions"]),
-        ("a type-200-only grant is a no-op (no bit, no guess)", got_200only is None and "200" not in mstate.switches),
+        (
+            "1110404 grants 10007400 (101,14) and skips the type-820 member",
+            got_1110404 == "10007400" and 14 in s101 and "820" not in mstate.switches,
+        ),
+        (
+            "1110703 grants BOTH members (101,26)+(101,55)",
+            got_1110703 == "10010300,10010004" and 26 in s101 and 55 in s101,
+        ),
+        (
+            "1110403 single id still granted (101,13)",
+            got_1110403 == "10007300" and 13 in s101,
+        ),
+        (
+            "1110303 grants the tower's gate 10006300 (101,9)",
+            got_1110303 == "10006300" and 9 in s101,
+        ),
+        (
+            "a mission opening nothing is None, but its clear is recorded",
+            got_noop is None
+            and "2110101" in mstate.data["progress"]["cleared_missions"],
+        ),
+        (
+            "a type-200-only grant is a no-op (no bit, no guess)",
+            got_200only is None and "200" not in mstate.switches,
+        ),
     ]
     switch_fail = 0
     for why, ok in switch_cases:
         switch_fail += 0 if ok else 1
         print(f"switches {'ok  ' if ok else 'FAIL'} {why}")
     if switch_fail:
-        print(f"SELFTEST FAIL: mission open-switch grant broken ({switch_fail} case(s))")
+        print(
+            f"SELFTEST FAIL: mission open-switch grant broken ({switch_fail} case(s))"
+        )
         rc = 1
 
     # --- the ESPER a story beat grants, derived from the beat's own switch list (`820<EE>100`). The count is
@@ -5919,6 +6415,8 @@ def _selftest() -> int:
         ("1125204 -> 3 (氷魔の寝所 -> シヴァ)", "1125204", 3),
         ("1125105 -> 6 (守護神 -> ゴーレム)", "1125105", 6),
         ("11315101 -> 12 (水神の座 -> リヴァイアサン)", "11315101", 12),
+        ("1135505 -> 7 (賢者の庵 -> ラムウ, switch 82004100)", "1135505", 7),
+        ("1325105 -> 4 (カーバンクルの森 -> カーバンクル, switch 82007100)", "1325105", 4),
         ("1110403 must be None -- a tower floor that grants no esper", "1110403", None),
         ("1110303 must be None -- the Dalnakya boss", "1110303", None),
         ("1110100 must be None -- the tutorial battle", "1110100", None),
@@ -5934,8 +6432,13 @@ def _selftest() -> int:
         _sw = str(_l.get(MISSION_OPEN_SWITCH) or "")
         for _raw in _sw.split(","):
             _sid = _raw.strip()
-            if len(_sid) == 8 and _sid.startswith("820") and _sid.endswith("100") and _sid[3:5].isdigit() \
-                    and beast_status(str(int(_sid[3:5])), 1) is not None:
+            if (
+                len(_sid) == 8
+                and _sid.startswith("820")
+                and _sid.endswith("100")
+                and _sid[3:5].isdigit()
+                and beast_status(str(int(_sid[3:5])), 1) is not None
+            ):
                 total += 1
                 break
     print(f"esper ok   the corpus still carries exactly 19 esper beats (got {total})")
@@ -5947,14 +6450,22 @@ def _selftest() -> int:
 
     # --- ungranting: the inverse op must leave no deck slot naming an esper the account no longer owns.
     bstate = PlayerState.load("/nonexistent", slot="selftest")
-    bstate.grant_beast(1, rarity=3, level=60, board=BEAST_BOARD_ALL, link_deck=0)   # digest row, as in §3
+    bstate.grant_beast(
+        1, rarity=3, level=60, board=BEAST_BOARD_ALL, link_deck=0
+    )  # digest row, as in §3
     owned_before = bstate.owns_beast(1)
     linked_before = 1 in (bstate.data["beast_decks"].get("0") or [])
     removed = bstate.remove_beast(1)
-    clean_after = not bstate.owns_beast(1) and 1 not in (bstate.data["beast_decks"].get("0") or [])
-    no_orphan = not [i for i in state_coherence_issues(bstate.data) if "beast" in i.lower()]
-    print(f"ungrant: granted-and-linked={owned_before and linked_before} removed={removed} "
-          f"clean={clean_after} no-orphan-deck-slot={no_orphan}")
+    clean_after = not bstate.owns_beast(1) and 1 not in (
+        bstate.data["beast_decks"].get("0") or []
+    )
+    no_orphan = not [
+        i for i in state_coherence_issues(bstate.data) if "beast" in i.lower()
+    ]
+    print(
+        f"ungrant: granted-and-linked={owned_before and linked_before} removed={removed} "
+        f"clean={clean_after} no-orphan-deck-slot={no_orphan}"
+    )
     if not (owned_before and linked_before and removed and clean_after and no_orphan):
         print("SELFTEST FAIL: ungrant_beast left the state incoherent")
         rc = 1

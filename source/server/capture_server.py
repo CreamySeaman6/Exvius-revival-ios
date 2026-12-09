@@ -37,6 +37,7 @@ beside a live server. Granular overrides: `MST_DIR`, `TEXT_DIR`, `ART_ROOT` (new
 `CDN_ROOT`, `CDN_OVERLAY`, `VERSION_TABLE_XML`, `STATE_FILE`, `OUT_REQUESTS`; an explicit env value
 always beats the root-relative path. The single resolver is `server/data_paths.py`.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -52,6 +53,7 @@ import sys
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
 
 # --- the data root, bound BEFORE the server modules load ------------------------------------------
 # `--data` must take effect before the first server import: `player_state`/`ffbe_config`/`ffbe_state`
@@ -74,50 +76,77 @@ if _prescan_data:
 if "--maxroster" in sys.argv[1:]:
     os.environ.setdefault("SERVE_NV_EX", "1")
 
-import data_paths   # the data-root contract (`FFBE_DATA` / `--data`); see its docstring
-
-from player_state import (PlayerState, is_map_event, is_town, mission_row, mission_wave_count, COST_KINDS, cost_numeric_kind, max_level, has_brave_shift,
-                          mission_open_switch, switch_position, unit_stats, level_for_exp,
-                          unit_mst, unit_roots_by_rarity, top_named_unit_rows, UNIT_KEY,
-                          story_unlock_bits, STORY_UNLOCK_SETS,
-                          fixed_beast_presets, BEAST_BOARD_ALL, map_ext_unservable_ignores,
-                          vision_card_mst, item_mst, BAG_ITEM_TYPE)
-import season as season_mod
-
-
-# The wire cipher, in the bottom leaf of the module split. `IV`/`CIPHER` live there because the
-# scheme is a property of the WIRE, not of this server; the rest of the split follows the same rule --
-# a thing moves to the module that owns it, not to the module that happens to use it most.
-import ffbe_crypto   # the MODULE for `backend()` (the report below); the names for the hot path
-from ffbe_crypto import IV, CIPHER, key16, cbc_decrypt, cbc_encrypt
-
-# Every constant, in one table. Imported wholesale on purpose: the module holds no behaviour, so a
-# star import cannot hide a call site -- and see its docstring for the dependency that forced it here.
-from ffbe_config import *
-
-# The runtime state. Imported as a MODULE, not by name, because every name in it except `State` is
-# rebound at runtime -- see ffbe_state's docstring. `State` itself never is, so it is taken by name.
-import ffbe_state as st
-from ffbe_state import (State, _note, load_endpoints, endpoint_for, load_state,
-                        reload_replies_if_changed, reload_season_if_changed,
-                        warn_if_source_is_newer)
-
-# The transform modules, for the few names the HTTP layer itself uses. Most of what is left below is
-# the request's I/O -- decrypt, dispatch, record, encrypt -- so it needs almost none of them; the two it
-# does need are `mission_id_from` (per-mission reply selection) and `reply_pipeline` (the chain).
-from ffbe_battle import mission_id_from, per_unit_exp
-from ffbe_gacha import banner_art_index, area_art_index
-from ffbe_pipeline import reply_pipeline, _PIPELINE_PROBLEMS
+import random
 
 # The derived-content path (APP-33): `assemble` reads the tracked index under `server/content/battle/`
 # (or its per-area cache under `out/battle_cache/`) for a mission with no authored `@`-key. The module
 # owns the chain so this server and the authoring CLI share ONE implementation; it imports nothing from
 # the server, and `BATTLE_DERIVE=off` makes it a no-op.
 import battle_content
-from offline_menu import STATE_LOCK, status as offline_status, new_game as offline_new_game, convert_test, convert_test_undo
+import data_paths   # the data-root contract (`FFBE_DATA` / `--data`); see its docstring
+import debug_grant
 
+# The wire cipher, in the bottom leaf of the module split. `IV`/`CIPHER` live there because the
+# scheme is a property of the WIRE, not of this server; the rest of the split follows the same rule --
+# a thing moves to the module that owns it, not to the module that happens to use it most.
+import ffbe_crypto   # the MODULE for `backend()` (the report below); the names for the hot path
 
-import random
+# The runtime state. Imported as a MODULE, not by name, because every name in it except `State` is
+# rebound at runtime -- see ffbe_state's docstring. `State` itself never is, so it is taken by name.
+import ffbe_state as st
+import season as season_mod
+
+# The transform modules, for the few names the HTTP layer itself uses. Most of what is left below is
+# the request's I/O -- decrypt, dispatch, record, encrypt -- so it needs almost none of them; the two it
+# does need are `mission_id_from` (per-mission reply selection) and `reply_pipeline` (the chain).
+from ffbe_battle import mission_id_from, per_unit_exp
+
+# Every constant, in one table. Imported wholesale on purpose: the module holds no behaviour, so a
+# star import cannot hide a call site -- and see its docstring for the dependency that forced it here.
+from ffbe_config import *
+from ffbe_crypto import CIPHER, IV, cbc_decrypt, cbc_encrypt, key16
+from ffbe_gacha import area_art_index, banner_art_index
+from ffbe_pipeline import _PIPELINE_PROBLEMS, reply_pipeline
+from ffbe_state import (
+    State,
+    _note,
+    endpoint_for,
+    load_endpoints,
+    load_state,
+    reload_replies_if_changed,
+    reload_season_if_changed,
+    warn_if_source_is_newer,
+)
+from offline_menu import STATE_LOCK, convert_test, convert_test_undo
+from offline_menu import new_game as offline_new_game
+from offline_menu import status as offline_status
+from player_state import (
+    BAG_ITEM_TYPE,
+    BEAST_BOARD_ALL,
+    COST_KINDS,
+    STORY_UNLOCK_SETS,
+    UNIT_KEY,
+    PlayerState,
+    cost_numeric_kind,
+    fixed_beast_presets,
+    has_brave_shift,
+    is_map_event,
+    is_town,
+    item_mst,
+    level_for_exp,
+    map_ext_unservable_ignores,
+    max_level,
+    mission_open_switch,
+    mission_row,
+    mission_wave_count,
+    story_unlock_bits,
+    switch_position,
+    top_named_unit_rows,
+    unit_mst,
+    unit_roots_by_rarity,
+    unit_stats,
+    vision_card_mst,
+)
 
 # The chain's registry is validated FATAL at import -- but that check now lives in `ffbe_pipeline`, next to
 # the table it validates, and importing the module runs it. This block only reports the result, so the
@@ -455,13 +484,62 @@ class Handler(BaseHTTPRequestHandler):
     # the CDN handler was first added above (it was dead code, and a CDN fetch was logged as an action call).
     def do_POST(self):
         with STATE_LOCK:
-            if self.path == '/__exvius/new-game':
+            if self.path == "/__exvius/new-game":
                 return self._offline_menu(reset=True)
-            if self.path == '/__exvius/convert-test':
+            if self.path == "/__exvius/convert-test":
                 return self._offline_menu(reset=True, action=convert_test)
-            if self.path == '/__exvius/convert-test-undo':
-                return self._offline_menu(reset=True, action=lambda state, path: convert_test_undo(state, path, st.STATE_SLOT))
-            if '/actionSymbol/' in self.path:
+            if self.path == "/__exvius/convert-test-undo":
+                return self._offline_menu(
+                    reset=True,
+                    action=lambda state, path: convert_test_undo(
+                        state, path, st.STATE_SLOT
+                    ),
+                )
+            if self.path == "/__exvius/grant-items":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_items(
+                        state, path, body.get("items")
+                    )
+                )
+            if self.path == "/__exvius/grant-tickets":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_tickets(
+                        state, path, body.get("group_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/grant-gil":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_gil(
+                        state, path, body.get("amount")
+                    )
+                )
+            if self.path == "/__exvius/grant-units":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_units(
+                        state, path, body.get("master_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/grant-vision-card":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_vision_card(
+                        state,
+                        path,
+                        body.get("vc_id"),
+                        body.get("count", 1),
+                        body.get("level", 1),
+                    )
+                )
+            if self.path == "/__exvius/grant-series-points":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.grant_series_points(
+                        state, path, body.get("door_id"), body.get("count", 1)
+                    )
+                )
+            if self.path == "/__exvius/flush-mail":
+                return self._debug_action(
+                    lambda state, path, body: debug_grant.flush_mail(state, path)
+                )
+            if "/actionSymbol/" in self.path:
                 self._handle()
             else:
                 # Original web pages post device parameters when opening.
@@ -498,6 +576,31 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _debug_action(self, action):
+        """Local-access-only ops that take a JSON body and mutate the save in place (debug_grant.py):
+        grant-items / grant-tickets / flush-mail. Same confirmation shape as `_offline_menu(reset=True)`,
+        but the body carries the op's own arguments instead of `{"confirm": true}`."""
+        code = 200
+        try:
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                raise PermissionError("Local access only.")
+            length = int(self.headers.get("Content-Length", "0"))
+            if length > 8192 or self.headers.get_content_type() != "application/json":
+                raise ValueError("Expected a small JSON body.")
+            body = json.loads(self.rfile.read(length)) if length else {}
+            if not isinstance(body, dict) or body.get("confirm") is not True:
+                raise ValueError('This action requires {"confirm": true} in the body.')
+            result = action(State, st.STATE_FILE, body)
+        except (ValueError, OSError, PermissionError) as exc:
+            code, result = 400, {"error": str(exc)}
+        data = json.dumps(result).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
@@ -540,79 +643,135 @@ class Handler(BaseHTTPRequestHandler):
         # this POST's body now, even for pages that ignore it. Before 2026-11-07 the first Drop Rates tap's
         # fields were reused for the next tap on the same connection (both showed banner 800140), and the
         # unread body broke the request after that.
-        self.__dict__.pop('_form', None)
-        if self.command == 'POST':
-            self._form_field('')
-        if self.command == 'POST' or path.endswith(('.php', '.html', '/')):
+        self.__dict__.pop("_form", None)
+        if self.command == "POST":
+            self._form_field("")
+        if self.command == "POST" or path.endswith((".php", ".html", "/")):
             # Every web page the phone opens (not game files): the Drop Rates tap left no trace when it went to
             # an address nothing here answered (2026-11-07), so log the host and path of each one.
-            print(f"WEB-PAGE {self.command} {self.headers.get('Host')!r} {self.path[:300]!r}", flush=True)
-        raid_page = re.fullmatch(r'/exvius/raid-rewards/(\d+)\.html', path)
-        rates_page = re.fullmatch(r'/exvius/gacha-rates/(\d+)\.html', path)
-        if rates_page is None and path.endswith('/statics/probability/sg_summons_list.php'):
+            # The form fields too (names, values cut to 24 characters), 2026-11-22: whether a page request says
+            # which raid it is for (Rewards pages showed the wrong raid's page).
+            form = {
+                key: [str(v)[:24] for v in values][:3]
+                for key, values in (getattr(self, "_form", None) or {}).items()
+            }
+            print(
+                f"WEB-PAGE {self.command} {self.headers.get('Host')!r} {self.path[:300]!r} form={form}",
+                flush=True,
+            )
+        raid_page = re.fullmatch(r"/exvius/raid-rewards/(\d+|current)\.html", path)
+        rates_page = re.fullmatch(r"/exvius/gacha-rates/(\d+)\.html", path)
+        if rates_page is None and path.endswith(
+            "/statics/probability/sg_summons_list.php"
+        ):
             # The stock iPhone app's Drop Rates button: F_URL_MST GACHA_RATE_URL, with the banner posted as
             # `gacha_id` (sgGachaDropRateWebScene::setParameter). Same page as the Android hook's URL.
-            rates_page = re.fullmatch(r'(\d+)', self._form_field('gacha_id') or '') or re.fullmatch(r'()', '')
-            print(f"DROP-RATES {self.command} query={self.path.partition('?')[2]!r} "
-                  f"type={self.headers.get('Content-Type')!r} length={self.headers.get('Content-Length')!r} "
-                  f"fields={sorted(getattr(self, '_form', {}))} -> "
-                  f"{'banner ' + rates_page.group(1) if rates_page.group(1) else 'no banner named: summon list'}",
-                  flush=True)
-        parade_page = path == '/exvius/parade-rewards.html'
-        equip_page = path == '/exvius/equipment-enhancement.html'
-        notice_page = re.fullmatch(r'/exvius/notices/(\d+)\.html', path)
-        notice_art = re.fullmatch(r'/exvius/notice-art/unit/(\d+)\.png', path)
+            rates_page = re.fullmatch(
+                r"(\d+)", self._form_field("gacha_id") or ""
+            ) or re.fullmatch(r"()", "")
+            print(
+                f"DROP-RATES {self.command} query={self.path.partition('?')[2]!r} "
+                f"type={self.headers.get('Content-Type')!r} length={self.headers.get('Content-Length')!r} "
+                f"fields={sorted(getattr(self, '_form', {}))} -> "
+                f"{'banner ' + rates_page.group(1) if rates_page.group(1) else 'no banner named: summon list'}",
+                flush=True,
+            )
+        parade_page = path == "/exvius/parade-rewards.html" or __import__("tfa_gate").is_parade_rewards_url(
+            path, self.path.partition("?")[2]
+        )
+        parade_howto = __import__("tfa_gate").is_parade_howto_url(path)
+        equip_page = path == "/exvius/equipment-enhancement.html"
+        notice_page = re.fullmatch(r"/exvius/notices/(\d+)\.html", path)
+        notice_art = re.fullmatch(r"/exvius/notice-art/unit/(\d+)\.png", path)
         if notice_art:
             # The unit's picture from the game's own unit packs (unit_art.py), not the wiki.
             from unit_art import picture
+
             image = picture(notice_art.group(1))
             if image is None:
-                self.send_error(404, 'No picture for this unit')
+                self.send_error(404, "No picture for this unit")
                 return
             self.send_response(200)
-            self.send_header('Content-Type', 'image/png')
-            self.send_header('Cache-Control', 'max-age=604800')
-            self.send_header('Content-Length', str(len(image)))
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "max-age=604800")
+            self.send_header("Content-Length", str(len(image)))
             self.end_headers()
-            if self.command != 'HEAD':
+            if self.command != "HEAD":
                 self.wfile.write(image)
             return
-        clash_page = path in ('/exvius/clash-rewards.html', '/exvius/clash-ranking.html')
-        if raid_page or rates_page or parade_page or clash_page or equip_page or notice_page:
+        clash_page = path in (
+            "/exvius/clash-rewards.html",
+            "/exvius/clash-ranking.html",
+        ) or __import__("tfa_gate").is_clash_rewards_url(path, self.path.partition("?")[2])
+        if (
+            raid_page
+            or rates_page
+            or parade_page
+            or parade_howto
+            or clash_page
+            or equip_page
+            or notice_page
+        ):
             with STATE_LOCK:
                 if notice_page:
                     from replay_notices import page as notice_html
+
                     html = notice_html(notice_page.group(1))
                 elif raid_page:
                     from exvius_raid_progress import personal_rewards_page
-                    html = personal_rewards_page(State.player, raid_page.group(1))
+
+                    from exvius_raid_progress import current_raid_id
+
+                    which = raid_page.group(1)
+                    if which == "current":
+                        which = current_raid_id(State.player)
+                    html = personal_rewards_page(State.player, which) if which else None
                 elif equip_page:
                     from exvius_actions_modes import equip_grow_notice_page
+
                     html = equip_grow_notice_page()
+                elif parade_howto:
+                    from exvius_actions_modes import parade_howto_page
+
+                    html = parade_howto_page(State.player)
                 elif parade_page:
                     from exvius_actions_modes import parade_rewards_page
+
                     html = parade_rewards_page(State.player)
                 elif clash_page:
-                    from urllib.parse import urlsplit, parse_qs
-                    from exvius_fortuna import rewards_page, claim_selected
-                    token = parse_qs(urlsplit(self.path).query).get('claim', [''])[0]
-                    if token and self.command != 'HEAD' and claim_selected(State.player, token):
+                    from urllib.parse import parse_qs, urlsplit
+
+                    from exvius_fortuna import claim_selected, rewards_page
+
+                    token = parse_qs(urlsplit(self.path).query).get("claim", [""])[0]
+                    if (
+                        token
+                        and self.command != "HEAD"
+                        and claim_selected(State.player, token)
+                    ):
                         st.save_state()
-                    html = rewards_page(State.player, path.endswith('clash-ranking.html'))
+                    html = rewards_page(
+                        State.player, path.endswith("clash-ranking.html")
+                    )
                 else:
-                    from gacha_rates import page, index_page
+                    from gacha_rates import index_page, page
+
                     # No banner named (the request lost its posted gacha_id): this week's summons, each linked.
-                    html = page(rates_page.group(1)) if rates_page.group(1) else index_page()
+                    html = (
+                        page(rates_page.group(1))
+                        if rates_page.group(1)
+                        else index_page()
+                    )
             if html is None:
-                self.send_error(404, 'Local content unavailable')
+                self.send_error(404, "Local content unavailable")
                 return
-            data = html.encode('utf-8')
+            data = html.encode("utf-8")
             self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8')
-            self.send_header('Cache-Control', 'no-store')
-            self.send_header('Content-Length', str(len(data)))
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            if self.command != 'HEAD':
+            if self.command != "HEAD":
                 self.wfile.write(data)
             return
         # The client's fetch path mirrors its own on-disk layout under `files/`:
@@ -621,34 +780,47 @@ class Handler(BaseHTTPRequestHandler):
         #   /en/sd/area/Ver<N>_x.cpk           -> files/en/sd/area/...
         # So serve the whole `files/` tree rather than a single subdirectory, and keep the
         # same-token fallback for the version-prefixed MST names only.
-        rel = urllib.parse.unquote(path.lstrip("/"))     # the client percent-encodes spaces etc. in art names
+        rel = urllib.parse.unquote(
+            path.lstrip("/")
+        )  # the client percent-encodes spaces etc. in art names
         # P_GS_BANNER_PATH puts banner art under `/banner/`, while the files themselves sit at the root of
         # the client's own tree. The Android build strips this prefix in LocalGameBridge.localFile; a stock
         # client (the iPhone app) sends it over the network, so strip it here too.
         if rel.startswith("banner/"):
-            rel = rel[len("banner/"):].lstrip("/")
+            rel = rel[len("banner/") :].lstrip("/")
         # Historical replay home banners: HomeBanner_<id>.png is that week's event art (replay_notices.py).
-        replay_banner = re.fullmatch(r"en/sd/static_banner/marquee/HomeBanner_(\d+)\.png", rel)
+        replay_banner = re.fullmatch(
+            r"en/sd/static_banner/marquee/HomeBanner_(\d+)\.png", rel
+        )
         if replay_banner:
             from replay_notices import marquee_file
+
             rel = marquee_file(replay_banner.group(1)) or rel
         # Summon detail art asked for under its padded name (banner_fit.fit_name): serve the real file, padded.
         # Under its `-full1` name (friend summons' screen has a 640x392 frame): fitted to that frame instead.
         import art_pack
         import banner_fit
+
         # The summon art pack holds list and detail images under the exact names the phone asks for, already
         # cut or fitted (art_pack.py): sent as they are, before anything is looked up or made.
         packed = art_pack.literal(rel)
         fit_plain = banner_fit.is_plain(rel)
-        fit_strip = banner_fit.is_strip(rel)       # a list image asked for as `x-strip1.png`: the strip cut from x
+        fit_strip = banner_fit.is_strip(
+            rel
+        )  # a list image asked for as `x-strip1.png`: the strip cut from x
         rel = banner_fit.real_rel(rel)
         # EXVIUS_TABLE_VERSION_OFFSET advertises every table at <real version + offset> (see
         # ffbe_battle.serve_version_table); the client then asks for that inflated name. Map it back.
         from ffbe_battle import table_version_offset
+
         offset = table_version_offset()
         inflated = re.search(r"(^|/)Ver(\d+)_([^/]+)$", rel) if offset else None
         if inflated and int(inflated.group(2)) >= offset:
-            rel = rel[:inflated.start(2)] + str(int(inflated.group(2)) - offset) + rel[inflated.end(2):]
+            rel = (
+                rel[: inflated.start(2)]
+                + str(int(inflated.group(2)) - offset)
+                + rel[inflated.end(2) :]
+            )
         data = None
         how = None
         if packed:
@@ -657,6 +829,7 @@ class Handler(BaseHTTPRequestHandler):
         # Tables the iPhone server serves patched: the resource table (the battle's packs moved into the first
         # download) and the two resource version tables (new sound file versions). See ios_tables.py.
         import ios_tables
+
         if ios_tables.wants(rel):
             data, how = ios_tables.serve(rel, State.cdn_overlay, State.cdn_root)
         # --- authored web content -------------------------------------------------
@@ -664,7 +837,7 @@ class Handler(BaseHTTPRequestHandler):
         # `GET //en/content/userpolicysin/index_a.html`. Those pages are NOT in the shipped tree (the real
         # client downloaded them from a CDN that no longer exists), so we serve an authored stand-in.
         # AUTHORED content, not recovered data -- COVERAGE_LEDGER.md §5.
-        if rel.endswith(".html") and re.search(r'(^|/)content/userpolicys?in/', rel):
+        if rel.endswith(".html") and re.search(r"(^|/)content/userpolicys?in/", rel):
             page = os.path.join(HERE, "webcontent", "userpolicy.html")
             if os.path.isfile(page):
                 data, how = open(page, "rb").read(), "authored html stand-in"
@@ -681,7 +854,9 @@ class Handler(BaseHTTPRequestHandler):
                 with open(exact, "rb") as content:
                     data = content.read()
                 how = "exact"
-            elif rel.startswith("en/sd/static_banner/marquee/") and os.path.isfile(marquee):
+            elif rel.startswith("en/sd/static_banner/marquee/") and os.path.isfile(
+                marquee
+            ):
                 # Home marquee art lives in `homeMarquee/` (the mapping LocalGameBridge.localFile also uses).
                 with open(marquee, "rb") as content:
                     data = content.read()
@@ -692,7 +867,9 @@ class Handler(BaseHTTPRequestHandler):
                 m = re.search(r"Ver\d+_([^/]+)\.dat$", rel)
                 if m:
                     sub = os.path.dirname(rel)
-                    hits = sorted(glob.glob(os.path.join(root, sub, f"Ver*_{m.group(1)}.dat")))
+                    hits = sorted(
+                        glob.glob(os.path.join(root, sub, f"Ver*_{m.group(1)}.dat"))
+                    )
                     if len(hits) == 1:
                         data = open(hits[0], "rb").read()
                         how = "token-match " + os.path.basename(hits[0])
@@ -706,11 +883,23 @@ class Handler(BaseHTTPRequestHandler):
         if data is None and overlay and "/ios/" in "/" + rel and ".." not in rel:
             m = re.search(r"Ver\d+_([^/]+)$", rel)
             if m:
-                hits = glob.glob(os.path.join(overlay, os.path.dirname(rel), f"Ver*_{glob.escape(m.group(1))}"))
-                best = max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)),
-                           default=None)
+                hits = glob.glob(
+                    os.path.join(
+                        overlay, os.path.dirname(rel), f"Ver*_{glob.escape(m.group(1))}"
+                    )
+                )
+                best = max(
+                    hits,
+                    key=lambda p: int(
+                        re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
+                    ),
+                    default=None,
+                )
                 if best:
-                    data, how = open(best, "rb").read(), "overlay iOS file " + os.path.basename(best)
+                    data, how = (
+                        open(best, "rb").read(),
+                        "overlay iOS file " + os.path.basename(best),
+                    )
         if data is None and root and "/ios/" in "/" + rel and ".." not in rel:
             twin = ("/" + rel).replace("/ios/", "/android/", 1).lstrip("/")
             exact = os.path.join(root, twin)
@@ -719,15 +908,30 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 m = re.search(r"Ver\d+_([^/]+)$", twin)
                 if m:
-                    hits = glob.glob(os.path.join(root, os.path.dirname(twin), f"Ver*_{glob.escape(m.group(1))}"))
-                    best = max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)),
-                               default=None)
+                    hits = glob.glob(
+                        os.path.join(
+                            root,
+                            os.path.dirname(twin),
+                            f"Ver*_{glob.escape(m.group(1))}",
+                        )
+                    )
+                    best = max(
+                        hits,
+                        key=lambda p: int(
+                            re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
+                        ),
+                        default=None,
+                    )
                     if best:
-                        data, how = open(best, "rb").read(), "android twin " + os.path.basename(best)
+                        data, how = (
+                            open(best, "rb").read(),
+                            "android twin " + os.path.basename(best),
+                        )
             # The iPhone plays the Android banks as noise. Remove their HCA cipher and re-flag HCA-MX waveforms as
             # plain HCA (EXVIUS_IOS_HCA_PLAIN, EXVIUS_IOS_HCA). See sound_compat.py.
             if data is not None and rel.endswith((".acb", ".awb")):
                 import sound_compat
+
                 data, note = sound_compat.apply_ios(data)
                 if note:
                     how += ", " + note
@@ -736,10 +940,18 @@ class Handler(BaseHTTPRequestHandler):
         # AREA art request (the gate/list tile art family, e.g. the spd_bn_list_* files under
         # area/Ver<N>_*/) never reached it and 404ed, leaving a tile that drew its frame with nothing in it
         # (operator report 2026-10-12). Both families are indexed; the verdict line says which answered.
-        if data is None and rel and ".." not in rel \
-                and os.path.splitext(rel)[1].lower() in (".png", ".jpg", ".jpeg") \
-                and ("banner" in rel.lower() or "area" in rel.lower()):
-            hit = banner_art_index().get(os.path.basename(rel)) if "banner" in rel.lower() else None
+        if (
+            data is None
+            and rel
+            and ".." not in rel
+            and os.path.splitext(rel)[1].lower() in (".png", ".jpg", ".jpeg")
+            and ("banner" in rel.lower() or "area" in rel.lower())
+        ):
+            hit = (
+                banner_art_index().get(os.path.basename(rel))
+                if "banner" in rel.lower()
+                else None
+            )
             how_art = "banner-art basename"
             if hit is None:
                 hit = area_art_index().get(os.path.basename(rel))
@@ -751,6 +963,7 @@ class Handler(BaseHTTPRequestHandler):
         # and sent the game to the title asking to re-download all data. Answer with a drawn stand-in instead.
         if data is None and rel and ".." not in rel:
             import summon_art
+
             drawn = summon_art.fallback(rel)
             if drawn:
                 data, how = drawn
@@ -758,8 +971,12 @@ class Handler(BaseHTTPRequestHandler):
         # base64 decoder skips the CR, but the iPhone client's does not, and reports LOAD_ERROR_DECODE_FAILED
         # (F_ABILITY_EXPLAIN_MST Ver404, F_LOCALIZED_TEXT_MST Ver710, from its own uploaded log, 2026-11-05).
         # The shipped tables use LF; serve every table that way when EXVIUS_TABLE_LF=1.
-        if (data is not None and os.environ.get("EXVIUS_TABLE_LF") == "1" and rel.endswith(".dat")
-                and b"\r\n" in data):
+        if (
+            data is not None
+            and os.environ.get("EXVIUS_TABLE_LF") == "1"
+            and rel.endswith(".dat")
+            and b"\r\n" in data
+        ):
             data = data.replace(b"\r\n", b"\n")
             how = f"{how}, CRLF->LF"
         if data is not None and rel and not packed:
@@ -770,13 +987,23 @@ class Handler(BaseHTTPRequestHandler):
             if fit_note:
                 how = f"{how}, {fit_note}"
         n = len(data) if data is not None else 0
-        verdict = f"200 {n} B ({how})" if data is not None else f"404 ({how or 'not in the CDN root'})"
-        print(f"CDN  {self.command} {self.path}  host={self.headers.get('Host')}  "
-              f"ua={self.headers.get('User-Agent')}  -> {verdict}", flush=True)
+        verdict = (
+            f"200 {n} B ({how})"
+            if data is not None
+            else f"404 ({how or 'not in the CDN root'})"
+        )
+        print(
+            f"CDN  {self.command} {self.path}  host={self.headers.get('Host')}  "
+            f"ua={self.headers.get('User-Agent')}  -> {verdict}",
+            flush=True,
+        )
         if "w5JFGPh3" in self.path:
             # The Convert screens' table (F_SACRIFICE_MST). One line per request, whatever version it names and
             # whatever we answer, so a phone test settles whether the phone asks for it (2026-11-12).
-            print(f"CONVERT-TABLE request {self.command} {self.path} -> {verdict}", flush=True)
+            print(
+                f"CONVERT-TABLE request {self.command} {self.path} -> {verdict}",
+                flush=True,
+            )
         try:
             if data is None:
                 self.send_response(404)

@@ -24343,6 +24343,121 @@
    "notes": "Featured summon: 500 Lapis single, 5000 Lapis 11 summon with one 5★/NV guaranteed (NV-era rates, as the wiki-sourced featured banners). An 11 summon gave a Summon Coin and an NV Exchange Ticket for the unit's exchange shop on Global. GUESSED: until (no Global news archived after 2023-11-23; 3 weeks, the usual 2023 run). GUESSED: banner set (featured + NV Premium Step-Up + Treasure) follows the 2023 pattern; names follow Global's style."
   },
   {
+   "id": "9700225",
+   "type": "normal",
+   "name": "Blade Breaker Esther Featured Summon",
+   "historical_name": "Blade Breaker Esther Featured Summon",
+   "detail_id": "97002251",
+   "exe_type": "primary",
+   "gacha_layout": 2,
+   "schedule": {
+    "disp_order": 1,
+    "banner_type": 0,
+    "window": {
+     "from": "2026-01-01 00:00:00",
+     "to": "2030-12-31 23:59:59"
+    }
+   },
+   "kind": "featured",
+   "source": "global-late-rebuild",
+   "provenance": "local",
+   "tab": "limited",
+   "release": "2024-08-22",
+   "community": {
+    "release": "2024-08-22",
+    "until": "2024-09-11",
+    "limited": true,
+    "unit_ids": [
+     "401016707"
+    ]
+   },
+   "campaign_identity": "late:2024-08-22:9700225",
+   "name_override": true,
+   "pool_rule": {
+    "released_by": "2024-08-22",
+    "exclude": [
+     "limited",
+     "collab"
+    ]
+   },
+   "art": {
+    "banner": "late-9700225-main.png",
+    "detail_banner": "late-9700225-detail.png",
+    "detail_extra": [],
+    "anime_file": "gacha_animation",
+    "anime_name": "gacha_moogle_rare/anime",
+    "img_btn": "gacha_btn_r",
+    "urls": {
+     "late-9700225-main.png": "",
+     "late-9700225-detail.png": ""
+    }
+   },
+   "cost": {
+    "kind": "lapis",
+    "amount": 500
+   },
+   "draws": 1,
+   "secondary_offer": {
+    "cost": {
+     "kind": "lapis",
+     "amount": 5000
+    },
+    "draws": 11,
+    "exe_count": 1,
+    "img_btn": "gacha_btns_gold_11",
+    "guarantee": {
+     "rarity": 5,
+     "pool": {
+      "tiers": [
+       {
+        "rarity": 7,
+        "rate": 0.03,
+        "featured": [
+         "401016707"
+        ],
+        "featured_share": 0.3333333333333333
+       },
+       {
+        "rarity": 5,
+        "rate": 0.12
+       }
+      ]
+     }
+    }
+   },
+   "pool": {
+    "tiers": [
+     {
+      "rarity": 7,
+      "rate": 0.03,
+      "featured": [
+       "401016707"
+      ],
+      "featured_share": 0.3333333333333333
+     },
+     {
+      "rarity": 5,
+      "rate": 0.12
+     },
+     {
+      "rarity": 4,
+      "rate": 0.425
+     },
+     {
+      "rarity": 3,
+      "rate": 0.425
+     }
+    ]
+   },
+   "sources": [
+    {
+     "url": "https://exvius.fandom.com/wiki/Blade_Breaker_Esther",
+     "note": "Unit page: Rare Summon, not limited; no Global Update History line, so the late rebuild skipped her"
+    }
+   ],
+   "notes": "LOCAL ADDITION 2026-11-28: no Global banner for Blade Breaker Esther was recovered; this copies the Imperial Shield Wilhelm Featured Summon (9700216) with her as the featured unit. Release is replay's unit date 2024-08-22. GUESSED: until (3 weeks). Art: titled stand-in (no Global art)."
+  },
+  {
    "id": "9700217",
    "type": "step",
    "name": "Imperial Shield Wilhelm NV Premium Step-Up Summon",
@@ -25193,6 +25308,118 @@
     }
    ],
    "notes": "Global client text: \"Summon 11 and get at least two 5★ or higher units, kupo!\" GUESSED: Global sold it for real money; stand-in 3000 Lapis, once per player; printed bonuses unknown. GUESSED: until (no Global news archived after 2023-11-23; notices for the Aug 2024 banners were updated 8/29, so they are run to 9/4 like A.K.Lasswell). GUESSED: banner set (featured + NV Premium Step-Up + Treasure) follows the 2023 pattern; names follow Global's style."
+  },
+  {
+   "id": "9700226",
+   "type": "normal",
+   "name": "SeeD Elite Squall Featured Summon",
+   "historical_name": "SeeD Elite Squall Featured Summon",
+   "detail_id": "97002261",
+   "exe_type": "primary",
+   "gacha_layout": 2,
+   "schedule": {
+    "disp_order": 1,
+    "banner_type": 0,
+    "window": {
+     "from": "2026-01-01 00:00:00",
+     "to": "2030-12-31 23:59:59"
+    }
+   },
+   "kind": "featured",
+   "source": "global-late-rebuild",
+   "provenance": "local (fork unit, fork_units.py; art from the fork data r36)",
+   "fork_unit": true,
+   "tab": "limited",
+   "release": "2024-11-30",
+   "community": {
+    "release": "2024-11-30",
+    "until": "2024-12-20",
+    "limited": true,
+    "unit_ids": [
+     "810001007"
+    ]
+   },
+   "campaign_identity": "late:2024-11-30:9700226",
+   "name_override": true,
+   "pool_rule": {
+    "released_by": "2024-11-30",
+    "exclude": [
+     "limited",
+     "collab"
+    ]
+   },
+   "art": {
+    "banner": "ffbe-20241130-ffviii-squall-pickup-english.png",
+    "detail_banner": "ffbe-20241130-ffviii-squall-pickup-english.png",
+    "detail_extra": [],
+    "anime_file": "gacha_animation",
+    "anime_name": "gacha_moogle_rare/anime",
+    "img_btn": "gacha_btn_r"
+   },
+   "cost": {
+    "kind": "lapis",
+    "amount": 500
+   },
+   "draws": 1,
+   "secondary_offer": {
+    "cost": {
+     "kind": "lapis",
+     "amount": 5000
+    },
+    "draws": 11,
+    "exe_count": 1,
+    "img_btn": "gacha_btns_gold_11",
+    "guarantee": {
+     "rarity": 5,
+     "pool": {
+      "tiers": [
+       {
+        "rarity": 7,
+        "rate": 0.03,
+        "featured": [
+         "810001007"
+        ],
+        "featured_share": 0.3333333333333333
+       },
+       {
+        "rarity": 5,
+        "rate": 0.12
+       }
+      ]
+     }
+    }
+   },
+   "pool": {
+    "tiers": [
+     {
+      "rarity": 7,
+      "rate": 0.03,
+      "featured": [
+       "810001007"
+      ],
+      "featured_share": 0.3333333333333333
+     },
+     {
+      "rarity": 5,
+      "rate": 0.12
+     },
+     {
+      "rarity": 4,
+      "rate": 0.425
+     },
+     {
+      "rarity": 3,
+      "rate": 0.425
+     }
+    ]
+   },
+   "sources": [
+    {
+     "url": "https://exvius.fandom.com/wiki/Blade_Breaker_Esther",
+     "note": "Unit page: Rare Summon, not limited; no Global Update History line, so the late rebuild skipped her"
+    }
+   ],
+   "notes": "LOCAL ADDITION 2026-11-28: no Global banner for SeeD Elite Squall was recovered; this copies the Imperial Shield Wilhelm Featured Summon (9700216) with her as the featured unit. Release is replay's unit date 2024-11-30. GUESSED: until (3 weeks). Art: titled stand-in (no Global art)."
   }
  ],
  "existing": {
@@ -26453,6 +26680,20 @@
     "9700217",
     "9700218"
    ]
+  },
+  "401016707": {
+   "name": "Blade Breaker Esther",
+   "global": "2024-08-22",
+   "banners": [
+    "9700225"
+   ]
+  },
+  "810001007": {
+   "name": "SeeD Elite Squall",
+   "global": "2024-11-30",
+   "banners": [
+    "9700226"
+   ]
   }
  },
  "stand_in_art": [
@@ -26664,6 +26905,7 @@
   "9700221",
   "9700222",
   "9700223",
-  "9700224"
+  "9700224",
+  "9700225"
  ]
 }

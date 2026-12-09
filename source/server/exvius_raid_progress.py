@@ -155,6 +155,11 @@ def observe_personal_raid(player, mission_id, spec):
     event = personal_event(mission_id=mission_id)
     if event is None:
         return
+    # The raid being played: its Rewards banner is the one published to the phone (ffbe_player.serve_event_gate).
+    progress = player.data.setdefault('exvius_raid_progress', {})
+    if progress.get('last_event') != event['event_id']:
+        progress['last_event'] = event['event_id']
+        player.dirty = True
     parts = spec.get('bV34YIJQ', [])
     groups = spec.get('Bi6hVv34', [])
     profiles = {row['xqartN26']: row for row in parts}
@@ -263,6 +268,19 @@ def personal_menu_groups(player, event):
     }
 
 
+def current_raid_id(player):
+    """The raid the shared Rewards page is for: the last raid menu opened or raid played, else the one with the
+    most points. None when there is none."""
+    progress = (player.data.get('exvius_raid_progress') or {}) if player is not None else {}
+    last = progress.get('last_event')
+    if last:
+        return str(last)
+    points = progress.get('personal_events') or {}
+    if points:
+        return max(points, key=lambda k: int((points[k] or {}).get('points', 0) or 0))
+    return None
+
+
 def personal_raid_menu(spec, request):
     from ffbe_state import State
     rows = request.get('3uy7DzGB', [])
@@ -271,6 +289,12 @@ def personal_raid_menu(spec, request):
         return spec
     out = dict(spec)
     out.update(personal_menu_groups(State.player, event))
+    # The raid on screen: the shared Rewards page (/exvius/raid-rewards/current.html) shows this one. The menu
+    # polls about once a minute while the quest list is open and names the raid's dungeon. 2026-11-22.
+    progress = State.player.data.setdefault('exvius_raid_progress', {})
+    if progress.get('last_event') != event['event_id'] and State.player.mode != 'frozen':
+        progress['last_event'] = event['event_id']
+        State.player.dirty = True
     return out
 
 
@@ -384,6 +408,47 @@ th{background:#194875;color:#ffe398}td:first-child{white-space:nowrap}.delivered
 small{display:block;color:#a9e9cb;margin-top:5px}</style></head><body><h1>''' +
         escape(event['name']) + '</h1><p>Personal points: <strong>' + format(points, ',') +
         '</strong><br>Solo raid level: <strong>' + str(level) +
-        '</strong></p><p>Milestone rewards are delivered to your mailbox.</p>' +
-        '<table><thead><tr><th>Points</th><th>Reward</th></tr></thead><tbody>' + rows +
-        '</tbody></table></body></html>')
+        '</strong></p>' + (
+            '<p>Milestone rewards are delivered to your mailbox.</p>'
+            '<table><thead><tr><th>Points</th><th>Reward</th></tr></thead><tbody>' + rows + '</tbody></table>'
+            if event['personal_milestones'] else _box_summon_note(player, event, escape)) +
+        '</body></html>')
+
+
+def _box_summon_note(player, event, escape):
+    """A raid with no points milestones (the later raids): its rewards are a box summon paid with the raid's
+    coins, so say which summon and how many coins you have. 2026-11-22."""
+    coin = event.get('raid_coin') or {}
+    try:
+        banners = json.loads(Path(__file__).with_name('gacha_raids.json').read_text(encoding='utf-8'))['banners']
+    except (OSError, ValueError, KeyError):
+        banners = []
+    summon = next((b for b in banners if str((b.get('cost') or {}).get('item_id')) == str(coin.get('id'))), None)
+    have = player.item_count(coin.get('kind', 20), coin.get('id')) if coin.get('id') else 0
+    try:
+        from replay_notices import _item_name
+        coin_name = _item_name(coin.get('kind', 20), coin.get('id')) or 'raid coins'
+    except Exception:  # noqa: BLE001 -- a plain label is fine
+        coin_name = 'raid coins'
+    note = '<p>This raid has no points milestones. '
+    if summon is None:
+        return note + 'Its rewards are not in this server\'s data.</p>'
+    cost = int((summon.get('cost') or {}).get('amount') or 0)
+    boxes = summon.get('boxes') or []
+    if isinstance(boxes, str):
+        try:
+            boxes = json.loads(boxes)
+        except ValueError:
+            boxes = []
+    progress = ''
+    if summon.get('type') == 'box' and boxes:
+        try:
+            import gacha_box
+            index = gacha_box.state(player, summon)['index']
+            progress = ('<br>Box: <strong>%d of %d</strong>' % (index + 1, len(boxes)) if index < len(boxes)
+                        else '<br>Box: <strong>all %d opened</strong>' % len(boxes))
+        except Exception:  # noqa: BLE001 -- the rest of the note still stands
+            progress = ''
+    return (note + 'Its rewards come from <strong>' + escape(summon['name']) + '</strong> on the Summon screen.</p>'
+            '<p>' + escape(coin_name) + ': <strong>' + format(have, ',') + '</strong>' +
+            (' (%s per draw)' % format(cost, ',') if cost else '') + progress + '</p>')
