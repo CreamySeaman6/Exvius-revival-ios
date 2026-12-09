@@ -42,19 +42,14 @@ APP = Path(__file__).resolve().parent
 
 
 def _local(path: str, body: bytes | None = None) -> dict:
-    port = os.environ.get("FFBE_HTTP_PORT", "80")
-    request = urllib.request.Request(
-        f"http://127.0.0.1:{port}{path}",
-        data=body,
-        headers={"Content-Type": "application/json"} if body else {},
-    )
+    port = os.environ.get('FFBE_HTTP_PORT', '80')
+    request = urllib.request.Request(f'http://127.0.0.1:{port}{path}', data=body,
+                                     headers={'Content-Type': 'application/json'} if body else {})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except OSError as exc:
-        raise SystemExit(
-            f"the server is not answering ({exc}); is the container running?"
-        )
+        raise SystemExit(f'the server is not answering ({exc}); is the container running?')
 
 
 def main(argv: list[str]) -> int:
@@ -236,5 +231,5 @@ def main(argv: list[str]) -> int:
     return 2
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main(sys.argv[1:]))

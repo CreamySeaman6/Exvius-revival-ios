@@ -5,23 +5,15 @@ from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
 
-GROUPS = (
-    ("all", "All Events"),
-    ("permanent", "Permanent"),
-    ("season1", "Season 1"),
-    ("season2", "Season 2"),
-    ("season3", "Season 3"),
-    ("season4", "Season 4"),
-    ("collaborations", "Collab"),
-    ("other", "Other Events"),
-)
+GROUPS = (('all', 'All Events'), ('permanent', 'Permanent'),
+          ('season1', 'Season 1'), ('season2', 'Season 2'),
+          ('season3', 'Season 3'), ('season4', 'Season 4'),
+          ('collaborations', 'Collab'), ('other', 'Other Events'))
 _DOCUMENT = None
 
 
 _HISTORY = None
-REPLAY_LOOKBACK_DAYS = (
-    14  # first replay week: events still running when the replay starts
-)
+REPLAY_LOOKBACK_DAYS = 14   # first replay week: events still running when the replay starts
 
 
 def history():
@@ -29,11 +21,7 @@ def history():
     global _HISTORY
     if _HISTORY is None:
         try:
-            _HISTORY = json.loads(
-                Path(__file__)
-                .with_name("event_history.json")
-                .read_text(encoding="utf-8")
-            )
+            _HISTORY = json.loads(Path(__file__).with_name('event_history.json').read_text(encoding='utf-8'))
         except (OSError, ValueError):
             _HISTORY = {}
     return _HISTORY
@@ -43,30 +31,28 @@ def document():
     """The archive, plus event_history.json's added events. Every row gets `runs`: all its Global run dates."""
     global _DOCUMENT
     if _DOCUMENT is None:
-        path = Path(__file__).with_name("event_archive.json")
-        document = json.loads(path.read_text(encoding="utf-8"))
+        path = Path(__file__).with_name('event_archive.json')
+        document = json.loads(path.read_text(encoding='utf-8'))
         extra = history()
-        document["events"] = document["events"] + [
-            dict(row) for row in extra.get("added", [])
-        ]
-        runs = extra.get("runs", {})
-        for row in document["events"]:
-            dates = set(runs.get(str(row["area"]), []))
-            if row.get("release"):
-                dates.add(str(row["release"]))
-            row["runs"] = sorted(dates)
-            if str(row["area"]) in extra.get("windows", {}):
-                row["windows"] = extra["windows"][str(row["area"])]
+        document['events'] = document['events'] + [dict(row) for row in extra.get('added', [])]
+        runs = extra.get('runs', {})
+        for row in document['events']:
+            dates = set(runs.get(str(row['area']), []))
+            if row.get('release'):
+                dates.add(str(row['release']))
+            row['runs'] = sorted(dates)
+            if str(row['area']) in extra.get('windows', {}):
+                row['windows'] = extra['windows'][str(row['area'])]
         _DOCUMENT = document
     return _DOCUMENT
 
 
 def events():
-    return document()["events"]
+    return document()['events']
 
 
 def area_ids():
-    return [str(event["area"]) for event in events()]
+    return [str(event['area']) for event in events()]
 
 
 # Holiday-themed events: they open with the holiday banners (the week before the holiday and its week, the
@@ -74,61 +60,29 @@ def area_ids():
 # name and theme from the Global events that ran in each holiday's season; events that only launched beside a
 # holiday set (story events, explorations) are not here and keep their history dates.
 HOLIDAY_EVENTS = {
-    "Christmas": {
-        "906",
-        "952",
-        "992",
-        "993",
-        "1039",
-        "1040",
-        "1088",
-        "1098",
-        "9920",
-        "9921",
-    },
-    "Easter": {"911", "9909", "962", "1056", "1057"},
-    "Halloween": {
-        "919",
-        "921",
-        "983",
-        "986",
-        "1033",
-        "1034",
-        "1081",
-        "1082",
-        "9910",
-        "9911",
-    },
-    "Valentine's Day": {"1004", "1005"},
+    'Christmas': {'906', '952', '992', '993', '1039', '1040', '1088', '1098', '9920', '9921'},
+    'Easter': {'911', '9909', '962', '1056', '1057'},
+    'Halloween': {'919', '921', '983', '986', '1033', '1034', '1081', '1082', '9910', '9911'},
+    "Valentine's Day": {'1004', '1005'},
 }
 # Permanent Vortex areas themed for a holiday (Chamber of Challenges' Halloween and Christmas battles): they
 # take their turn in the rotation only in that holiday's two weeks, and then ahead of the others.
-HOLIDAY_PERMANENT = {
-    "902": "Halloween",
-    "903": "Halloween",
-    "904": "Halloween",
-    "905": "Christmas",
-}
-HOLIDAY_SEASON = (
-    -30,
-    14,
-)  # days from the holiday: a holiday event's run in this range belongs to that year
+HOLIDAY_PERMANENT = {'902': 'Halloween', '903': 'Halloween', '904': 'Halloween', '905': 'Christmas'}
+HOLIDAY_SEASON = (-30, 14)   # days from the holiday: a holiday event's run in this range belongs to that year
 
 
 def holiday_runs(row):
     """{run date: holiday} for a holiday event's runs in its holiday's season (HOLIDAY_EVENTS)."""
     from datetime import date
-
     import gacha_rotation
-
     out = {}
     for name, areas in HOLIDAY_EVENTS.items():
-        if str(row.get("area")) not in areas:
+        if str(row.get('area')) not in areas:
             continue
         when = gacha_rotation.HOLIDAYS[name][0]
-        for text in row.get("runs") or [row.get("release")]:
+        for text in row.get('runs') or [row.get('release')]:
             try:
-                run = date.fromisoformat(str(text or ""))
+                run = date.fromisoformat(str(text or ''))
             except ValueError:
                 continue
             if HOLIDAY_SEASON[0] <= (run - when(run.year)).days <= HOLIDAY_SEASON[1]:
@@ -144,24 +98,19 @@ def art_key(row):
     global _ART_KEYS
     if _ART_KEYS is None:
         try:
-            art = json.loads(
-                Path(__file__).with_name("event_art.json").read_text(encoding="utf-8")
-            )["events"]
+            art = json.loads(Path(__file__).with_name('event_art.json').read_text(encoding='utf-8'))['events']
         except (OSError, ValueError, KeyError):
             art = {}
-        _ART_KEYS = {
-            area: info.get("runtime_sha256") or info.get("filename")
-            for area, info in art.items()
-        }
-    area = str(row["area"])
-    return _ART_KEYS.get(area) or row.get("art_url") or area
+        _ART_KEYS = {area: info.get('runtime_sha256') or info.get('filename') for area, info in art.items()}
+    area = str(row['area'])
+    return _ART_KEYS.get(area) or row.get('art_url') or area
 
 
 def _one_per_look(rows, pick):
     """Rows grouped by (name, art): pick(group) chooses the one tile each group keeps."""
     groups = {}
     for row in rows:
-        groups.setdefault((row["name"], art_key(row)), []).append(row)
+        groups.setdefault((row['name'], art_key(row)), []).append(row)
     keep = {id(pick(group)) for group in groups.values()}
     return [row for row in rows if id(row) in keep]
 
@@ -169,11 +118,8 @@ def _one_per_look(rows, pick):
 def rotation_enabled():
     """The Vortex follows the weekly summon rotation (EXVIUS_VORTEX_ROTATION, on with the summon rotation)."""
     import os
-
-    return (
-        os.environ.get("EXVIUS_SUMMON_ROTATION") == "1"
-        and os.environ.get("EXVIUS_VORTEX_ROTATION", "1") == "1"
-    )
+    return (os.environ.get('EXVIUS_SUMMON_ROTATION') == '1'
+            and os.environ.get('EXVIUS_VORTEX_ROTATION', '1') == '1')
 
 
 # The Vortex's five tabs (GateScene::setListLayout's `qnUhs32P - 1` index, confirmed by the two shipped gate
@@ -469,35 +415,28 @@ _QUEST_DATES = None
 # played the bare map with no chests and no proper end (HANDOFF, "Memories from the Aquapolis"). Hidden from the
 # Vortex, the News notices and the home banners (all use weekly_events). EXVIUS_HIDDEN_EVENTS lists the areas
 # (comma-separated); 0 or empty hides nothing.
-HIDDEN_EVENTS_DEFAULT = "711"
+HIDDEN_EVENTS_DEFAULT = '711'
 
 
 def hidden_areas():
     import os
-
-    raw = str(os.environ.get("EXVIUS_HIDDEN_EVENTS", HIDDEN_EVENTS_DEFAULT)).strip()
-    if raw.lower() in ("", "0", "off", "none", "no"):
+    raw = str(os.environ.get('EXVIUS_HIDDEN_EVENTS', HIDDEN_EVENTS_DEFAULT)).strip()
+    if raw.lower() in ('', '0', 'off', 'none', 'no'):
         return set()
-    return {part.strip() for part in raw.split(",") if part.strip()}
+    return {part.strip() for part in raw.split(',') if part.strip()}
 
 
 def run_quests_enabled():
     import os
-
-    return str(os.environ.get("EXVIUS_EVENT_RUN_QUESTS", "1")).strip().lower() not in (
-        "0",
-        "off",
-        "false",
-        "no",
-    )
+    return str(os.environ.get('EXVIUS_EVENT_RUN_QUESTS', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
 
 
 def quest_dates():
     global _QUEST_DATES
     if _QUEST_DATES is None:
-        path = Path(__file__).with_name("content").joinpath("event_quest_dates.json")
+        path = Path(__file__).with_name('content').joinpath('event_quest_dates.json')
         try:
-            _QUEST_DATES = json.loads(path.read_text(encoding="utf-8"))
+            _QUEST_DATES = json.loads(path.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             _QUEST_DATES = {}
     return _QUEST_DATES
@@ -508,53 +447,39 @@ def only_existing_quests(rows, win=None):
     if not run_quests_enabled():
         return rows
     from player_state import mission_row
-
     dates = quest_dates()
-    first_trial, later = dates.get("events") or {}, dates.get("missions") or {}
-    reached = win["to"].isoformat() if win else None
+    first_trial, later = dates.get('events') or {}, dates.get('missions') or {}
+    reached = win['to'].isoformat() if win else None
     out = []
     for row in rows:
-        area = str(row["area"])
-        if row.get("windows"):
+        area = str(row['area'])
+        if row.get('windows'):
             out.append(row)
             continue
-        if row.get("group") == "permanent":
+        if row.get('group') == 'permanent':
             if reached is None:
                 out.append(row)
                 continue
-            if first_trial.get(area, "") >= reached:
+            if first_trial.get(area, '') >= reached:
                 continue
             cut, inclusive = reached, False
         else:
-            cut, inclusive = str(row.get("release") or ""), True
+            cut, inclusive = str(row.get('release') or ''), True
             if not cut:
                 out.append(row)
                 continue
-        quests = [str(m) for m in row.get("missions") or []]
-        keep = [
-            m
-            for m in quests
-            if m not in later or (later[m] <= cut if inclusive else later[m] < cut)
-        ]
+        quests = [str(m) for m in row.get('missions') or []]
+        keep = [m for m in quests if m not in later or (later[m] <= cut if inclusive else later[m] < cut)]
         if len(keep) == len(quests):
             out.append(row)
             continue
         if not keep:
             continue
-        dungeon = {m: str((mission_row(m) or {}).get("U9iHsau3") or "") for m in keep}
-        kept_dungeons = [
-            d for d in row.get("dungeons") or [] if d in set(dungeon.values())
-        ]
-        out.append(
-            dict(
-                row,
-                missions=keep,
-                held_back=[m for m in quests if m not in keep],
-                dungeons=kept_dungeons or row.get("dungeons"),
-                first_mission=keep[0],
-                first_dungeon=dungeon[keep[0]] or row.get("first_dungeon"),
-            )
-        )
+        dungeon = {m: str((mission_row(m) or {}).get('U9iHsau3') or '') for m in keep}
+        kept_dungeons = [d for d in row.get('dungeons') or [] if d in set(dungeon.values())]
+        out.append(dict(row, missions=keep, held_back=[m for m in quests if m not in keep],
+                        dungeons=kept_dungeons or row.get('dungeons'), first_mission=keep[0],
+                        first_dungeon=dungeon[keep[0]] or row.get('first_dungeon')))
     return out
 
 
@@ -572,13 +497,10 @@ def clone_quests():
     """area -> {copy quest id: quest kept}."""
     global _CLONES
     if _CLONES is None:
-        path = Path(__file__).with_name("content").joinpath("clone_quests.json")
+        path = Path(__file__).with_name('content').joinpath('clone_quests.json')
         try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            _CLONES = {
-                area: dict(v.get("hidden") or {})
-                for area, v in (doc.get("areas") or {}).items()
-            }
+            doc = json.loads(path.read_text(encoding='utf-8'))
+            _CLONES = {area: dict(v.get('hidden') or {}) for area, v in (doc.get('areas') or {}).items()}
         except (OSError, ValueError):
             _CLONES = {}
     return _CLONES
@@ -586,13 +508,7 @@ def clone_quests():
 
 def hide_clones_enabled():
     import os
-
-    return str(os.environ.get("EXVIUS_HIDE_CLONE_QUESTS", "1")).strip().lower() not in (
-        "0",
-        "off",
-        "false",
-        "no",
-    )
+    return str(os.environ.get('EXVIUS_HIDE_CLONE_QUESTS', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
 
 
 def hide_clone_quests(rows):
@@ -601,20 +517,14 @@ def hide_clone_quests(rows):
     clones = clone_quests()
     out = []
     for row in rows:
-        hidden = clones.get(str(row["area"]))
-        quests = [str(m) for m in row.get("missions") or []]
+        hidden = clones.get(str(row['area']))
+        quests = [str(m) for m in row.get('missions') or []]
         if not hidden or not any(m in hidden for m in quests):
             out.append(row)
             continue
         keep = [m for m in quests if m not in hidden]
-        out.append(
-            dict(
-                row,
-                missions=keep,
-                held_back=list(row.get("held_back") or [])
-                + [m for m in quests if m in hidden],
-            )
-        )
+        out.append(dict(row, missions=keep,
+                        held_back=list(row.get('held_back') or []) + [m for m in quests if m in hidden]))
     return out
 
 
@@ -623,16 +533,13 @@ def hide_clone_quests(rows):
 
 def _art_folder():
     import os
-
-    root = os.environ.get("CDN_ROOT")
-    return os.path.join(root, "en", "sd", "area") if root else None
+    root = os.environ.get('CDN_ROOT')
+    return os.path.join(root, 'en', 'sd', 'area') if root else None
 
 
 def added_art_names():
     """File names of the added events' banners (ios_art packs those that are on disk)."""
-    return [
-        row["filename"] for row in history().get("added", []) if row.get("filename")
-    ]
+    return [row['filename'] for row in history().get('added', []) if row.get('filename')]
 
 
 def added_art(area):
@@ -641,13 +548,10 @@ def added_art(area):
     A Vortex tile must never name art missing from the phone's banner pack (a null tile texture crashed
     the Enhance tab, see ios_art.py), so without the file the tile keeps the server's default art."""
     import os
-
-    row = next(
-        (r for r in history().get("added", []) if str(r["area"]) == str(area)), None
-    )
+    row = next((r for r in history().get('added', []) if str(r['area']) == str(area)), None)
     folder = _art_folder()
-    if row and folder and os.path.isfile(os.path.join(folder, row["filename"])):
-        return row["filename"]
+    if row and folder and os.path.isfile(os.path.join(folder, row['filename'])):
+        return row['filename']
     return None
 
 
@@ -657,42 +561,36 @@ def fetch_added_art(log=print):
     import io
     import os
     import urllib.request
-
-    if os.environ.get("EXVIUS_EVENT_ART_FETCH", "0") != "1":
+    if os.environ.get('EXVIUS_EVENT_ART_FETCH', '0') != '1':
         return 0
     folder = _art_folder()
     if not folder or not os.path.isdir(folder):
         return 0
     fetched = 0
-    for row in history().get("added", []):
-        path = os.path.join(folder, row["filename"])
-        if os.path.isfile(path) or not row.get("art_url"):
+    for row in history().get('added', []):
+        path = os.path.join(folder, row['filename'])
+        if os.path.isfile(path) or not row.get('art_url'):
             continue
         try:
-            req = urllib.request.Request(
-                row["art_url"] + "?format=original",
-                headers={"User-Agent": "Mozilla/5.0 (ExviusOffline event art)"},
-            )
+            req = urllib.request.Request(row['art_url'] + '?format=original',
+                                         headers={'User-Agent': 'Mozilla/5.0 (ExviusOffline event art)'})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 data = resp.read()
-            if data[:8] != b"\x89PNG\r\n\x1a\n" or data[16:24] != (640).to_bytes(
-                4, "big"
-            ) + (240).to_bytes(4, "big"):
+            if data[:8] != b'\x89PNG\r\n\x1a\n' or data[16:24] != (640).to_bytes(4, 'big') + (240).to_bytes(4, 'big'):
                 from PIL import Image
-
-                image = Image.open(io.BytesIO(data)).convert("RGBA").resize((640, 240))
+                image = Image.open(io.BytesIO(data)).convert('RGBA').resize((640, 240))
                 out = io.BytesIO()
-                image.save(out, "PNG")
+                image.save(out, 'PNG')
                 data = out.getvalue()
         except Exception as exc:  # noqa: BLE001 -- the tile keeps the default art; retried next start
             log(f"EVENT-ART {row['area']} {row['name']}: {exc}")
             continue
-        with open(path + ".tmp", "wb") as fh:
+        with open(path + '.tmp', 'wb') as fh:
             fh.write(data)
-        os.replace(path + ".tmp", path)
+        os.replace(path + '.tmp', path)
         fetched += 1
     if fetched:
-        log(f"EVENT-ART downloaded {fetched} event banner(s) into {folder}")
+        log(f'EVENT-ART downloaded {fetched} event banner(s) into {folder}')
     return fetched
 
 
@@ -700,110 +598,66 @@ def listings():
     """One tile per published campaign, with every original area retained."""
     campaigns = {}
     for row in events():
-        identity = (
-            row.get("source_page"),
-            row.get("banner_title"),
-            row.get("release"),
-            row.get("group"),
-        )
+        identity = (row.get('source_page'), row.get('banner_title'),
+                    row.get('release'), row.get('group'))
         # Unidentified records must never collapse merely because fields are empty.
         if not identity[0] or not identity[1]:
-            identity = ("area", str(row["area"]))
+            identity = ('area', str(row['area']))
         campaigns.setdefault(identity, []).append(row)
-    return [
-        (rows[0], [str(row["area"]) for row in rows[1:]]) for rows in campaigns.values()
-    ]
+    return [(rows[0], [str(row['area']) for row in rows[1:]])
+            for rows in campaigns.values()]
 
 
-def menu(player, selection=""):
-    if ":" in selection:
+def menu(player, selection=''):
+    if ':' in selection:
         return activate_mode(player, selection)
     members = defaultdict(list)
     campaigns = listings()
     rows = [row for row, _aliases in campaigns]
-    permanent = [str(row["area"]) for row in rows if row["group"] == "permanent"]
+    permanent = [str(row['area']) for row in rows if row['group'] == 'permanent']
     for row in rows:
-        members[row["group"]].append(str(row["area"]))
+        members[row['group']].append(str(row['area']))
     groups = []
     for key, label in GROUPS:
-        ids = [str(row["area"]) for row in rows] if key == "all" else members[key]
-        if key not in ("all", "permanent"):
+        ids = [str(row['area']) for row in rows] if key == 'all' else members[key]
+        if key not in ('all', 'permanent'):
             ids = list(dict.fromkeys(permanent + ids))
-        groups.append(
-            {
-                "id": key,
-                "label": label,
-                "ids": ids,
-                "count": len(rows) if key == "all" else len(members[key]),
-                "tab": 0,
-            }
-        )
+        groups.append({'id': key, 'label': label, 'ids': ids,
+                       'count': len(rows) if key == 'all' else len(members[key]), 'tab': 0})
     if selection:
-        if selection not in {row["id"] for row in groups}:
-            raise ValueError("Unknown event season")
-        if player.data.get("event_archive") != selection:
-            player.data["event_archive"] = selection
+        if selection not in {row['id'] for row in groups}:
+            raise ValueError('Unknown event season')
+        if player.data.get('event_archive') != selection:
+            player.data['event_archive'] = selection
             player.dirty = True
-    selected = player.data.get("event_archive", "season1") if player else "season1"
-    group = next((row for row in groups if row["id"] == selected), groups[0])
+    selected = player.data.get('event_archive', 'season1') if player else 'season1'
+    group = next((row for row in groups if row['id'] == selected), groups[0])
     from player_state import _load_ndjson
-
-    missions = _load_ndjson("F_MISSION_MST.ndjson", "qo3PECw6")
-    modes = {
-        str(row["area"]): row["native_mode"]
-        for row in events()
-        if row.get("native_mode")
-    }
-    mode_dungeon_ids = sorted(
-        {
-            str(m["U9iHsau3"])
-            for m in missions.values()
-            if str(m.get("uv60hgDW")) in modes
-        }
-    )
-    dungeons = {
-        str(m["U9iHsau3"]): {
-            "mode": modes[str(m["uv60hgDW"])],
-            "area": str(m["uv60hgDW"]),
-        }
-        for m in missions.values()
-        if str(m.get("uv60hgDW")) in modes and str(m.get("gQR24kST")) in ("12", "50")
-    }
+    missions = _load_ndjson('F_MISSION_MST.ndjson', 'qo3PECw6')
+    modes = {str(row['area']): row['native_mode'] for row in events() if row.get('native_mode')}
+    mode_dungeon_ids = sorted({str(m['U9iHsau3']) for m in missions.values()
+                               if str(m.get('uv60hgDW')) in modes})
+    dungeons = {str(m['U9iHsau3']): {'mode': modes[str(m['uv60hgDW'])], 'area': str(m['uv60hgDW'])}
+                for m in missions.values() if str(m.get('uv60hgDW')) in modes
+                and str(m.get('gQR24kST')) in ('12', '50')}
     names = {}
     from exvius_fortuna import level_rewards
-
     cow = level_rewards()
-    dark = sorted(
-        (r for r in events() if r["name"] == "Dark Visions"),
-        key=lambda r: int(r["area"]),
-    )
-    numbered = {r["area"]: n for n, r in enumerate(dark, 1)}
+    dark = sorted((r for r in events() if r['name'] == 'Dark Visions'), key=lambda r: int(r['area']))
+    numbered = {r['area']: n for n, r in enumerate(dark, 1)}
     for row in events():
-        candidates = [did for did in row["dungeons"] if did in dungeons]
+        candidates = [did for did in row['dungeons'] if did in dungeons]
         if not candidates:
             continue
         entry = candidates[0]
         for did in candidates:
-            dungeons[did]["entry"] = did == entry
-        names[entry] = (
-            cow[row["area"]]["name"]
-            if row.get("native_mode") == "tfa"
-            else "Dark Visions " + str(numbered[row["area"]])
-            if row["area"] in numbered
-            else row["name"]
-        )
-    return {
-        "groups": groups,
-        "selected": group,
-        "area_ids": area_ids(),
-        "native_modes": modes,
-        "native_dungeons": dungeons,
-        "dungeon_names": names,
-        "mode_dungeon_ids": mode_dungeon_ids,
-        "area_aliases": {
-            str(row["area"]): aliases for row, aliases in campaigns if aliases
-        },
-    }
+            dungeons[did]['entry'] = did == entry
+        names[entry] = (cow[row['area']]['name'] if row.get('native_mode') == 'tfa' else
+                        'Dark Visions ' + str(numbered[row['area']]) if row['area'] in numbered else row['name'])
+    return {'groups': groups, 'selected': group, 'area_ids': area_ids(),
+            'native_modes': modes, 'native_dungeons': dungeons, 'dungeon_names': names,
+            'mode_dungeon_ids': mode_dungeon_ids,
+            'area_aliases': {str(row['area']): aliases for row, aliases in campaigns if aliases}}
 
 
 def activate_mode(player, selection):

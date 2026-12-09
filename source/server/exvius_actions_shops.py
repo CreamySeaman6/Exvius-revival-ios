@@ -24,21 +24,19 @@ from player_state import STORAGE_CURRENCY, switch_position
 AUTHORED_CRAFT_CANCEL_REFUND = False
 AUTHORED_CRAFT_RESULT_TRIPLES = True  # jsvoa0I2 = kind:id:count for plain recipes
 AUTHORED_HIDDEN_REPLACE_PREDECESSOR = True  # preserve unrelated learned skills
-AUTHORED_CARD_SUCCESS = 0  # verified ordinary result; no great/super RNG
-AUTHORED_CARD_EXP_REMAINDER = True  # EXP is within level; total_exp is cumulative
+AUTHORED_CARD_SUCCESS = 0             # verified ordinary result; no great/super RNG
+AUTHORED_CARD_EXP_REMAINDER = True    # EXP is within level; total_exp is cumulative
 GENERIC_MASTER_CROWN = "235037700"  # the plain Master's Crown in F_SUBLIMATION_RECIPE_MST costs
 AUTHORED_RETURN_MAIL_TITLE = "Master card returned"
 AUTHORED_RETURN_MAIL_MESSAGE = "The removed master card is attached."
 
 # Binary table 0x2f34330, not authored reward amounts.
 CARD_RARITY_EXP = (0, 100, 200, 500, 1000, 1000, 3000, 5000)
-PRODUCT_MASTERS = {
-    20: ("F_ITEM_MST", "tL6G9egd"),
-    21: ("F_EQUIP_ITEM_MST", "J1YX9kmM"),
-    22: ("F_MATERIA_MST", "H5jBL0Vf"),
-    23: ("F_IMPORTANT_ITEM_MST", "2dfixko3"),
-    60: ("F_RECIPE_BOOK_MST", "staFu8U1"),
-}
+PRODUCT_MASTERS = {20: ("F_ITEM_MST", "tL6G9egd"),
+                   21: ("F_EQUIP_ITEM_MST", "J1YX9kmM"),
+                   22: ("F_MATERIA_MST", "H5jBL0Vf"),
+                   23: ("F_IMPORTANT_ITEM_MST", "2dfixko3"),
+                   60: ("F_RECIPE_BOOK_MST", "staFu8U1")}
 
 
 class Refused(ValueError):
@@ -75,19 +73,16 @@ def _table(name, key=None):
 @lru_cache(maxsize=1)
 def medal_exchange_fixes():
     """{exchange row id: {field: value}}."""
-    path = Path(__file__).with_name("content") / "medal_exchange_fixes.json"
+    path = Path(__file__).with_name('content') / 'medal_exchange_fixes.json'
     try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return {}
     medals = _mst("F_MEDAL_EXCHANGE_MST.ndjson", "S21FT3L8")
     out = {}
-    for store, currency in (doc.get("store_currency") or {}).items():
+    for store, currency in (doc.get('store_currency') or {}).items():
         for item in _mst("F_STORE_ITEM_MST.ndjson", None).get("__rows__", []):
-            if (
-                str(item.get("Z20mNDvL")) == str(store)
-                and str(item.get("YWF08vZS")) == "50"
-            ):
+            if str(item.get("Z20mNDvL")) == str(store) and str(item.get("YWF08vZS")) == "50":
                 row = medals.get(str(item.get("6uIYE15X")))
                 if row and str(row.get("ak2dhKm3")) != str(currency):
                     out[str(row["S21FT3L8"])] = {"ak2dhKm3": str(currency)}
@@ -102,12 +97,7 @@ def _fixed_medal_exchange(key):
         return table
 
     def fixed(row):
-        return (
-            dict(row, **fixes[str(row.get("S21FT3L8"))])
-            if str(row.get("S21FT3L8")) in fixes
-            else row
-        )
-
+        return dict(row, **fixes[str(row.get("S21FT3L8"))]) if str(row.get("S21FT3L8")) in fixes else row
     if key is None:
         return {"__rows__": [fixed(row) for row in table.get("__rows__", [])]}
     return {rid: fixed(row) for rid, row in table.items()}
@@ -128,28 +118,24 @@ def _triples(text, rated=False):
     if text in (None, ""):
         return []
     entries = [entry.strip() for entry in str(text).split(",")]
-    text = ",".join(entries)
+    text = ','.join(entries)
     if rated:
         parts = [entry.split(":") for entry in entries]
-        _require(
-            all(len(p) == 4 and p[3] == "100" for p in parts),
-            "unresolved reward probability/tuple",
-        )
+        _require(all(len(p) == 4 and p[3] == "100" for p in parts),
+                 "unresolved reward probability/tuple")
         entries = [":".join(p[:3]) for p in parts]
     result = _parse_rewards(",".join(entries))
     _require(len(result) == len(entries), "invalid reward/material tuple")
     for row in result:
-        _int(row["id"], 0 if row["kind"] in STORAGE_CURRENCY else 1)
+        _int(row["id"], 0 if row['kind'] in STORAGE_CURRENCY else 1)
         _int(row["count"], 1)
     return result
 
 
 def _ids(text):
     values = str(text or "").split(",")
-    _require(
-        values and all(v.isascii() and v.isdigit() and int(v) > 0 for v in values),
-        "invalid instance/master ID list",
-    )
+    _require(values and all(v.isascii() and v.isdigit() and int(v) > 0 for v in values),
+             "invalid instance/master ID list")
     _require(len(values) == len(set(values)), "duplicate IDs")
     return values
 
@@ -164,10 +150,8 @@ def _store(name, value):
 
 
 def _unit(iid):
-    unit = next(
-        (u for u in State.player.data["roster"] if str(u["instance_id"]) == str(iid)),
-        None,
-    )
+    unit = next((u for u in State.player.data["roster"]
+                 if str(u["instance_id"]) == str(iid)), None)
     _require(unit is not None, "unit is not owned")
     return unit
 
@@ -183,83 +167,51 @@ def _product(kind, iid):
 def _rewards(rows):
     for row in rows:
         kind = row["kind"]
-        _require(
-            kind in (10, 20, 21, 22, 23, 26, 27, 30, 50, 51, 60),
-            "unresolved reward ownership/projection for kind " + str(kind),
-        )
+        _require(kind in (10, 20, 21, 22, 23, 26, 27, 30, 50, 51, 60),
+                 "unresolved reward ownership/projection for kind " + str(kind))
         if kind == 10:
-            _require(
-                str(row["id"]) in _table("F_UNIT_MST", "3HriTp6B"),
-                "unknown reward unit",
-            )
+            _require(str(row["id"]) in _table("F_UNIT_MST", "3HriTp6B"), "unknown reward unit")
         elif kind == 27:
-            _require(
-                str(row["id"]) in _table("F_VISION_CARD_MST", "5giCMUd2"),
-                "unknown reward vision card",
-            )
+            _require(str(row['id']) in _table('F_VISION_CARD_MST', '5giCMUd2'), 'unknown reward vision card')
         elif kind == 26:
-            _require(
-                str(row["id"]) in _table("F_EMBLEM_ITEM_MST", "0w6XzofV"),
-                "unknown reward emblem",
-            )
+            _require(str(row['id']) in _table('F_EMBLEM_ITEM_MST', '0w6XzofV'), 'unknown reward emblem')
         elif kind in PRODUCT_MASTERS:
             _product(kind, row["id"])
             if kind == 60:
-                _require(
-                    State.player._can_credit(row),
-                    "recipe book has no native dictionary index",
-                )
+                _require(State.player._can_credit(row), "recipe book has no native dictionary index")
 
 
 def _grant(rows):
     # PlayerState has no materia projection; use its generic bag and emit rL81fVUI.
-    previous = {str(unit["instance_id"]) for unit in State.player.data["roster"]}
-    State.player._purchase = (
-        True  # bought, not earned: no Lapis multiplier (lapis_economy.py)
-    )
+    previous = {str(unit['instance_id']) for unit in State.player.data['roster']}
+    State.player._purchase = True         # bought, not earned: no Lapis multiplier (lapis_economy.py)
     try:
         State.player._grant_items([r for r in rows if r["kind"] not in (22, 26, 27)])
     finally:
         State.player._purchase = False
     for row in rows:
-        if row["kind"] == 10:
-            units = [
-                unit
-                for unit in State.player.data["roster"]
-                if str(unit["instance_id"]) not in previous
-                and str(unit["master_id"]) == str(row["id"])
-            ][: row["count"]]
-            _require(len(units) == row["count"], "reward unit grant was incomplete")
+        if row['kind'] == 10:
+            units = [unit for unit in State.player.data['roster']
+                     if str(unit['instance_id']) not in previous
+                     and str(unit['master_id']) == str(row['id'])][:row['count']]
+            _require(len(units) == row['count'], 'reward unit grant was incomplete')
             for unit in units:
-                if int(row.get("level", 1)) > 1:
-                    State.player.set_unit_level(unit["instance_id"], int(row["level"]))
+                if int(row.get('level', 1)) > 1:
+                    State.player.set_unit_level(unit['instance_id'], int(row['level']))
                 State.player._apply_unit_reward_metadata(unit, row)
-                previous.add(str(unit["instance_id"]))
+                previous.add(str(unit['instance_id']))
         elif row["kind"] == 22:
             State.player.grant_item(22, row["id"], row["count"])
-        elif row["kind"] == 26:
-            State.player.grant_emblem(row["id"])
-        elif row["kind"] == 27:
-            cards = State.player.data.setdefault("vision_cards", [])
-            for _ in range(row["count"]):
-                key = str(
-                    max(
-                        [int(c["user_vc_id"]) for c in cards]
-                        + [int(time.time() * 1000)]
-                    )
-                    + 1
-                )
+        elif row['kind'] == 26:
+            State.player.grant_emblem(row['id'])
+        elif row['kind'] == 27:
+            cards = State.player.data.setdefault('vision_cards', [])
+            for _ in range(row['count']):
+                key = str(max([int(c['user_vc_id']) for c in cards] + [int(time.time() * 1000)]) + 1)
                 # The level the reward names (`27:id:count:100:level`): the VC Select Ticket exchanges sell
                 # their cards at level 10 (58 rows of F_MEDAL_EXCHANGE_MST); every other sold card is level 1.
-                cards.append(
-                    {
-                        "user_vc_id": key,
-                        "vc_id": str(row["id"]),
-                        "level": int(row.get("level", 1)),
-                        "exp": 0,
-                        "total_exp": 0,
-                    }
-                )
+                cards.append({'user_vc_id': key, 'vc_id': str(row['id']), 'level': int(row.get('level', 1)),
+                              'exp': 0, 'total_exp': 0})
     if rows:
         State.player.dirty = True
 
@@ -272,54 +224,41 @@ def _pay(materials=(), gil=0):
         _require(kind in (20, 21, 22, 23), "unsupported crafting material kind")
         totals[kind, iid] = totals.get((kind, iid), 0) + row["count"]
     _require(State.player.currencies.get("gil", 0) >= gil, "insufficient gil")
-    equipment = {
-        r["J1YX9kmM"]: int(r["Qy5EvcK1"]) for r in State.player.equip_item_rows()
-    }
+    equipment = {r['J1YX9kmM']: int(r['Qy5EvcK1']) for r in State.player.equip_item_rows()}
     worn = Counter()
-    for unit in State.player.data["roster"]:
-        for kind, field in ((21, "equipment"), (22, "materia")):
-
+    for unit in State.player.data['roster']:
+        for kind, field in ((21, 'equipment'), (22, 'materia')):
             def counts(name):
                 value = unit.get(name) or {}
-                return Counter(
-                    str(v)
-                    for v in (value.values() if isinstance(value, dict) else value)
-                    if str(v) not in ("", "0")
-                )
-
-            for iid, count in (counts(field) | counts("shift_" + field)).items():
+                return Counter(str(v) for v in (value.values() if isinstance(value, dict) else value)
+                               if str(v) not in ('', '0'))
+            for iid, count in (counts(field) | counts('shift_' + field)).items():
                 worn[kind, iid] += count
     for (kind, iid), count in totals.items():
-        owned = (
-            equipment.get(iid, 0) if kind == 21 else State.player.item_count(kind, iid)
-        )
+        owned = equipment.get(iid, 0) if kind == 21 else State.player.item_count(kind, iid)
         _require(owned - worn[kind, iid] >= count, "insufficient unequipped materials")
     for (kind, iid), count in totals.items():
         if kind == 21:
-            bag = State.player.data["inventory"].setdefault("equipment", [])
-            row = next((r for r in bag if str(r.get("item_id")) == iid), None)
+            bag = State.player.data['inventory'].setdefault('equipment', [])
+            row = next((r for r in bag if str(r.get('item_id')) == iid), None)
             if row is None:
-                row = {"item_id": int(iid)}
+                row = {'item_id': int(iid)}
                 bag.append(row)
-            row["count"] = equipment[iid] - count
+            row['count'] = equipment[iid] - count
             State.player.dirty = True
         else:
-            _require(
-                State.player.spend_item(kind, iid, count), "material debit refused"
-            )
+            _require(State.player.spend_item(kind, iid, count), "material debit refused")
     _require(State.player.spend_currency("gil", gil), "gil debit refused")
 
 
 def _reply(spec):
     out = _refresh(spec)
     out.update(State.player.groups())
-    out["rL81fVUI"] = [
-        {"H5jBL0Vf": str(r["item_id"]), "Qy5EvcK1": str(r["count"])}
-        for r in State.player.data["inventory"]["items"]
-        if str(r["item_type"]) == "22" and r["count"] > 0
-    ]
-    out["nSG9Jb1s"] = _archive_rows()
-    out["3Ys8WPS6"] = State.player.emblem_rows()
+    out["rL81fVUI"] = [{"H5jBL0Vf": str(r["item_id"]), "Qy5EvcK1": str(r["count"])}
+                         for r in State.player.data["inventory"]["items"]
+                         if str(r["item_type"]) == "22" and r["count"] > 0]
+    out['nSG9Jb1s'] = _archive_rows()
+    out['3Ys8WPS6'] = State.player.emblem_rows()
     # The pipeline rebuilds B71MekS8. A later, complete mode-1 row restores flags.
     flags = _feature("sublimation").get("slots", {})
     if flags:
@@ -359,47 +298,26 @@ def _action(fn):
             _note(fn.__name__ + ": refused: " + str(exc))
             # Refresh optimistic balances, but never fabricate a success result row.
             out = _reply(spec)
-            for tag in (
-                "oh5yce1m",
-                "6U5w20zk",
-                "sWc7EH69",
-                "14vWb7kX",
-                "0T5wP98d",
-                "0eDvu2N3",
-                "yeXn0tk1",
-                "j0e1xIv9",
-                "Duz1v8x9",
-                "dnUSYLgn",
-                "2Xi0wuGA",
-                "Rv1YV69s",
-            ):
+            for tag in ("oh5yce1m", "6U5w20zk", "sWc7EH69", "14vWb7kX", "0T5wP98d", "0eDvu2N3",
+                        "yeXn0tk1", "j0e1xIv9", "Duz1v8x9", "dnUSYLgn", "2Xi0wuGA", "Rv1YV69s"):
                 out.pop(tag, None)
             if "WSH38iMI" in req:
-                out["h5XGny0N"] = deepcopy(
-                    list(_feature("gift").get("receipts", {}).values())
-                )
+                out["h5XGny0N"] = deepcopy(list(_feature("gift").get("receipts", {}).values()))
             if fn.__name__ in AWAKENINGS:
                 # Without a result row the phone opens the awakening animation and crashes; a message stops it.
                 import client_message
-
-                client_message.set(
-                    f"The awakening couldn't be completed ({exc}). Nothing was used."
-                )
+                client_message.set(f"The awakening couldn't be completed ({exc}). Nothing was used.")
             return out
         except Exception:
             State.player.data, State.player.dirty = before, dirty
             raise
-
     return handle
 
 
 def _switches(out):
     from ffbe_battle import _switch_container
-
-    out["ExQ7H1ok"] = [
-        {"5opcUT9t": stype, "juA0Z4m7": _switch_container(out, stype)}
-        for stype in State.player.switches
-    ]
+    out["ExQ7H1ok"] = [{"5opcUT9t": stype, "juA0Z4m7": _switch_container(out, stype)}
+                         for stype in State.player.switches]
     return out
 
 
@@ -422,21 +340,15 @@ def item_sell(spec, req):
     owned = {r["J1YX9kmM"]: int(r["Qy5EvcK1"]) for r in State.player.equip_item_rows()}
     worn, worn_materia = Counter(), Counter()
     for unit in State.player.data["roster"]:
-        normal = Counter(str(iid) for iid in (unit.get("equipment") or {}).values())
-        shifted = Counter(
-            str(iid) for iid in (unit.get("shift_equipment") or {}).values()
-        )
+        normal = Counter(str(iid) for iid in (unit.get('equipment') or {}).values())
+        shifted = Counter(str(iid) for iid in (unit.get('shift_equipment') or {}).values())
         worn.update(normal | shifted)
-        normal_materia = Counter(map(str, unit.get("materia") or []))
-        shifted_materia = Counter(map(str, unit.get("shift_materia") or []))
+        normal_materia = Counter(map(str, unit.get('materia') or []))
+        shifted_materia = Counter(map(str, unit.get('shift_materia') or []))
         worn_materia.update(normal_materia | shifted_materia)
     for (kind, iid), count in totals.items():
-        available = (
-            owned.get(iid, 0) - worn.get(iid, 0)
-            if kind == 21
-            else State.player.item_count(kind, iid)
-            - (worn_materia[iid] if kind == 22 else 0)
-        )
+        available = (owned.get(iid, 0) - worn.get(iid, 0) if kind == 21
+                     else State.player.item_count(kind, iid) - (worn_materia[iid] if kind == 22 else 0))
         _require(available >= count, "insufficient unequipped sale inventory")
     for (kind, iid), count in totals.items():
         if kind == 21:
@@ -460,16 +372,10 @@ def item_sell(spec, req):
 def item_buy(spec, req):
     n = _node(req, "2aciVI9Y") or {}
     town = str(_int(n.get("Gh92V3Tx"), 1))
-    stores = {
-        str(r["Z20mNDvL"])
-        for r in _rows("F_TOWN_STORE_MST")
-        if str(r["Gh92V3Tx"]) == town and str(r["kaG4xf3I"]) == "1"
-    }
-    products = {
-        (int(r["YWF08vZS"]), str(r["6uIYE15X"]))
-        for r in _rows("F_STORE_ITEM_MST")
-        if str(r["Z20mNDvL"]) in stores
-    }
+    stores = {str(r["Z20mNDvL"]) for r in _rows("F_TOWN_STORE_MST")
+              if str(r["Gh92V3Tx"]) == town and str(r["kaG4xf3I"]) == "1"}
+    products = {(int(r["YWF08vZS"]), str(r["6uIYE15X"]))
+                for r in _rows("F_STORE_ITEM_MST") if str(r["Z20mNDvL"]) in stores}
     selected = _triples(n.get("j9NS0H15"))
     _require(0 < len(selected) <= 20, "empty/oversize purchase")
     total, books = 0, set()
@@ -479,22 +385,14 @@ def item_buy(spec, req):
         _require(kind in (20, 21, 22, 60), "unsupported town-shop product")
         product = _product(kind, iid)
         if kind == 60:
-            _require(
-                row["count"] == 1 and iid not in books, "duplicate recipe book purchase"
-            )
-            _require(
-                not _feature("craft").get("books", {}).get(iid)
-                and State.player.item_count(60, iid) == 0,
-                "recipe book is already owned",
-            )
+            _require(row['count'] == 1 and iid not in books, "duplicate recipe book purchase")
+            _require(not _feature('craft').get('books', {}).get(iid)
+                     and State.player.item_count(60, iid) == 0, "recipe book is already owned")
             books.add(iid)
         # GameUtils::getItemBuyGil selects RecipeBookMst's gil member for kind 60.
-        price_key = "7UR4J2SE" if kind == 60 else "E61qF5Lp"
+        price_key = '7UR4J2SE' if kind == 60 else 'E61qF5Lp'
         total += _int(product.get(price_key)) * row["count"]
-    _require(
-        _int(n.get("U1uaXph4")) == total,
-        "client gil preview does not match master price",
-    )
+    _require(_int(n.get("U1uaXph4")) == total, "client gil preview does not match master price")
     _rewards(selected)
     _pay(gil=total)
     _grant(selected)
@@ -514,9 +412,7 @@ def strongbox_open(spec, req):
         _require(row is not None, "unknown strongbox")
         positions = [switch_position(row[t]) for t in ("dIPkNn61", "8aVAUgN5")]
         _require(all(positions), "strongbox switch mapping missing")
-        if bid in opened or positions[0][1] in State.player.switches.get(
-            positions[0][0], set()
-        ):
+        if bid in opened or positions[0][1] in State.player.switches.get(positions[0][0], set()):
             continue
         costs.extend(_triples(row.get("wEofF38K")))
         rewards.extend(_triples(row.get("XPd8xR29"), rated=True))
@@ -537,12 +433,9 @@ def strongbox_open(spec, req):
 def exchange_shop(spec, req):
     n = _node(req, "V5W9ZAPx") or {}
     row = _table("F_EXCHANGE_SHOP_ITEM_MST", "wpM08VZ7").get(str(n.get("wpM08VZ7")))
-    _require(
-        row and row.get("4ubeU0nI") == "2", "unsupported exchange category/product"
-    )
-    rewards = [
-        {"kind": 20, "id": _int(row["6uIYE15X"], 1), "count": _int(row["Qy5EvcK1"], 1)}
-    ]
+    _require(row and row.get("4ubeU0nI") == "2", "unsupported exchange category/product")
+    rewards = [{"kind": 20, "id": _int(row["6uIYE15X"], 1),
+                "count": _int(row["Qy5EvcK1"], 1)}]
     _rewards(rewards)
     _require(State.player.spend_lapis(_int(row["8f7mxN3j"], 1)), "insufficient lapis")
     _grant(rewards)
@@ -552,89 +445,72 @@ def exchange_shop(spec, req):
 @_action
 def shop_exchange_list(spec, req):
     out = _reply(spec)
-    out["E4r63ukD"] = list(_service_master("trust_exchange").values())
-    out["ibt8aCI7"] = [
-        {"d9gKeu0T": str(i), "0zBQbX4N": str(count)}
-        for i, count in _feature("exchange").get("counts", {}).items()
-    ]
+    out["E4r63ukD"] = list(_service_master('trust_exchange').values())
+    out["ibt8aCI7"] = [{"d9gKeu0T": str(i), "0zBQbX4N": str(count)}
+                        for i, count in _feature("exchange").get("counts", {}).items()]
     return out
 
 
 @lru_cache(maxsize=None)
 def _service_master(name):
     """Recovered service tables, which are not part of the static client masters."""
-    keys = {"trust_exchange": "d9gKeu0T", "gifts": "Utx8P1Qo"}
-    path = Path(__file__).with_name("content") / (name + ".json")
-    rows = json.loads(path.read_text(encoding="utf8"))["rows"]
+    keys = {'trust_exchange': 'd9gKeu0T', 'gifts': 'Utx8P1Qo'}
+    path = Path(__file__).with_name('content') / (name + '.json')
+    rows = json.loads(path.read_text(encoding='utf8'))['rows']
     return {str(row[keys[name]]): row for row in rows}
 
 
 @_action
 def shop_exchange_item(spec, req):
-    node = _node(req, "R0bWsV9y") or {}
-    iid = str(node.get("d9gKeu0T", ""))
-    product = _service_master("trust_exchange").get(iid)
-    _require(product is not None, "unknown Trust Coin product")
-    quantity = _int(node.get("Qy5EvcK1"), 1)
-    state = deepcopy(_feature("exchange"))
-    counts = state.setdefault("counts", {})
+    node = _node(req, 'R0bWsV9y') or {}
+    iid = str(node.get('d9gKeu0T', ''))
+    product = _service_master('trust_exchange').get(iid)
+    _require(product is not None, 'unknown Trust Coin product')
+    quantity = _int(node.get('Qy5EvcK1'), 1)
+    state = deepcopy(_feature('exchange'))
+    counts = state.setdefault('counts', {})
     bought = int(counts.get(iid, 0))
-    limit = int(product.get("Hp54A9JM", -1))
-    _require(
-        limit >= -1 and (limit == -1 or bought + quantity <= limit),
-        "Trust Coin stock exhausted",
-    )
+    limit = int(product.get('Hp54A9JM', -1))
+    _require(limit >= -1 and (limit == -1 or bought + quantity <= limit), 'Trust Coin stock exhausted')
     rewards = []
-    for entry in product["7iJpH5zZ"].split(","):
-        fields = entry.split(":")
-        _require(
-            len(fields) in (3, 4, 5) and (len(fields) < 4 or fields[3] == "100"),
-            "invalid Trust Coin reward",
-        )
-        reward = _triples(":".join(fields[:3]))[0]
+    for entry in product['7iJpH5zZ'].split(','):
+        fields = entry.split(':')
+        _require(len(fields) in (3, 4, 5) and (len(fields) < 4 or fields[3] == '100'),
+                 'invalid Trust Coin reward')
+        reward = _triples(':'.join(fields[:3]))[0]
         if len(fields) == 5:
-            _require(reward["kind"] == 10, "unexpected reward level")
+            _require(reward['kind'] == 10, 'unexpected reward level')
             from player_state import max_level
-
-            reward["level"] = _int(fields[4], 1)
-            _require(
-                reward["level"] <= max_level(reward["id"]),
-                "reward level exceeds unit maximum",
-            )
+            reward['level'] = _int(fields[4], 1)
+            _require(reward['level'] <= max_level(reward['id']), 'reward level exceeds unit maximum')
         rewards.append(reward)
     for reward in rewards:
-        reward["count"] *= quantity
+        reward['count'] *= quantity
     _rewards(rewards)
-    _pay([{"kind": 23, "id": 300, "count": _int(product["Yc8Mm6y7"], 1) * quantity}])
+    _pay([{'kind': 23, 'id': 300, 'count': _int(product['Yc8Mm6y7'], 1) * quantity}])
     _grant(rewards)
     counts[iid] = bought + quantity
-    _store("exchange", state)
+    _store('exchange', state)
     return shop_exchange_list(spec, {})
 
 
 def deployed_unit_ids(player):
-    party = player.data.get("party", {})
-    deployed = {
-        str(m.get("instance_id"))
-        for mode in (party, *party.get("special", {}).values())
-        for deck in mode.get("decks", [])
-        for m in deck.get("members", [])
-    }
+    party = player.data.get('party', {})
+    deployed = {str(m.get('instance_id')) for mode in (party, *party.get('special', {}).values())
+                for deck in mode.get('decks', []) for m in deck.get('members', [])}
     # Other offline systems retain their own instance references.
-    for feature in ("expedition", "companions", "arena", "dark_visions"):
-        value = player.data.get("exvius_" + feature, {})
-
+    for feature in ('expedition', 'companions', 'arena', 'dark_visions'):
+        value = player.data.get('exvius_' + feature, {})
         def collect(obj):
             if isinstance(obj, dict):
                 for key, child in obj.items():
-                    if key in ("instance_id", "user_unit_id", "og2GHy49"):
+                    if key in ('instance_id', 'user_unit_id', 'og2GHy49'):
                         deployed.add(str(child))
                     else:
                         collect(child)
             elif isinstance(obj, list):
                 for child in obj:
                     collect(child)
-
         collect(value)
     return deployed
 
@@ -642,40 +518,30 @@ def deployed_unit_ids(player):
 @_action
 def shop_exchange_unit(spec, req):
     from player_state import unit_mst
-
-    node = _node(req, "gGCM0Q3h") or {}
-    ids = _ids(node.get("og2GHy49"))
+    node = _node(req, 'gGCM0Q3h') or {}
+    ids = _ids(node.get('og2GHy49'))
     player = State.player
     deployed = deployed_unit_ids(player)
-    rates = {
-        int(r["w84ixWg3"]): _int(r["m7PJto98"], 1)
-        for r in _rows("F_UNIT_TRANSLATE_RATE_MST")
-        if str(r["5Fix0IX9"]) == "1"
-    }
+    rates = {int(r['w84ixWg3']): _int(r['m7PJto98'], 1)
+             for r in _rows('F_UNIT_TRANSLATE_RATE_MST') if str(r['5Fix0IX9']) == '1'}
     coins = 0
     for iid in ids:
         unit = _unit(iid)
-        master = unit_mst(unit["master_id"]) or {}
-        _require(
-            not int(master.get("JPW8Vs40") or 0) and master.get("Q1RJvK7r") == "1",
-            "unit is not eligible for Trust Coin conversion",
-        )
-        _require(
-            not int(unit.get("favourite") or 0) and iid not in deployed,
-            "unit is locked or assigned to a party",
-        )
+        master = unit_mst(unit['master_id']) or {}
+        _require(not int(master.get('JPW8Vs40') or 0) and master.get('Q1RJvK7r') == '1',
+                 'unit is not eligible for Trust Coin conversion')
+        _require(not int(unit.get('favourite') or 0) and iid not in deployed,
+                 'unit is locked or assigned to a party')
         trust, _ = player._unit_trust_info(unit, 0)
-        points = (list(unit.get("affinity_points") or []) + [""])[0]
-        _require(
-            trust and str(points).isdigit() and int(points) >= trust[3] > 0,
-            "Trust Coin conversion requires full trust mastery",
-        )
-        root = unit_mst(master.get("woghJa61")) or master
-        rarity = int(root.get("9fW0TePj") or 0)
-        _require(rarity in rates, "missing Trust Coin rarity rate")
+        points = (list(unit.get('affinity_points') or []) + [''])[0]
+        _require(trust and str(points).isdigit() and int(points) >= trust[3] > 0,
+                 'Trust Coin conversion requires full trust mastery')
+        root = unit_mst(master.get('woghJa61')) or master
+        rarity = int(root.get('9fW0TePj') or 0)
+        _require(rarity in rates, 'missing Trust Coin rarity rate')
         coins += rates[rarity]
-    _require(len(player.data["roster"]) > len(ids), "cannot convert the entire roster")
-    _require(len(player.drop_units(ids)) == len(ids), "unit conversion was incomplete")
+    _require(len(player.data['roster']) > len(ids), 'cannot convert the entire roster')
+    _require(len(player.drop_units(ids)) == len(ids), 'unit conversion was incomplete')
     player.grant_item(23, 300, coins)
     return _reply(spec)
 
@@ -705,123 +571,87 @@ def variable_store_check(spec, req):
 #   * the summon-screen exchanges (archived_store_schedules) open while a quest that pays their currency is
 #     served this week, or while the player holds it; the Star Quartz ones from replay date 2023-01-05.
 # EXVIUS_EXCHANGE_SCHEDULE=0 serves the old fixed schedule (Star Quartz, Auracite, every exchange always open).
-COUNTERS = {
-    "\u30e2\u30fc\u30b0\u30ea\u738b": ("900104", "king"),  # King Mog
-    "\u30e2\u30fc\u30b0\u30ea\u5927\u81e3": ("900122", "minister"),
-}  # Mog Minister
-STAR_QUARTZ_STORES = ("7000456", "7000457", "7000458")
-STAR_QUARTZ_FROM = "2023-01-05"
-ALWAYS = ("2020-01-01 00:00:00", "2099-12-31 23:59:59")
+COUNTERS = {'\u30e2\u30fc\u30b0\u30ea\u738b': ('900104', 'king'),            # King Mog
+            '\u30e2\u30fc\u30b0\u30ea\u5927\u81e3': ('900122', 'minister')}  # Mog Minister
+STAR_QUARTZ_STORES = ('7000456', '7000457', '7000458')
+STAR_QUARTZ_FROM = '2023-01-05'
+ALWAYS = ('2020-01-01 00:00:00', '2099-12-31 23:59:59')
 
 
 def exchange_schedule_enabled() -> bool:
     import os
-
-    return str(os.environ.get("EXVIUS_EXCHANGE_SCHEDULE", "1")).strip().lower() not in (
-        "0",
-        "off",
-        "false",
-        "no",
-    )
+    return str(os.environ.get('EXVIUS_EXCHANGE_SCHEDULE', '1')).strip().lower() not in ('0', 'off', 'false', 'no')
 
 
 @lru_cache(maxsize=1)
 def _event_exchanges():
-    path = Path(__file__).with_name("content").joinpath("event_exchanges.json")
-    return (
-        json.loads(path.read_text(encoding="utf-8"))
-        if path.exists()
-        else {"exchanges": []}
-    )
+    path = Path(__file__).with_name('content').joinpath('event_exchanges.json')
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'exchanges': []}
 
 
 @lru_cache(maxsize=1)
 def _area_runs():
     import event_archive
-
-    return {
-        str(ev["area"]): sorted(str(r) for r in ev.get("runs") or [] if r)
-        for ev in event_archive.document()["events"]
-    }
+    return {str(ev['area']): sorted(str(r) for r in ev.get('runs') or [] if r)
+            for ev in event_archive.document()['events']}
 
 
 def _replay_week(now=None):
     """(open area -> its run that opened it, history date reached (exclusive, ISO), week start, week end,
     the quests served this week)."""
     from datetime import datetime, timezone
-
     import gacha_rotation
-
     _, start, end = gacha_rotation.week(now)
-    opened, history, served = (
-        {},
-        (now or datetime.now(timezone.utc)).date().isoformat(),
-        set(),
-    )
+    opened, history, served = {}, (now or datetime.now(timezone.utc)).date().isoformat(), set()
     try:
         import event_archive
         import replay
-
         rows = event_archive.weekly_events(now=now)
-        opened = {str(row["area"]): str(row.get("release") or "") for row in rows}
-        served = {str(m) for row in rows for m in row.get("missions") or []}
+        opened = {str(row['area']): str(row.get('release') or '') for row in rows}
+        served = {str(m) for row in rows for m in row.get('missions') or []}
         if replay.enabled():
-            history = replay.window(now)["to"].isoformat()
+            history = replay.window(now)['to'].isoformat()
     except Exception as exc:  # noqa: BLE001 -- without the rotation no event is open; held currency still counts
-        _note(f"exchange schedule: weekly events unavailable ({exc!r})")
+        _note(f'exchange schedule: weekly events unavailable ({exc!r})')
     return opened, history, start, end, served
 
 
 def _utc(moment):
     from datetime import timezone
-
-    return moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    return moment.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
 
 
 def _held() -> dict:
     player = State.player
     if player is None:
         return {}
-    return {
-        str(it.get("item_id")): int(it.get("count", 0))
-        for it in player._items()
-        if str(it.get("item_type")) == "20" and int(it.get("count", 0) or 0) > 0
-    }
+    return {str(it.get('item_id')): int(it.get('count', 0)) for it in player._items()
+            if str(it.get('item_type')) == '20' and int(it.get('count', 0) or 0) > 0}
 
 
 def _counter_texts(who, currency):
-    if who == "king":
-        return (
-            f"Trade {currency} for something rare, kupo?",
-            f"Come back with more {currency}, kupo!",
-        )
-    return (
-        f"I would gladly exchange items from my collection for {currency}, kupo!",
-        f"Come back and see me once you have collected some {currency}, kupo!",
-    )
+    if who == 'king':
+        return (f'Trade {currency} for something rare, kupo?', f'Come back with more {currency}, kupo!')
+    return (f'I would gladly exchange items from my collection for {currency}, kupo!',
+            f'Come back and see me once you have collected some {currency}, kupo!')
 
 
 def counter_schedules(now=None, week=None):
     """King Mog's and the Mog Minister's row: this week's event exchange, else a held currency's."""
     opened, history, start, end = (week or _replay_week(now))[:4]
     held = _held()
-    towns = _table("F_TOWN_STORE_MST", "Z20mNDvL")
+    towns = _table('F_TOWN_STORE_MST', 'Z20mNDvL')
     best = {}
-    for ex in _event_exchanges()["exchanges"]:
-        town = towns.get(str(ex["store"])) or {}
-        if town.get("kaG4xf3I") != "5" or town.get("G4L0YIB2") not in COUNTERS:
+    for ex in _event_exchanges()['exchanges']:
+        town = towns.get(str(ex['store'])) or {}
+        if town.get('kaG4xf3I') != '5' or town.get('G4L0YIB2') not in COUNTERS:
             continue
-        base, who = COUNTERS[town["G4L0YIB2"]]
-        live = [opened[a] for a in ex["event_areas"] if a in opened]
+        base, who = COUNTERS[town['G4L0YIB2']]
+        live = [opened[a] for a in ex['event_areas'] if a in opened]
         if live:
             rank, period = (1, max(live)), (_utc(start), _utc(end))
-        elif held.get(str(ex["currency"])):
-            ran = [
-                r
-                for a in ex["event_areas"]
-                for r in _area_runs().get(str(a), [])
-                if r < history
-            ]
+        elif held.get(str(ex['currency'])):
+            ran = [r for a in ex['event_areas'] for r in _area_runs().get(str(a), []) if r < history]
             if not ran:
                 continue
             rank, period = (0, max(ran)), ALWAYS
@@ -829,22 +659,10 @@ def counter_schedules(now=None, week=None):
             continue
         if base in best and best[base][0] >= rank:
             continue
-        welcome, farewell = _counter_texts(
-            who, ex.get("currency_name") or "event items"
-        )
-        best[base] = (
-            rank,
-            {
-                "Z20mNDvL": base,
-                "za2xsDj5": str(ex["store"]),
-                "w7VR6ypY": "0",
-                "VjJQ51uG": period[0],
-                "m8ivD4NX": period[1],
-                "suR36Jpm": "20:" + str(ex["currency"]),
-                "89YmCAzo": welcome,
-                "0euar5mZ": farewell,
-            },
-        )
+        welcome, farewell = _counter_texts(who, ex.get('currency_name') or 'event items')
+        best[base] = (rank, {'Z20mNDvL': base, 'za2xsDj5': str(ex['store']), 'w7VR6ypY': '0',
+                             'VjJQ51uG': period[0], 'm8ivD4NX': period[1], 'suR36Jpm': '20:' + str(ex['currency']),
+                             '89YmCAzo': welcome, '0euar5mZ': farewell})
     return [row for _, row in best.values()]
 
 
@@ -854,17 +672,14 @@ def summon_screen_schedules(now=None, week=None):
     held = _held()
     # The quests that pay the currency, when one of them is served this week (a later run's quests are held
     # back, event_archive.only_existing_quests); else the events paying it.
-    paid = {str(e["store"]): e for e in _event_exchanges().get("summon_screen", [])}
+    paid = {str(e['store']): e for e in _event_exchanges().get('summon_screen', [])}
     out = []
     for row in archived_store_schedules():
-        store, currency = row["za2xsDj5"], row["suR36Jpm"].split(":", 1)[1]
+        store, currency = row['za2xsDj5'], row['suR36Jpm'].split(':', 1)[1]
         if store in STAR_QUARTZ_STORES:
             period = ALWAYS if history > STAR_QUARTZ_FROM else None
-        elif store in paid and (
-            served.intersection(paid[store].get("missions") or [])
-            if "missions" in paid[store]
-            else any(a in opened for a in paid[store]["event_areas"])
-        ):
+        elif store in paid and (served.intersection(paid[store].get('missions') or []) if 'missions' in paid[store]
+                                else any(a in opened for a in paid[store]['event_areas'])):
             period = (_utc(start), _utc(end))
         else:
             period = ALWAYS if held.get(currency) else None
@@ -877,34 +692,16 @@ def legacy_store_schedules():
     """The fixed schedule served before 2026-11-10 (EXVIUS_EXCHANGE_SCHEDULE=0)."""
     stores = _table("F_TOWN_STORE_MST", "Z20mNDvL")
     rows = [
-        {
-            "Z20mNDvL": base,
-            "za2xsDj5": iid,
-            "w7VR6ypY": "0",
-            "VjJQ51uG": ALWAYS[0],
-            "m8ivD4NX": ALWAYS[1],
-            "suR36Jpm": "20:" + currency,
-            "89YmCAzo": welcome,
-            "0euar5mZ": farewell,
-        }
+        {"Z20mNDvL": base, "za2xsDj5": iid, "w7VR6ypY": "0",
+         "VjJQ51uG": ALWAYS[0], "m8ivD4NX": ALWAYS[1],
+         "suR36Jpm": "20:" + currency, "89YmCAzo": welcome, "0euar5mZ": farewell}
         for base, iid, currency, welcome, farewell in (
-            (
-                "900104",
-                "7000458",
-                "106200100",
-                "Trade star quartz for an item?",
-                "Come back and see me if you find any rare goodies, kupo.",
-            ),
-            (
-                "900122",
-                "900105",
-                "106300100",
-                "I would gladly exchange items from my collection for auracite shards, kupo!",
-                "Come back and see me once you have collected some auracite shards, kupo!",
-            ),
-        )
-        if stores.get(iid, {}).get("kaG4xf3I") == "5"
-    ]
+            ("900104", "7000458", "106200100", "Trade star quartz for an item?",
+             "Come back and see me if you find any rare goodies, kupo."),
+            ("900122", "900105", "106300100",
+             "I would gladly exchange items from my collection for auracite shards, kupo!",
+             "Come back and see me once you have collected some auracite shards, kupo!"))
+        if stores.get(iid, {}).get("kaG4xf3I") == "5"]
     return rows + [dict(row) for row in archived_store_schedules()]
 
 
@@ -919,25 +716,14 @@ def captain_schedules():
     session (`captain_menu.state`); empty greetings, so each store keeps its own."""
     try:
         import captain_menu
-
         st = captain_menu.state()
     except Exception:  # noqa: BLE001
         return []
-    if st.get("sig", "off") == "off":
+    if st.get('sig', 'off') == 'off':
         return []
-    return [
-        {
-            "Z20mNDvL": str(e["store"]),
-            "za2xsDj5": str(e["store"]),
-            "w7VR6ypY": "0",
-            "VjJQ51uG": ALWAYS[0],
-            "m8ivD4NX": ALWAYS[1],
-            "suR36Jpm": "20:" + str(e["currency"]),
-            "89YmCAzo": "",
-            "0euar5mZ": "",
-        }
-        for e in st.get("entries") or []
-    ]
+    return [{'Z20mNDvL': str(e['store']), 'za2xsDj5': str(e['store']), 'w7VR6ypY': '0',
+             'VjJQ51uG': ALWAYS[0], 'm8ivD4NX': ALWAYS[1], 'suR36Jpm': '20:' + str(e['currency']),
+             '89YmCAzo': '', '0euar5mZ': ''} for e in st.get('entries') or []]
 
 
 def store_schedules(now=None):
@@ -947,39 +733,31 @@ def store_schedules(now=None):
     else:
         week = _replay_week(now)
         rows = counter_schedules(week=week) + summon_screen_schedules(week=week)
-    have = {row["Z20mNDvL"] for row in rows}
-    return rows + [row for row in captain_schedules() if row["Z20mNDvL"] not in have]
+    have = {row['Z20mNDvL'] for row in rows}
+    return rows + [row for row in captain_schedules() if row['Z20mNDvL'] not in have]
 
 
 @lru_cache(maxsize=1)
 def archived_store_schedules():
     """Open recovered exchange stock through the native store schedule format."""
     products = {}
-    medals = _table("F_MEDAL_EXCHANGE_MST", "S21FT3L8")
-    for row in _rows("F_STORE_ITEM_MST"):
-        if str(row.get("YWF08vZS")) == "50":
-            product = medals.get(str(row.get("6uIYE15X")))
+    medals = _table('F_MEDAL_EXCHANGE_MST', 'S21FT3L8')
+    for row in _rows('F_STORE_ITEM_MST'):
+        if str(row.get('YWF08vZS')) == '50':
+            product = medals.get(str(row.get('6uIYE15X')))
             if product:
-                products.setdefault(str(row["Z20mNDvL"]), product)
+                products.setdefault(str(row['Z20mNDvL']), product)
     result, seen = [], set()
-    for row in _rows("F_GACHA_STORE_MST"):
-        iid = str(row["Z20mNDvL"])
+    for row in _rows('F_GACHA_STORE_MST'):
+        iid = str(row['Z20mNDvL'])
         product = products.get(iid)
         if not product or iid in seen:
             continue
         seen.add(iid)
-        result.append(
-            {
-                "Z20mNDvL": iid,
-                "za2xsDj5": iid,
-                "w7VR6ypY": "0",
-                "VjJQ51uG": "2020-01-01 00:00:00",
-                "m8ivD4NX": "2099-12-31 23:59:59",
-                "suR36Jpm": "20:" + str(product["ak2dhKm3"]),
-                "89YmCAzo": "",
-                "0euar5mZ": "",
-            }
-        )
+        result.append({'Z20mNDvL': iid, 'za2xsDj5': iid, 'w7VR6ypY': '0',
+                       'VjJQ51uG': '2020-01-01 00:00:00', 'm8ivD4NX': '2099-12-31 23:59:59',
+                       'suR36Jpm': '20:' + str(product['ak2dhKm3']),
+                       '89YmCAzo': '', '0euar5mZ': ''})
     return result
 
 
@@ -987,30 +765,22 @@ def archived_store_schedules():
 def medal_exchange(spec, req):
     n = _node(req, "2d6RAkvh") or {}
     store = str(_int(n.get("Z20mNDvL"), 1))
-    _require(
-        _table("F_TOWN_STORE_MST", "Z20mNDvL").get(store, {}).get("kaG4xf3I") == "5",
-        "unknown medal merchant",
-    )
-    available = {
-        str(r["6uIYE15X"])
-        for r in _rows("F_STORE_ITEM_MST")
-        if r.get("Z20mNDvL") == store and r.get("YWF08vZS") == "50"
-    }
+    _require(_table("F_TOWN_STORE_MST", "Z20mNDvL").get(store, {}).get("kaG4xf3I") == "5",
+             "unknown medal merchant")
+    available = {str(r["6uIYE15X"]) for r in _rows("F_STORE_ITEM_MST")
+                 if r.get("Z20mNDvL") == store and r.get("YWF08vZS") == "50"}
     masters = _table("F_MEDAL_EXCHANGE_MST", "S21FT3L8")
     saved = deepcopy(_feature("medal_exchange"))
     counts = saved.setdefault("counts", {})
     # One stock with the Shop's exchange list (operator, 2026-11-10): what it sold of a row counts here too.
     from exvius_shop_catalogue import shared_medal_counts
-
     shared = shared_medal_counts()
     costs, rewards, seen = [], [], set()
     for entry in str(n.get("L2gHC5ta") or "").split(","):
         pair = entry.split(":")
         _require(len(pair) == 2, "invalid medal purchase")
         iid, quantity = str(_int(pair[0], 1)), _int(pair[1], 1)
-        _require(
-            iid not in seen and iid in available, "duplicate or wrong-merchant product"
-        )
+        _require(iid not in seen and iid in available, "duplicate or wrong-merchant product")
         seen.add(iid)
         row = masters.get(iid)
         _require(row is not None, "missing medal product")
@@ -1020,19 +790,13 @@ def medal_exchange(spec, req):
         # becomes StoreExchangeItem::EXCHANGE_CNT_UNLIMITED (-1).
         bought = _int(shared.get(iid, 0))
         if mode == 1:
-            _require(
-                bought + quantity <= _int(row["x0NDnEC9"]),
-                "medal purchase limit exceeded",
-            )
+            _require(bought + quantity <= _int(row["x0NDnEC9"]), "medal purchase limit exceeded")
         currency = _int(row["ak2dhKm3"], 1)
         _product(20, currency)
-        costs.append(
-            {"kind": 20, "id": currency, "count": _int(row["Qy5EvcK1"]) * quantity}
-        )
+        costs.append({"kind": 20, "id": currency, "count": _int(row["Qy5EvcK1"]) * quantity})
         from exvius_rewards import parse
-
-        for reward in parse(row.get("7iJpH5zZ"), exchange=True):
-            reward["count"] *= quantity
+        for reward in parse(row.get('7iJpH5zZ'), exchange=True):
+            reward['count'] *= quantity
             rewards.append(reward)
         counts[iid] = _int(counts.get(iid, 0)) + quantity
     _require(seen and rewards, "empty medal purchase")
@@ -1050,135 +814,84 @@ def medal_exchange(spec, req):
 
 
 def _awakening_cost(node, master):
-    materials = _triples(master.get("KCk8u0am"))
-    _require(
-        _triples(node.get("KCk8u0am")) == materials,
-        "awakening materials do not match master",
-    )
+    materials = _triples(master.get('KCk8u0am'))
+    _require(_triples(node.get('KCk8u0am')) == materials, 'awakening materials do not match master')
     # Offline seasons have no active class-up discount campaign. The ordinary
     # master cost is authoritative, rather than a client-supplied debit.
-    _require(
-        str(node.get("Knra4I19", 0)) == "0", "awakening discount campaign is not active"
-    )
-    return materials, _int(master.get("7UR4J2SE", 0))
+    _require(str(node.get('Knra4I19', 0)) == '0', 'awakening discount campaign is not active')
+    return materials, _int(master.get('7UR4J2SE', 0))
 
 
-POINT_TOKENS = (
-    "XeRVw3s2",
-    "jWS57HG3",
-    "LD4UJaf0",
-    "ui34MYgo",
-    "5sNq90o6",
-    "0xgsDY9E",
-    "VSL4Wj9z",
-    "y7Z5AmhC",
-    "h5s68EtJ",
-    "eu2DXK4I",
-    "8RUQtk4i",
-    "8cj19yhb",
-    "rjK5oB1H",
-    "16NCtrGw",
-)
-POINT_TYPES = (
-    "EXP",
-    "DOPING_LB",
-    "DOPING_HP",
-    "DOPING_MP",
-    "DOPING_ATK",
-    "DOPING_DEF",
-    "DOPING_INT",
-    "DOPING_MND",
-    "MAX_LIMIT_EX_HP",
-    "MAX_LIMIT_EX_MP",
-    "MAX_LIMIT_EX_ATK",
-    "MAX_LIMIT_EX_DEF",
-    "MAX_LIMIT_EX_INT",
-    "MAX_LIMIT_EX_MND",
-)
+POINT_TOKENS = ('XeRVw3s2', 'jWS57HG3', 'LD4UJaf0', 'ui34MYgo', '5sNq90o6',
+                '0xgsDY9E', 'VSL4Wj9z', 'y7Z5AmhC', 'h5s68EtJ', 'eu2DXK4I',
+                '8RUQtk4i', '8cj19yhb', 'rjK5oB1H', '16NCtrGw')
+POINT_TYPES = ('EXP', 'DOPING_LB', 'DOPING_HP', 'DOPING_MP', 'DOPING_ATK', 'DOPING_DEF',
+               'DOPING_INT', 'DOPING_MND', 'MAX_LIMIT_EX_HP', 'MAX_LIMIT_EX_MP',
+               'MAX_LIMIT_EX_ATK', 'MAX_LIMIT_EX_DEF', 'MAX_LIMIT_EX_INT', 'MAX_LIMIT_EX_MND')
 
 
 def series_point_award(iid):
-    row = _table("F_UNIT_SERIES_POWER_UP_POINT_MST", "RvN2W9Qx").get(str(iid), {})
-    kind = row.get("K5LEG0Da")
-    if kind not in POINT_TYPES or not str(row.get("Yc8Mm6y7", "")).isdigit():
+    row = _table('F_UNIT_SERIES_POWER_UP_POINT_MST', 'RvN2W9Qx').get(str(iid), {})
+    kind = row.get('K5LEG0Da')
+    if kind not in POINT_TYPES or not str(row.get('Yc8Mm6y7', '')).isdigit():
         return None
-    return (
-        str(row["woghJa61"]),
-        POINT_TOKENS[POINT_TYPES.index(kind)],
-        int(row["Yc8Mm6y7"]),
-    )
+    return str(row['woghJa61']), POINT_TOKENS[POINT_TYPES.index(kind)], int(row['Yc8Mm6y7'])
 
 
 def convert_material_units(player, ids=None):
     from player_state import unit_mix_exp, unit_mst
 
-    if player.mode == "frozen":
+    if player.mode == 'frozen':
         return set()
     deployed = deployed_unit_ids(player)
     converted = set()
     points = Counter()
     gil = 0
-    for unit in player.data["roster"]:
-        iid = str(unit["instance_id"])
-        if (
-            (ids is not None and iid not in ids)
-            or iid in deployed
-            or unit.get("favourite")
-        ):
+    for unit in player.data['roster']:
+        iid = str(unit['instance_id'])
+        if (ids is not None and iid not in ids) or iid in deployed or unit.get('favourite'):
             continue
-        master = unit_mst(unit["master_id"]) or {}
-        roles = set(master.get("27GkYdEu", "").split(","))
-        if ids is not None and master.get("2odVXyT8") == "2" and "10" in roles:
-            value = int(master.get("u18nfD7p") or 0)
+        master = unit_mst(unit['master_id']) or {}
+        roles = set(master.get('27GkYdEu', '').split(','))
+        if ids is not None and master.get('2odVXyT8') == '2' and '10' in roles:
+            value = int(master.get('u18nfD7p') or 0)
             if value > 0:
                 gil += value
                 converted.add(iid)
             continue
-        if master.get("2odVXyT8") != "1":
+        if master.get('2odVXyT8') != '1':
             continue
         credit = {}
-        if "9" in roles:
+        if '9' in roles:
             credit[POINT_TOKENS[0]] = unit_mix_exp(unit)
-        elif ids is not None and roles.intersection(("12", "13")):
-            values = [
-                int(value)
-                for value in master.get("Y2X8d5R7", "").split(",")
-                if value.isdigit()
-            ]
-            start = 8 if "13" in roles else 2
-            credit.update(zip(POINT_TOKENS[start : start + 6], values))
-            if "12" in roles:
-                credit[POINT_TOKENS[1]] = int(master.get("1Rf2VDoI") or 0)
+        elif ids is not None and roles.intersection(('12', '13')):
+            values = [int(value) for value in master.get('Y2X8d5R7', '').split(',') if value.isdigit()]
+            start = 8 if '13' in roles else 2
+            credit.update(zip(POINT_TOKENS[start:start + 6], values))
+            if '12' in roles:
+                credit[POINT_TOKENS[1]] = int(master.get('1Rf2VDoI') or 0)
         if any(credit.values()):
             points.update(credit)
             converted.add(iid)
     if not converted:
         return set()
     if points:
-        bank = (
-            player.data.setdefault("exvius_unit_points", {})
-            .setdefault("banks", {})
-            .setdefault("0", {})
-        )
+        bank = player.data.setdefault('exvius_unit_points', {}).setdefault('banks', {}).setdefault('0', {})
         for token, amount in points.items():
             if amount:
                 bank[token] = int(bank.get(token, 0)) + amount
     if gil:
-        player.add_currency("gil", gil)
+        player.add_currency('gil', gil)
     player.drop_units(converted)
-    _note(f"unit-exchange: credited points or gil for {len(converted)} material(s)")
+    _note(f'unit-exchange: credited points or gil for {len(converted)} material(s)')
     return converted
 
 
 def _point_rows():
-    banks = {"0": {}, **_feature("unit_points").get("banks", {})}
-    return [
-        dict(
-            {"woghJa61": str(series)},
-            **{token: str(bank.get(token, 0)) for token in POINT_TOKENS},
-        )
-        for series, bank in banks.items()
-    ]
+    banks = {'0': {}, **_feature('unit_points').get('banks', {})}
+    return [dict({'woghJa61': str(series)}, **{token: str(bank.get(token, 0))
+                 for token in POINT_TOKENS})
+            for series, bank in banks.items()]
 
 
 @_action
@@ -1418,30 +1131,27 @@ def unit_ex_class_up(spec, req):
 @_action
 def craft_add(spec, req):
     # The original caller is a map-script unlock, with no price parameter.
-    node = _node(req, "0eDvu2N3") or {}
-    _require(_int(node.get("KosY4a18"), 1) == 1, "craft operation mismatch")
-    categories = _ids(node.get("gak9Gb3N"))
-    _require(set(categories) <= {"20", "21", "22"}, "unknown crafting category")
-    state = deepcopy(_feature("craft"))
-    slots = state.setdefault("slots", {})
+    node = _node(req, '0eDvu2N3') or {}
+    _require(_int(node.get('KosY4a18'), 1) == 1, 'craft operation mismatch')
+    categories = _ids(node.get('gak9Gb3N'))
+    _require(set(categories) <= {'20', '21', '22'}, 'unknown crafting category')
+    state = deepcopy(_feature('craft'))
+    slots = state.setdefault('slots', {})
     changed = False
     for category in categories:
         # Legacy timed-crafting state supports four independent jobs per
         # category. Offline unlocks expose all four; modern CraftExe batches
         # remain independent of these legacy job slots.
         for number in range(1, 5):
-            key = category + ":" + str(number)
+            key = category + ':' + str(number)
             if key not in slots:
-                slots[key] = {"recipe": 0, "start": 0, "end": 0, "join_reason": 0}
+                slots[key] = {'recipe': 0, 'start': 0, 'end': 0, 'join_reason': 0}
                 changed = True
     if changed:
-        _store("craft", state)
+        _store('craft', state)
     out = _reply(spec)
-    out["gy84FjCA"] = [
-        _slot_row({"gak9Gb3N": category, "6ukvMSg9": number}, slot)
-        for key, slot in slots.items()
-        for category, number in [key.split(":")]
-    ]
+    out['gy84FjCA'] = [_slot_row({'gak9Gb3N': category, '6ukvMSg9': number}, slot)
+                       for key, slot in slots.items() for category, number in [key.split(':')]]
     return out
 
 
@@ -1454,14 +1164,12 @@ def trophy_reward(spec, req):
     for iid in claims:
         row = masters.get(iid)
         _require(row is not None, "unknown trophy")
-        _require(
-            State.player.archive_value(row["NYb0Cri6"]) >= _int(row["nw2FXyo8"]),
-            "trophy progression below threshold",
-        )
+        _require(State.player.archive_value(row["NYb0Cri6"]) >= _int(row["nw2FXyo8"]),
+                 "trophy progression below threshold")
         rows.append(row)
     tier = _int(n.get("15Y6b8Kp", 0))
     meter = _table("F_TROPHY_REWARD_MST", "15Y6b8Kp").get(str(tier)) if tier else None
-    _require(not tier or meter, "unknown meter tier")
+    _require(not tier or meter, 'unknown meter tier')
     _require(rows or meter, "unknown meter tier" if tier else "no trophy claim")
     rewards, pending = [], []
     for row in rows:
@@ -1473,36 +1181,27 @@ def trophy_reward(spec, req):
     if meter:
         # GL9 TrophyManager::loadFiles 0x2008094 counts each eligible,
         # claimed trophy once. Grades are not weighted and points are not spent.
-        maximum = _int(_define("TROPHY_MAX_GRADE"))
+        maximum = _int(_define('TROPHY_MAX_GRADE'))
         count = 0
         for row in masters.values():
-            pos = switch_position(row["dIPkNn61"])
-            claimed = pos and (
-                pos in pending or pos[1] in State.player.switches.get(pos[0], set())
-            )
-            if (
-                claimed
-                and _int(row.get("5cfi4jqE", 0))
-                and _int(row["XYG0uFv5"]) <= maximum
-                and State.player.archive_value(row["NYb0Cri6"]) >= _int(row["nw2FXyo8"])
-            ):
+            pos = switch_position(row['dIPkNn61'])
+            claimed = pos and (pos in pending or pos[1] in State.player.switches.get(pos[0], set()))
+            if (claimed and _int(row.get('5cfi4jqE', 0)) and _int(row['XYG0uFv5']) <= maximum
+                    and State.player.archive_value(row['NYb0Cri6']) >= _int(row['nw2FXyo8'])):
                 count += 1
-        _require(count >= _int(meter["i2Pq9NtI"]), "trophy meter below threshold")
-        pos = switch_position(meter["dIPkNn61"])
-        _require(pos is not None, "meter claim switch not mapped")
+        _require(count >= _int(meter['i2Pq9NtI']), 'trophy meter below threshold')
+        pos = switch_position(meter['dIPkNn61'])
+        _require(pos is not None, 'meter claim switch not mapped')
         if pos[1] not in State.player.switches.get(pos[0], set()):
-            rewards.extend(_triples(meter["dX6cor8j"]))
+            rewards.extend(_triples(meter['dX6cor8j']))
             pending.append(pos)
     _rewards(rewards)
     _grant(rewards)
     for stype, bit in pending:
         State.player.grant_switch(stype, bit)
     if pending:
-        claimed = {str(r["dIPkNn61"]) for r in rows + ([meter] if meter else [])}
-        _store(
-            "trophy",
-            {"claimed": sorted(set(_feature("trophy").get("claimed", [])) | claimed)},
-        )
+        claimed = {str(r['dIPkNn61']) for r in rows + ([meter] if meter else [])}
+        _store("trophy", {"claimed": sorted(set(_feature("trophy").get("claimed", [])) | claimed)})
     return _switches(_reply(spec))
 
 
@@ -1511,10 +1210,7 @@ def vision_card_display(spec, req):
     n = _node(req, "kwK4W0Si") or {}
     iid = str(n.get("gXb32xzQ", ""))
     cards = State.player.data.get("vision_cards", [])
-    _require(
-        iid == "0" or any(str(c.get("user_vc_id")) == iid for c in cards),
-        "card is not owned",
-    )
+    _require(iid == "0" or any(str(c.get("user_vc_id")) == iid for c in cards), "card is not owned")
     State.player.data["profile"]["decorate_home_vc_id"] = iid
     feature = deepcopy(_feature("vision_card"))
     feature["display"] = iid
@@ -1526,23 +1222,16 @@ def _card_progress(card, master):
     cap = _int(master["aU3o2D4t"], 1)
     level = _int(card.get("level", 1), 1)
     _require(level <= cap, "invalid owned card level")
-    pattern = {
-        int(r["7wV3QZ80"]): _int(r["93fnYUJG"])
-        for r in _rows("F_VISION_CARD_EXP_PATTERN_MST")
-        if str(r["0W7g6YXS"]) == str(master["0W7g6YXS"])
-    }
-    _require(
-        all(l in pattern and pattern[l] > 0 for l in range(2, cap + 1)),
-        "card EXP pattern incomplete",
-    )
+    pattern = {int(r["7wV3QZ80"]): _int(r["93fnYUJG"])
+               for r in _rows("F_VISION_CARD_EXP_PATTERN_MST")
+               if str(r["0W7g6YXS"]) == str(master["0W7g6YXS"])}
+    _require(all(l in pattern and pattern[l] > 0 for l in range(2, cap + 1)),
+             "card EXP pattern incomplete")
     threshold = sum(pattern[l] for l in range(2, level + 1))
     exp = _int(card.get("exp", _int(card.get("total_exp", threshold)) - threshold))
     total = _int(card.get("total_exp", threshold + exp))
-    _require(
-        total == threshold + exp
-        and (exp == 0 if level == cap else exp < pattern[level + 1]),
-        "card EXP fields inconsistent",
-    )
+    _require(total == threshold + exp and (exp == 0 if level == cap else exp < pattern[level + 1]),
+             "card EXP fields inconsistent")
     return cap, level, exp, total, pattern
 
 
@@ -1551,18 +1240,10 @@ def vision_card_mix(spec, req):
     n = _node(req, "oh5yce1m") or {}
     iid = str(n.get("gXb32xzQ", ""))
     ids = _ids(n.get("iUeA3z71"))
-    cards = {
-        str(c.get("user_vc_id")): c for c in State.player.data.get("vision_cards", [])
-    }
-    _require(
-        iid in cards and iid not in ids and all(i in cards for i in ids),
-        "invalid fusion cards",
-    )
+    cards = {str(c.get("user_vc_id")): c for c in State.player.data.get("vision_cards", [])}
+    _require(iid in cards and iid not in ids and all(i in cards for i in ids), "invalid fusion cards")
     # Equipped/home-display cards need a separate client unequip operation first.
-    equipped = {
-        str(u.get("vision_card", "")).split("-")[-1]
-        for u in State.player.data["roster"]
-    }
+    equipped = {str(u.get("vision_card", "")).split("-")[-1] for u in State.player.data["roster"]}
     equipped.add(str(State.player.data["profile"].get("decorate_home_vc_id")))
     _require(not equipped.intersection(ids), "material card is equipped/displayed")
     master = _table("F_VISION_CARD_MST", "5giCMUd2")
@@ -1578,11 +1259,8 @@ def vision_card_mix(spec, req):
         _require(m is not None, "unknown material card master")
         _, m_level, _, m_total, _ = _card_progress(material, m)
         rarity = _int(m["9fW0TePj"])
-        value = (
-            m_total
-            + _int(m["N85uJT1d"])
-            + (CARD_RARITY_EXP[rarity] if rarity < len(CARD_RARITY_EXP) else 0)
-        )
+        value = m_total + _int(m["N85uJT1d"]) + (
+            CARD_RARITY_EXP[rarity] if rarity < len(CARD_RARITY_EXP) else 0)
         if m["efb6J8AZ"] != b["efb6J8AZ"] and m["2odVXyT8"] != "1":
             value = value * rate // 1000
         gain += value
@@ -1595,33 +1273,19 @@ def vision_card_mix(spec, req):
     if after_level == cap:
         after_exp = 0
     _pay(gil=gil)
-    base.update(
-        level=after_level,
-        exp=after_exp,
-        total_exp=sum(pattern[l] for l in range(2, after_level + 1)) + after_exp,
-    )
-    State.player.data["vision_cards"] = [
-        c for key, c in cards.items() if key not in ids
-    ]
+    base.update(level=after_level, exp=after_exp,
+                total_exp=sum(pattern[l] for l in range(2, after_level + 1)) + after_exp)
+    State.player.data["vision_cards"] = [c for key, c in cards.items() if key not in ids]
     feature = deepcopy(_feature("vision_card"))
     feature["last_mix"] = {"base": iid, "consumed": ids}
     _store("vision_card", feature)
     out = _reply(spec)
     # Mode 1 preserves material objects until the client's animation removes them.
     out.pop("2Xi0wuGA", None)
-    out["4hPYneL3"] = [
-        r for r in State.player.vision_card_rows() if r["gXb32xzQ"] == iid
-    ]
-    out["oh5yce1m"] = [
-        {
-            "gXb32xzQ": iid,
-            "iUeA3z71": ",".join(ids),
-            "7UR4J2SE": str(gil),
-            "B6H34Mea": str(gain),
-            "1dT7ha9H": str(AUTHORED_CARD_SUCCESS),
-            "Wpro0aE7": f"{before_exp}:{level}_{after_exp}:{after_level}",
-        }
-    ]
+    out["4hPYneL3"] = [r for r in State.player.vision_card_rows() if r["gXb32xzQ"] == iid]
+    out["oh5yce1m"] = [{"gXb32xzQ": iid, "iUeA3z71": ",".join(ids), "7UR4J2SE": str(gil),
+                         "B6H34Mea": str(gain), "1dT7ha9H": str(AUTHORED_CARD_SUCCESS),
+                         "Wpro0aE7": f"{before_exp}:{level}_{after_exp}:{after_level}"}]
     return out
 
 
@@ -1726,30 +1390,17 @@ def hidden_skill_upgrade(spec, req):
     series = str(_int(n.get("woghJa61"), 1))
     hid = str(_int(n.get("uNQgv5QM"), 1))
     units = _table("F_UNIT_MST", "3HriTp6B")
-    _require(
-        any(
-            str(units.get(str(u["master_id"]), {}).get("woghJa61")) == series
-            for u in State.player.data["roster"]
-        ),
-        "unit series is not owned",
-    )
-    allowed = {
-        str(r["uNQgv5QM"])
-        for r in _rows("F_UNIT_SERIES_HIDDEN_SKILL_MST")
-        if str(r["woghJa61"]) == series
-    }
+    _require(any(str(units.get(str(u["master_id"]), {}).get("woghJa61")) == series
+                 for u in State.player.data["roster"]), "unit series is not owned")
+    allowed = {str(r["uNQgv5QM"]) for r in _rows("F_UNIT_SERIES_HIDDEN_SKILL_MST")
+               if str(r["woghJa61"]) == series}
     table = _table("F_HIDDEN_SKILL_MST", "uNQgv5QM")
-    _require(
-        hid in allowed and hid in table, "hidden skill is not allowed for this series"
-    )
+    _require(hid in allowed and hid in table, "hidden skill is not allowed for this series")
     state = deepcopy(_feature("hidden_skill"))
     learned = state.setdefault(series, [])
     previous = [k for k in allowed if k in table and str(table[k]["kjK5eW55"]) == hid]
     if hid not in learned:
-        _require(
-            not previous or any(p in learned for p in previous),
-            "previous hidden tier not learned",
-        )
+        _require(not previous or any(p in learned for p in previous), "previous hidden tier not learned")
         successor = str(table[hid]["kjK5eW55"])
         seen = {hid}
         while successor in table and successor not in seen:
@@ -1759,10 +1410,8 @@ def hidden_skill_upgrade(spec, req):
         currency = str(_define("SKILL_POINT_ITEM")).split(":")
         _require(len(currency) == 2, "invalid EP item define")
         cost = _int(table[hid]["3V7vwrcM"])
-        _pay(
-            [{"kind": _int(currency[0], 1), "id": _int(currency[1], 1), "count": cost}],
-            _int(table[hid]["7UR4J2SE"]),
-        )
+        _pay([{"kind": _int(currency[0], 1), "id": _int(currency[1], 1), "count": cost}],
+             _int(table[hid]["7UR4J2SE"]))
         if AUTHORED_HIDDEN_REPLACE_PREDECESSOR:
             learned[:] = [p for p in learned if p not in previous]
         learned.append(hid)
@@ -1779,20 +1428,12 @@ def master_card_release(spec, req):
     unit = _unit(iid)
     state = deepcopy(_feature("sublimation"))
     _require(state.get("slots", {}).get(iid), "master-card slot is not unlocked")
-    _require(
-        not unit.get("vision_card"), "unequip the vision card before releasing its slot"
-    )
+    _require(not unit.get("vision_card"), "unequip the vision card before releasing its slot")
     rewards = _triples(_define("VISION_CARD_SACRIFICE_ITEM_ID"))
     _rewards(rewards)
-    _require(
-        State.player.spend_lapis(_int(_define("REMOVE_MASTERCARD_LAPIS"), 1)),
-        "insufficient lapis",
-    )
-    State.player.deliver_mail(
-        AUTHORED_RETURN_MAIL_TITLE,
-        [(r["kind"], r["id"], r["count"]) for r in rewards],
-        message=AUTHORED_RETURN_MAIL_MESSAGE,
-    )
+    _require(State.player.spend_lapis(_int(_define("REMOVE_MASTERCARD_LAPIS"), 1)), "insufficient lapis")
+    State.player.deliver_mail(AUTHORED_RETURN_MAIL_TITLE, [(r["kind"], r["id"], r["count"]) for r in rewards],
+                              message=AUTHORED_RETURN_MAIL_MESSAGE)
     state["slots"][iid] = False
     _store("sublimation", state)
     out = _reply(spec)
@@ -1805,77 +1446,56 @@ def _recipe(n, count=1):
     rid, bid = str(_int(n.get("MpNE6gB5"), 1)), str(_int(n.get("staFu8U1"), 1))
     row = _table("F_RECIPE_MST", "MpNE6gB5").get(rid)
     book = _table("F_RECIPE_BOOK_MST", "staFu8U1").get(bid)
-    _require(
-        row and book and rid in str(book["8Qt4Ccew"]).split(","), "recipe/book mismatch"
-    )
+    _require(row and book and rid in str(book["8Qt4Ccew"]).split(","), "recipe/book mismatch")
     _require(_feature("craft").get("books", {}).get(bid), "recipe book is not owned")
     costs = _triples(row["HS7V6Ww1"])
     for cost in costs:
         cost["count"] *= count
-    selected = str(n.get("XjLm3Y0r") or "").strip()
+    selected = str(n.get('XjLm3Y0r') or '').strip()
     if selected:
-        ids = selected.split(",")
-        _require(
-            all(i.isascii() and i.isdigit() and int(i) > 0 for i in ids),
-            "invalid selected crafting materials",
-        )
-        allowed = Counter({str(r["id"]): r["count"] for r in costs if r["kind"] == 21})
-        _require(
-            not (Counter(ids) - allowed),
-            "selected crafting materials do not match recipe",
-        )
-    result = {
-        "kind": _int(row["gak9Gb3N"], 1),
-        "id": _int(row["6uIYE15X"], 1),
-        "count": _int(row["Qy5EvcK1"], 1) * count,
-    }
+        ids = selected.split(',')
+        _require(all(i.isascii() and i.isdigit() and int(i) > 0 for i in ids),
+                 'invalid selected crafting materials')
+        allowed = Counter({str(r['id']): r['count'] for r in costs if r['kind'] == 21})
+        _require(not (Counter(ids) - allowed), 'selected crafting materials do not match recipe')
+    result = {"kind": _int(row["gak9Gb3N"], 1), "id": _int(row["6uIYE15X"], 1),
+              "count": _int(row["Qy5EvcK1"], 1) * count}
     _rewards([result])
     return row, costs, _int(row["7UR4J2SE"]) * count, result
 
 
 def _craft_result(n, reward, bonuses=()):
-    return {
-        "staFu8U1": str(n["staFu8U1"]),
-        "MpNE6gB5": str(n["MpNE6gB5"]),
-        "jsvoa0I2": ":".join(str(reward[k]) for k in ("kind", "id", "count")),
-        "MHNbK26X": _reward_csv(bonuses),
-        "nM63Zvtp": "",
-    }
+    return {"staFu8U1": str(n["staFu8U1"]), "MpNE6gB5": str(n["MpNE6gB5"]),
+            "jsvoa0I2": ":".join(str(reward[k]) for k in ("kind", "id", "count")),
+            "MHNbK26X": _reward_csv(bonuses), "nM63Zvtp": ""}
 
 
 def _reward_csv(rows):
-    return ",".join(":".join(str(r[k]) for k in ("kind", "id", "count")) for r in rows)
+    return ','.join(':'.join(str(r[k]) for k in ('kind', 'id', 'count')) for r in rows)
 
 
 def _craft_byproducts(row, count=1):
-    text = str(row.get("MHNbK26X") or "").strip()
-    if text in ("", "0", "0,"):
+    text = str(row.get('MHNbK26X') or '').strip()
+    if text in ('', '0', '0,'):
         return []
-    chance, separator, items = text.partition(",")
+    chance, separator, items = text.partition(',')
     rate = _int(chance)
-    _require(separator and rate <= 100, "invalid byproduct rate")
+    _require(separator and rate <= 100, 'invalid byproduct rate')
     rewards = _triples(items)
     _rewards(rewards)
     hits = sum(rate == 100 or random.randrange(100) < rate for _ in range(count))
-    return [dict(r, count=r["count"] * hits) for r in rewards] if hits else []
+    return [dict(r, count=r['count'] * hits) for r in rewards] if hits else []
 
 
 def _craft_progress(row, count=1):
-    key = {
-        "20": "TOTAL_CRAFT_ITEM",
-        "21": "TOTAL_CRAFT_EQUIP",
-        "22": "TOTAL_CRAFT_ABILITY",
-    }[str(row["gak9Gb3N"])]
-    State.player.bump_progress(key, count, what="completed crafting")
+    key = {'20': 'TOTAL_CRAFT_ITEM', '21': 'TOTAL_CRAFT_EQUIP', '22': 'TOTAL_CRAFT_ABILITY'}[str(row['gak9Gb3N'])]
+    State.player.bump_progress(key, count, what='completed crafting')
 
 
 @_action
 def craft_exe(spec, req):
     nodes = req.get("ayrzi0H4") or []
-    _require(
-        isinstance(nodes, list) and nodes and all(isinstance(n, dict) for n in nodes),
-        "invalid craft batch",
-    )
+    _require(isinstance(nodes, list) and nodes and all(isinstance(n, dict) for n in nodes), "invalid craft batch")
     costs, gil, rewards, results, bonuses, completed = [], 0, [], [], [], []
     for n in nodes:
         count = _int(n.get("3EhUu8Xm"), 1)
@@ -1912,26 +1532,18 @@ def _slot(n, operation):
 def _slot_row(n, slot):
     def date(value):
         return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(value)) if value else ""
-
-    return {
-        "gak9Gb3N": str(n["gak9Gb3N"]),
-        "6ukvMSg9": str(n["6ukvMSg9"]),
-        "1J7WnqxL": str(slot.get("join_reason", 0)),
-        "MpNE6gB5": str(slot.get("recipe", 0)),
-        "f5De4ZpL": date(slot.get("start", 0)),
-        "qpUQ7cE8": date(slot.get("end", 0)),
-        "nRHg3K2h": str(_craft_charge(slot)),
-        "MN1g2DBs": str(max(0, math.ceil(slot.get("end", 0) - time.time()))),
-    }
+    return {"gak9Gb3N": str(n["gak9Gb3N"]), "6ukvMSg9": str(n["6ukvMSg9"]),
+            "1J7WnqxL": str(slot.get("join_reason", 0)), "MpNE6gB5": str(slot.get("recipe", 0)),
+            "f5De4ZpL": date(slot.get("start", 0)), "qpUQ7cE8": date(slot.get("end", 0)),
+            "nRHg3K2h": str(_craft_charge(slot)),
+            "MN1g2DBs": str(max(0, math.ceil(slot.get("end", 0) - time.time())))}
 
 
 def _craft_charge(slot):
     # Local legacy timer policy. GL9 supplies this price from the server;
     # use one lapis per started three minutes and the shipped 5,000 cap.
-    remaining = max(0, math.ceil(slot.get("end", 0) - time.time()))
-    return min(
-        _int(_define("CRAFT_TIME_REDUCTION_COST_LIMIT")), (remaining + 179) // 180
-    )
+    remaining = max(0, math.ceil(slot.get('end', 0) - time.time()))
+    return min(_int(_define('CRAFT_TIME_REDUCTION_COST_LIMIT')), (remaining + 179) // 180)
 
 
 @_action
@@ -1944,12 +1556,7 @@ def craft_start(spec, req):
     duration = _int(row["M5VLKe2F"])
     _pay(costs, gil)
     now = int(time.time())
-    slot.update(
-        recipe=str(n["MpNE6gB5"]),
-        book=str(n["staFu8U1"]),
-        start=now,
-        end=now + duration,
-    )
+    slot.update(recipe=str(n["MpNE6gB5"]), book=str(n["staFu8U1"]), start=now, end=now + duration)
     _store("craft", state)
     out = _reply(spec)
     out["yeXn0tk1"] = [_slot_row(n, slot)]
@@ -1960,13 +1567,8 @@ def craft_start(spec, req):
 def craft_cancel(spec, req):
     n = _node(req, "0eDvu2N3") or {}
     state, slot = _slot(n, 4)
-    _require(
-        str(slot.get("recipe", 0)) == str(n.get("MpNE6gB5")) and slot.get("recipe"),
-        "active recipe mismatch",
-    )
-    _require(
-        str(n.get("I5o3stxJ", 0)) in ("0", "False"), "cancellation cannot use lapis"
-    )
+    _require(str(slot.get("recipe", 0)) == str(n.get("MpNE6gB5")) and slot.get("recipe"), "active recipe mismatch")
+    _require(str(n.get("I5o3stxJ", 0)) in ("0", "False"), "cancellation cannot use lapis")
     slot.update(recipe=0, start=0, end=0)
     _store("craft", state)  # AUTHORED no refund and no output
     out = _reply(spec)
@@ -1978,18 +1580,11 @@ def craft_cancel(spec, req):
 def craft_end(spec, req):
     n = _node(req, "0eDvu2N3") or {}
     state, slot = _slot(n, 3)
-    _require(
-        slot.get("recipe") and str(slot["recipe"]) == str(n.get("MpNE6gB5")),
-        "active recipe mismatch",
-    )
+    _require(slot.get("recipe") and str(slot["recipe"]) == str(n.get("MpNE6gB5")), "active recipe mismatch")
     charge = _craft_charge(slot)
     if charge:
-        _require(
-            str(n.get("I5o3stxJ", 0)) in ("1", "True", "true"), "craft is unfinished"
-        )
-        _require(
-            State.player.spend_lapis(charge), "insufficient instant-completion lapis"
-        )
+        _require(str(n.get('I5o3stxJ', 0)) in ('1', 'True', 'true'), 'craft is unfinished')
+        _require(State.player.spend_lapis(charge), 'insufficient instant-completion lapis')
     selected = dict(n, staFu8U1=slot["book"])
     row, costs, gil, reward = _recipe(selected)
     bonuses = _craft_byproducts(row)
@@ -2150,76 +1745,64 @@ def serve_feature_state(spec, reply_id=None):
     # The native automatic conversion screen can stall before sending its
     # request. Bank EXP when inventory is refreshed, leaving fresh summon
     # awards in the roster so their reveal can resolve the awarded instance.
-    if (
-        reply_id != "9fVIioy1"
-        and ("LhVz6aD2" in spec or UNIT_GROUP in spec)
-        and convert_material_units(State.player)
-    ):
+    if (reply_id != '9fVIioy1' and ('LhVz6aD2' in spec or UNIT_GROUP in spec)
+            and convert_material_units(State.player)):
         spec = dict(spec, z36FApms=_point_rows())
-    if (
-        reply_id
-        not in {"75fYdNxq", "X07iYtp5", "6H1R9WID", "u7Id4bMg", "9KN5rcwj", "syKz34cE"}
-        and "LhVz6aD2" not in spec
-    ):
+    if reply_id not in {'75fYdNxq', 'X07iYtp5', '6H1R9WID', 'u7Id4bMg',
+                        '9KN5rcwj', 'syKz34cE'} and 'LhVz6aD2' not in spec:
         return spec
     out = dict(spec)
-    out["nSG9Jb1s"] = _archive_rows()
-    craft = deepcopy(_feature("craft"))
-    release = switch_position(_define("CRAFT_RELEASE_SWITCH_ID"))
-    unlocked = bool(craft.get("books")) or (
-        release and release[1] in State.player.switches.get(release[0], set())
-    )
-    if unlocked and State.player.mode != "frozen":
-        slots = craft.setdefault("slots", {})
+    out['nSG9Jb1s'] = _archive_rows()
+    craft = deepcopy(_feature('craft'))
+    release = switch_position(_define('CRAFT_RELEASE_SWITCH_ID'))
+    unlocked = bool(craft.get('books')) or (release and release[1] in State.player.switches.get(release[0], set()))
+    if unlocked and State.player.mode != 'frozen':
+        slots = craft.setdefault('slots', {})
         changed = False
-        for category in ("20", "21", "22"):
+        for category in ('20', '21', '22'):
             for number in range(1, 5):
-                key = category + ":" + str(number)
+                key = category + ':' + str(number)
                 if key not in slots:
-                    slots[key] = {"recipe": 0, "start": 0, "end": 0, "join_reason": 0}
+                    slots[key] = {'recipe': 0, 'start': 0, 'end': 0, 'join_reason': 0}
                     changed = True
         if changed:
-            _store("craft", craft)
-    out["PmR4z1S7"] = list(_service_master("gifts").values())
-    out["h5XGny0N"] = list(_feature("gift").get("receipts", {}).values())
-    out["z36FApms"] = _point_rows()
-    out["E4r63ukD"] = list(_service_master("trust_exchange").values())
-    out["ibt8aCI7"] = [
-        {"d9gKeu0T": str(i), "0zBQbX4N": str(count)}
-        for i, count in _feature("exchange").get("counts", {}).items()
-    ]
-    out["gy84FjCA"] = [
-        _slot_row({"gak9Gb3N": category, "6ukvMSg9": number}, slot)
-        for key, slot in _feature("craft").get("slots", {}).items()
-        for category, number in [key.split(":")]
-    ]
+            _store('craft', craft)
+    out['PmR4z1S7'] = list(_service_master('gifts').values())
+    out['h5XGny0N'] = list(_feature('gift').get('receipts', {}).values())
+    out['z36FApms'] = _point_rows()
+    out['E4r63ukD'] = list(_service_master('trust_exchange').values())
+    out['ibt8aCI7'] = [{'d9gKeu0T': str(i), '0zBQbX4N': str(count)}
+                      for i, count in _feature('exchange').get('counts', {}).items()]
+    out['gy84FjCA'] = [_slot_row({'gak9Gb3N': category, '6ukvMSg9': number}, slot)
+                       for key, slot in _feature('craft').get('slots', {}).items()
+                       for category, number in [key.split(':')]]
     return out
 
 
 HANDLERS = {
-    "sxK2HG6T": item_buy,  # ItemBuyRequest
-    "PIv7u8jU": strongbox_open,  # StrongBoxOpenRequest
-    "I7fmVX3R": exchange_shop,  # ExchangeShopRequest
-    "syKz34cE": shop_exchange_list,  # ShopExchangeItemListRequest
-    "xD5b6PqQ": shop_exchange_item,  # ShopExchangeItemRequest
-    "Vgi7j68T": shop_exchange_unit,  # ShopExchangeUnitRequest
-    "LiM9Had2": medal_exchange,  # MedalExchangeRequest
-    "i0woEP4B": variable_store_check,  # VariableStoreCheckRequest
-    "wukWY4t2": trophy_reward,  # TrophyRewardRequest
-    "5J14x3Qz": vision_card_mix,  # VisionCardMixRequest
-    "TmS3EjZ8": vision_card_display,  # VisionCardDisplayRequest
-    "a54L9CKY": unit_sublimation,  # UnitSublimationRequest
-    "s48Qzvhd": sublimation_skill,  # SublimationSkillRequest
-    "nsxUW3Y7": unit_use_point,  # UnitUsePointRequest
-    "Pf5C8xjJ": unit_nv_class_up,  # UnitNvClassUpRequest
-    "V8GtMQ2q": unit_nvp_class_up,  # UnitNvpClassUpRequest
-    "k6NI9Tm1": unit_ex_class_up,  # UnitExClassUpRequest
-    "QkN1Sp64": craft_add,  # CraftAddRequest
-    "79xDN1Mw": craft_cancel,  # CraftCancelRequest
-    "WIuvh09n": craft_end,  # CraftEndRequest
-    "PKDhIN34": craft_exe,  # CraftExeRequest
-    "Gr9zxXk5": craft_start,  # CraftStartRequest
-    "qxUUaS8s": hidden_skill_upgrade,  # sgHiddenSkillUpgrade
-    "23fbcXt4": master_card_release,  # MasterCardReleaseRequest
-    "9KN5rcwj": gift_update,  # GiftUpdateRequest
+    "sxK2HG6T": item_buy,                  # ItemBuyRequest
+    "PIv7u8jU": strongbox_open,            # StrongBoxOpenRequest
+    "I7fmVX3R": exchange_shop,             # ExchangeShopRequest
+    "syKz34cE": shop_exchange_list,        # ShopExchangeItemListRequest
+    "xD5b6PqQ": shop_exchange_item,        # ShopExchangeItemRequest
+    "Vgi7j68T": shop_exchange_unit,        # ShopExchangeUnitRequest
+    "LiM9Had2": medal_exchange,           # MedalExchangeRequest
+    "i0woEP4B": variable_store_check,     # VariableStoreCheckRequest
+    "wukWY4t2": trophy_reward,            # TrophyRewardRequest
+    "5J14x3Qz": vision_card_mix,          # VisionCardMixRequest
+    "TmS3EjZ8": vision_card_display,      # VisionCardDisplayRequest
+    "a54L9CKY": unit_sublimation,         # UnitSublimationRequest
+    "s48Qzvhd": sublimation_skill,        # SublimationSkillRequest
+    "nsxUW3Y7": unit_use_point,           # UnitUsePointRequest
+    "Pf5C8xjJ": unit_nv_class_up,         # UnitNvClassUpRequest
+    "V8GtMQ2q": unit_nvp_class_up,        # UnitNvpClassUpRequest
+    "k6NI9Tm1": unit_ex_class_up,         # UnitExClassUpRequest
+    "QkN1Sp64": craft_add,               # CraftAddRequest
+    "79xDN1Mw": craft_cancel,            # CraftCancelRequest
+    "WIuvh09n": craft_end,               # CraftEndRequest
+    "PKDhIN34": craft_exe,               # CraftExeRequest
+    "Gr9zxXk5": craft_start,             # CraftStartRequest
+    "qxUUaS8s": hidden_skill_upgrade,     # sgHiddenSkillUpgrade
+    "23fbcXt4": master_card_release,      # MasterCardReleaseRequest
+    "9KN5rcwj": gift_update,             # GiftUpdateRequest
 }

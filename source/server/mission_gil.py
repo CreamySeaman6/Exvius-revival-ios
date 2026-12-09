@@ -21,17 +21,11 @@ LEDGER = "exvius_mission_gil"
 
 
 def enabled() -> bool:
-    return os.environ.get("EXVIUS_MISSION_GIL", "1").strip().lower() not in (
-        "0",
-        "off",
-        "false",
-        "no",
-    )
+    return os.environ.get("EXVIUS_MISSION_GIL", "1").strip().lower() not in ("0", "off", "false", "no")
 
 
 def amount(mid) -> int:
     from player_state import _load_ndjson
-
     row = _load_ndjson("F_MISSION_MST.ndjson", "qo3PECw6").get(str(mid)) or {}
     try:
         return max(0, int(row.get("7UR4J2SE") or 0))

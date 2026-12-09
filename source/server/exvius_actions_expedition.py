@@ -24,45 +24,19 @@ from pathlib import Path
 from exvius_actions import UNIT_GROUP, _mst, _node, _parse_rewards, _refresh
 from ffbe_battle import _switch_container
 from ffbe_state import State, _note
-from player_state import (
-    GRANT_BAG_PROJECTED,
-    STORAGE_CURRENCY,
-    switch_position,
-    unit_mst,
-    vision_card_key,
-)
+from player_state import GRANT_BAG_PROJECTED, STORAGE_CURRENCY, switch_position, unit_mst, vision_card_key
 
-DAY_ANCHOR = 14400  # The offline daily reset (04:00 UTC), as for attempt limits.
-OFFERS_VERSION = 2  # Saves offered under the older sequential scheme are re-dealt once.
-AUTHORED_PARTY_LIMIT = 5  # Conservative offline expedition selection limit.
+DAY_ANCHOR = 14400                       # The offline daily reset (04:00 UTC), as for attempt limits.
+OFFERS_VERSION = 2                       # Saves offered under the older sequential scheme are re-dealt once.
+AUTHORED_PARTY_LIMIT = 5                 # Conservative offline expedition selection limit.
 
 QUEST = "67l03PW2"
 SLOT = "b7Ay4Ju8"
-SLOT_FIELDS = (
-    "YLi31qam",
-    "o0T4S52k",
-    "G4L0YIB2",
-    "2A6fYiEC",
-    "w1JG7i9j",
-    "XZ4Kh7Ic",
-    "93Y6evuT",
-    "80NUYFMJ",
-    "2c8nqLrM",
-    "xBi3L6yR",
-    "r21y0YzS",
-    "Na7YM2v4",
-    "nQ1iAGf3",
-)
-LINE_COLUMNS = (
-    "9neAsUui",
-    "VcnF0Qyt",
-    "JRpHYrcf",
-    "xQGaV4rq",
-    "Z9DG2ftx",
-    "nnh27KwE",
-    "xJIcglf6",
-    "ybd0k1yF",
-)
+SLOT_FIELDS = ("YLi31qam", "o0T4S52k", "G4L0YIB2", "2A6fYiEC", "w1JG7i9j",
+               "XZ4Kh7Ic", "93Y6evuT", "80NUYFMJ", "2c8nqLrM", "xBi3L6yR",
+               "r21y0YzS", "Na7YM2v4", "nQ1iAGf3")
+LINE_COLUMNS = ("9neAsUui", "VcnF0Qyt", "JRpHYrcf", "xQGaV4rq", "Z9DG2ftx",
+                "nnh27KwE", "xJIcglf6", "ybd0k1yF")
 
 
 def _int(value, default=0):
@@ -107,49 +81,37 @@ def _define(key):
 def _quest_reply(spec):
     rows = deepcopy(list(_store("expedition").get("quests", {}).values()))
     day = (int(time.time()) - 14400) // 86400
-    attempts = _store("expedition").get("daily_attempts", {})
+    attempts = _store('expedition').get('daily_attempts', {})
     for row in rows:
-        key = str(day) + ":" + str(row.get("Ko86047K"))
-        row["mqbn4Gdm"] = str(attempts.get(key, row.get("mqbn4Gdm", "0")))
+        key = str(day) + ':' + str(row.get('Ko86047K'))
+        row['mqbn4Gdm'] = str(attempts.get(key, row.get('mqbn4Gdm', '0')))
     return _out(spec, **{QUEST: rows})
 
 
 def _points():
     block = _expedition_week()
-    return [
-        {
-            "92l3W8pW": str(block.get("points", 0)),
-            "edd6db2H": "0",
-            "O82h92n5": str(block.get("reset", 0)),
-        }
-    ]
+    return [{"92l3W8pW": str(block.get("points", 0)), "edd6db2H": "0",
+             "O82h92n5": str(block.get("reset", 0))}]
 
 
 def _atomic(fn):
     @wraps(fn)
     def call(spec, req):
         from exvius_actions_shops import _action
-
         return _action(fn)(spec, req)
-
     return call
 
 
 def _expedition_policy():
-    return json.loads(
-        Path(__file__)
-        .with_name("content")
-        .joinpath("expeditions.json")
-        .read_text(encoding="utf8")
-    )
+    return json.loads(Path(__file__).with_name('content').joinpath('expeditions.json').read_text(encoding='utf8'))
 
 
 def _expedition_week():
-    block = deepcopy(_store("expedition"))
+    block = deepcopy(_store('expedition'))
     now = int(time.time())
     # Global's offline weekly cycle is anchored to Thursday 04:00 UTC.
     week = (now - 14400) // 604800
-    if block.get("week") != week:
+    if block.get('week') != week:
         block.update(week=week, points=0, reset=(week + 1) * 604800 + 14400, claimed=[])
     return block
 
@@ -157,52 +119,34 @@ def _expedition_week():
 def _milestones(block):
     policy = _expedition_policy()
     result = []
-    for row in policy["milestones"]:
-        reward = row["reward"]
-        if row["id"] == "3" and block["week"] % 2:
-            reward = policy["alternate_pot"] + ",23:110003:5"
-        result.append(
-            {
-                "k60s8T42": row["id"],
-                "p1H8307H": str(row["points"]),
-                "3JND4wjr": (
-                    "2"
-                    if row["id"] in block.get("claimed", [])
-                    else "1"
-                    if block.get("points", 0) >= row["points"]
-                    else "0"
-                ),
-                "23tA3948": reward,
-            }
-        )
+    for row in policy['milestones']:
+        reward = row['reward']
+        if row['id'] == '3' and block['week'] % 2:
+            reward = policy['alternate_pot'] + ',23:110003:5'
+        result.append({'k60s8T42': row['id'], 'p1H8307H': str(row['points']),
+                       '3JND4wjr': ('2' if row['id'] in block.get('claimed', []) else
+                                    '1' if block.get('points', 0) >= row['points'] else '0'),
+                       '23tA3948': reward})
     return result
 
 
 def _expedition_rewards(text):
     from exvius_actions_shops import _require, _rewards
     from exvius_rewards import parse
-
     result = []
-    pools = _expedition_policy()["random_item_pools"]
+    pools = _expedition_policy()['random_item_pools']
     try:
         # The original Moogle Cave has an explicit zero-count display row.
-        rows = parse(
-            ",".join(
-                e
-                for e in str(text or "").split(",")
-                if e and len(e.split(":")) >= 3 and e.split(":")[2] != "0"
-            )
-        )
+        rows = parse(','.join(e for e in str(text or '').split(',')
+                              if e and len(e.split(':')) >= 3 and e.split(':')[2] != '0'))
     except ValueError as exc:
         _require(False, str(exc))
     for reward in rows:
-        kind, iid, count = reward["kind"], reward["id"], reward["count"]
+        kind, iid, count = reward['kind'], reward['id'], reward['count']
         if kind == 20 and str(iid) in pools:
             # These native IDs are display categories, never actual inventory.
             for _ in range(count):
-                result.append(
-                    {"kind": 20, "id": secrets.choice(pools[str(iid)]), "count": 1}
-                )
+                result.append({'kind': 20, 'id': secrets.choice(pools[str(iid)]), 'count': 1})
             continue
         result.append(reward)
     _rewards(result)
@@ -210,7 +154,7 @@ def _expedition_rewards(text):
 
 
 def _reward_csv(rewards):
-    return __import__("exvius_rewards").reward_text(rewards)
+    return __import__('exvius_rewards').reward_text(rewards)
 
 
 # --- offers --------------------------------------------------------------------------------------------
@@ -252,11 +196,8 @@ def _fixed_ids(masters, now):
     for mid, row in masters.items():
         if _kind(row) == MOOGLE and _in_dates(row, now):
             out.append(mid)
-        elif (
-            _kind(row) == SUPERCITE
-            and _in_dates(row, now)
-            and weekday in str(row.get("5BsSnrD4") or "").split(",")
-        ):
+        elif _kind(row) == SUPERCITE and _in_dates(row, now) and \
+                weekday in str(row.get("5BsSnrD4") or "").split(","):
             out.append(mid)
     return sorted(out, key=int)
 
@@ -270,44 +211,25 @@ def _tutorial_start(masters):
 def _offer(block, mid):
     block["serial"] = _int(block.get("serial")) + 1
     key = "offline-" + str(block["serial"])
-    block.setdefault("quests", {})[key] = {
-        "q3D53k94": key,
-        "Ko86047K": str(mid),
-        "7mA422N6": "",
-        "Tx6MGkJ1": "0",
-        "2CL6pZmE": "0",
-        "3JND4wjr": "1",
-        "Sf2m961q": "0",
-        "mqbn4Gdm": "0",
-        "O82h92n5": "0",
-        "2A6fYiEC": "",
-    }
+    block.setdefault("quests", {})[key] = {"q3D53k94": key, "Ko86047K": str(mid), "7mA422N6": "", "Tx6MGkJ1": "0",
+                                           "2CL6pZmE": "0", "3JND4wjr": "1", "Sf2m961q": "0", "mqbn4Gdm": "0",
+                                           "O82h92n5": "0", "2A6fYiEC": ""}
 
 
 def _tutorial_pending(block, masters):
     if block.get("tutorial_done"):
         return False
-    return any(
-        _kind(masters.get(str(q.get("Ko86047K")))) == TUTORIAL
-        for q in block.get("quests", {}).values()
-    )
+    return any(_kind(masters.get(str(q.get("Ko86047K")))) == TUTORIAL for q in block.get("quests", {}).values())
 
 
 def _deal(block, masters, count):
     """Replace the available regular offers with `count` new ones."""
     quests = block.setdefault("quests", {})
-    for key in [
-        k
-        for k, q in quests.items()
-        if str(q.get("3JND4wjr")) != "2"
-        and _kind(masters.get(str(q.get("Ko86047K")))) == REGULAR
-    ]:
+    for key in [k for k, q in quests.items() if str(q.get("3JND4wjr")) != "2"
+                and _kind(masters.get(str(q.get("Ko86047K")))) == REGULAR]:
         del quests[key]
     listed = {str(q.get("Ko86047K")) for q in quests.values()}
-    pool = sorted(
-        (m for m, r in masters.items() if _kind(r) == REGULAR and m not in listed),
-        key=int,
-    )
+    pool = sorted((m for m, r in masters.items() if _kind(r) == REGULAR and m not in listed), key=int)
     rng = secrets.SystemRandom()
     for mid in rng.sample(pool, min(count, len(pool))):
         _offer(block, mid)
@@ -327,13 +249,9 @@ def _tidy(block, masters, now):
             continue
         seen.add(mid)
     fixed = _fixed_ids(masters, now)
-    for key in [
-        k
-        for k, q in quests.items()
-        if str(q.get("3JND4wjr")) != "2"
-        and _kind(masters.get(str(q.get("Ko86047K")))) in (SUPERCITE, MOOGLE)
-        and str(q.get("Ko86047K")) not in fixed
-    ]:
+    for key in [k for k, q in quests.items() if str(q.get("3JND4wjr")) != "2"
+                and _kind(masters.get(str(q.get("Ko86047K")))) in (SUPERCITE, MOOGLE)
+                and str(q.get("Ko86047K")) not in fixed]:
         del quests[key]
     listed = {str(q.get("Ko86047K")) for q in quests.values()}
     for mid in fixed:
@@ -358,15 +276,11 @@ def _settle_offers(block, masters, now, available):
             block["tutorial_done"] = True
         if block.get("tutorial_done"):
             _deal(block, masters, available)
-        block["next_free"] = min(
-            _int(block.get("next_free")) or _next_reset(now), _next_reset(now)
-        )
+        block["next_free"] = min(_int(block.get("next_free")) or _next_reset(now), _next_reset(now))
     block["offers"] = OFFERS_VERSION
     _tidy(block, masters, now)
     if block.get("tutorial_done") and not any(
-        _kind(masters.get(str(q.get("Ko86047K")))) == REGULAR
-        for q in block["quests"].values()
-    ):
+            _kind(masters.get(str(q.get("Ko86047K")))) == REGULAR for q in block["quests"].values()):
         _deal(block, masters, available)
     return block != before
 
@@ -375,10 +289,10 @@ def expedition_info(spec, req):
     """Open/reopen the native Expedition list with durable jobs and milestones."""
     masters = _mst("F_EXPEDITION_MST.ndjson", "Ko86047K")
     available = _int(_define("EXPEDITION_MAX_AVAILABLE"))
-    if masters and available > 0 and State.player.mode != "frozen":
-        block = deepcopy(_store("expedition"))
+    if masters and available > 0 and State.player.mode != 'frozen':
+        block = deepcopy(_store('expedition'))
         if _settle_offers(block, masters, int(time.time()), available):
-            _put("expedition", block)
+            _put('expedition', block)
     return expedition_refresh(spec, {})
 
 
@@ -386,8 +300,8 @@ def expedition_refresh(spec, req):
     out = _quest_reply(spec)
     block = deepcopy(_store("expedition"))
     out["nUM2AENx"] = [{"NB9uKefC": str(block.get("next_free", 0))}]
-    out["Ec901P4A"] = _milestones(_expedition_week())
-    out["nv1j95sC"] = _points()
+    out['Ec901P4A'] = _milestones(_expedition_week())
+    out['nv1j95sC'] = _points()
     node = _node(req, QUEST)
     # The original free-refresh request serializes an empty group, not [{}].
     if node is None and req.get(QUEST) == []:
@@ -398,9 +312,7 @@ def expedition_refresh(spec, req):
     selector = str(node.get("0B8RL54c") or "")
     exchange = _parse_rewards(_define("EXPEDITION_REFRESH_EXCHANGE"))
     payment = next((r for r in exchange if f"{r['kind']}:{r['id']}" == selector), None)
-    if selector and (
-        selector not in ("50:1", str(_define("EXPEDITION_REFRESH_ID"))) or not payment
-    ):
+    if selector and (selector not in ("50:1", str(_define("EXPEDITION_REFRESH_ID"))) or not payment):
         return _refuse(out, "unknown refresh selector; nothing charged")
     if not selector and now < _int(block.get("next_free")):
         return _refuse(out, "free refresh is not due")
@@ -412,13 +324,8 @@ def expedition_refresh(spec, req):
     if _tutorial_pending(block, masters):
         return _refuse(out, "the tutorial expeditions come first; nothing charged")
     if payment:
-        paid = (
-            State.player.spend_lapis(payment["count"])
-            if payment["kind"] == 50
-            else State.player.spend_item(
-                payment["kind"], payment["id"], payment["count"]
-            )
-        )
+        paid = (State.player.spend_lapis(payment["count"]) if payment["kind"] == 50 else
+                State.player.spend_item(payment["kind"], payment["id"], payment["count"]))
         if not paid:
             return _refuse(out, "insufficient refresh payment")
     _deal(block, masters, available)
@@ -428,8 +335,8 @@ def expedition_refresh(spec, req):
     out = _quest_reply(_refresh(spec))
     out["nUM2AENx"] = [{"NB9uKefC": str(block.get("next_free", 0))}]
     weekly = _expedition_week()
-    out["Ec901P4A"] = _milestones(weekly)
-    out["nv1j95sC"] = _points()
+    out['Ec901P4A'] = _milestones(weekly)
+    out['nv1j95sC'] = _points()
     return out
 
 
@@ -446,44 +353,24 @@ def expedition_start(spec, req):
         return _refuse(out, "start requires an available live quest")
     masters = _mst("F_EXPEDITION_MST.ndjson", "Ko86047K")
     row = masters.get(str(quest.get("Ko86047K"))) or {}
-    difficulty = (
-        _mst("F_EXPEDITION_DIFFICULTY_MST.ndjson", "Up7229W2").get(
-            str(row.get("Up7229W2"))
-        )
-        or {}
-    )
+    difficulty = _mst("F_EXPEDITION_DIFFICULTY_MST.ndjson", "Up7229W2").get(str(row.get("Up7229W2"))) or {}
     duration, gil = _int(difficulty.get("7Ac7722s")), _int(row.get("7LIoPpG9"), -1)
     pairs = [p.split(":") for p in str(node.get("7mA422N6") or "").split(",")]
     roster = {str(u["instance_id"]): u for u in State.player.data["roster"]}
     quests = _store("expedition").get("quests", {})
-    busy = {
-        p.split(":")[0]
-        for q in quests.values()
-        if str(q.get("3JND4wjr")) == "2"
-        for p in str(q.get("7mA422N6") or "").split(",")
-        if p
-    }
+    busy = {p.split(":")[0] for q in quests.values() if str(q.get("3JND4wjr")) == "2"
+            for p in str(q.get("7mA422N6") or "").split(",") if p}
     running = sum(str(q.get("3JND4wjr")) == "2" for q in quests.values())
-    if (
-        duration <= 0
-        or gil < 0
-        or not 1 <= len(pairs) <= AUTHORED_PARTY_LIMIT
-        or any(
-            len(p) != 2
-            or p[0] not in roster
-            or p[0] in busy
-            or str(roster[p[0]]["master_id"]) != p[1]
-            or roster[p[0]].get("storage_state", 0)
-            for p in pairs
-        )
-        or len({p[0] for p in pairs}) != len(pairs)
-        or running >= _int(_define("EXPEDITION_MAX_ONGOING"))
-    ):
+    if (duration <= 0 or gil < 0 or not 1 <= len(pairs) <= AUTHORED_PARTY_LIMIT or
+            any(len(p) != 2 or p[0] not in roster or p[0] in busy or
+                str(roster[p[0]]["master_id"]) != p[1] or roster[p[0]].get("storage_state", 0)
+                for p in pairs) or len({p[0] for p in pairs}) != len(pairs) or
+            running >= _int(_define("EXPEDITION_MAX_ONGOING"))):
         return _refuse(out, "invalid expedition party, capacity or master definition")
     limit = _int(row.get("7utfhGQa"))
     day = (int(time.time()) - 14400) // 86400
-    attempts = _store("expedition").get("daily_attempts", {})
-    attempt_key = str(day) + ":" + str(row.get("Ko86047K"))
+    attempts = _store('expedition').get('daily_attempts', {})
+    attempt_key = str(day) + ':' + str(row.get('Ko86047K'))
     if limit > 0 and _int(attempts.get(attempt_key)) >= limit:
         return _refuse(out, "expedition attempt limit reached")
     flag = node.get("sO308L0M", "0")
@@ -501,32 +388,22 @@ def expedition_start(spec, req):
             costs[kind, iid] = costs.get((kind, iid), 0) + count
             bonus += value
     if State.player.currencies.get("gil", 0) < gil or any(
-        State.player.item_count(k, i) < c for (k, i), c in costs.items()
-    ):
+            State.player.item_count(k, i) < c for (k, i), c in costs.items()):
         return _refuse(out, "insufficient start gil or consumables; nothing charged")
     State.player.spend_currency("gil", gil)
     for (kind, iid), count in costs.items():
         State.player.spend_item(kind, iid, count)
     now = int(time.time())
     block = deepcopy(_store("expedition"))
-    block["daily_attempts"] = {
-        k: v for k, v in attempts.items() if k.startswith(str(day) + ":")
-    }
-    block["daily_attempts"][attempt_key] = _int(attempts.get(attempt_key)) + 1
-    block["quests"][key].update(
-        {
-            "7mA422N6": ",".join(":".join(p) for p in pairs),
-            "Tx6MGkJ1": str(now),
-            "2CL6pZmE": str(now + duration),
-            "3JND4wjr": "2",
-            "Sf2m961q": str(bonus),
-            "mqbn4Gdm": str(_int(quest.get("mqbn4Gdm")) + 1),
-        }
-    )
+    block['daily_attempts'] = {k: v for k, v in attempts.items() if k.startswith(str(day) + ':')}
+    block['daily_attempts'][attempt_key] = _int(attempts.get(attempt_key)) + 1
+    block["quests"][key].update({"7mA422N6": ",".join(":".join(p) for p in pairs),
+                                "Tx6MGkJ1": str(now), "2CL6pZmE": str(now + duration),
+                                "3JND4wjr": "2", "Sf2m961q": str(bonus),
+                                "mqbn4Gdm": str(_int(quest.get("mqbn4Gdm")) + 1)})
     _put("expedition", block)
     from ffbe_player import score_quest_action
-
-    score_quest_action("44")
+    score_quest_action('44')
     return _quest_reply(_refresh(spec))
 
 
@@ -537,32 +414,20 @@ def expedition_accelerate(spec, req):
     duration = _int(_define("EXPEDITION_ADV_DUR"))
     now = int(time.time())
     if quest:
-        master = _mst("F_EXPEDITION_MST.ndjson", "Ko86047K").get(
-            str(quest.get("Ko86047K")), {}
-        )
-        if master.get("Kxx2fFgK"):
-            return _refuse(out, "Moogle Cave cannot be accelerated")
+        master = _mst('F_EXPEDITION_MST.ndjson', 'Ko86047K').get(str(quest.get('Ko86047K')), {})
+        if master.get('Kxx2fFgK'):
+            return _refuse(out, 'Moogle Cave cannot be accelerated')
     remaining = _int((quest or {}).get("2CL6pZmE")) - now
-    if (
-        not quest
-        or str(quest.get("3JND4wjr")) != "2"
-        or remaining <= 0
-        or duration <= 0
-        or len(costs) != 1
-        or f"{costs[0]['kind']}:{costs[0]['id']}" != _define("EXPEDITION_ACCELERATE_ID")
-        or str(node.get("8Pa9U16z"))
-        != f"{costs[0]['kind']}:{costs[0]['id']}:{costs[0]['count']}"
-        or costs[0]["count"] > (remaining + duration - 1) // duration
-        or not _writable(out)
-    ):
+    if (not quest or str(quest.get("3JND4wjr")) != "2" or remaining <= 0 or duration <= 0 or
+            len(costs) != 1 or f"{costs[0]['kind']}:{costs[0]['id']}" != _define("EXPEDITION_ACCELERATE_ID") or
+            str(node.get("8Pa9U16z")) != f"{costs[0]['kind']}:{costs[0]['id']}:{costs[0]['count']}" or
+            costs[0]["count"] > (remaining + duration - 1) // duration or not _writable(out)):
         return _refuse(out, "invalid acceleration quest or expenditure")
     cost = costs[0]
     if not State.player.spend_item(cost["kind"], cost["id"], cost["count"]):
         return _refuse(out, "insufficient acceleration items")
     block = deepcopy(_store("expedition"))
-    block["quests"][key]["2CL6pZmE"] = str(
-        max(now, now + remaining - cost["count"] * duration)
-    )
+    block["quests"][key]["2CL6pZmE"] = str(max(now, now + remaining - cost["count"] * duration))
     _put("expedition", block)
     return _quest_reply(_refresh(spec))
 
@@ -707,22 +572,19 @@ def milestone_claim(spec, req):
 @_atomic
 def challenge_clear(spec, req):
     from exvius_actions_shops import _require
-
-    block = deepcopy(_store("challenge_reset"))
-    if not block.get("used"):
-        position = switch_position(_define("CHALLENGE_CLEAR_SWITCH"))
-        _require(
-            position and position[1] in State.player.switches.get(position[0], set()),
-            "challenge reset entitlement is not owned",
-        )
+    block = deepcopy(_store('challenge_reset'))
+    if not block.get('used'):
+        position = switch_position(_define('CHALLENGE_CLEAR_SWITCH'))
+        _require(position and position[1] in State.player.switches.get(position[0], set()),
+                 'challenge reset entitlement is not owned')
         # This explicit action resets challenge rewards, not story progression.
-        progress = State.player.data["progress"]
-        progress["cleared_challenges"] = {}
-        progress["paid_challenges"] = {}
-        State.player.data.get("exvius_repeat", {}).pop("non_lapis_claims", None)
+        progress = State.player.data['progress']
+        progress['cleared_challenges'] = {}
+        progress['paid_challenges'] = {}
+        State.player.data.get('exvius_repeat', {}).pop('non_lapis_claims', None)
         State.player.switches[position[0]].discard(position[1])
         block.update(used=True, time=int(time.time()))
-        _put("challenge_reset", block)
+        _put('challenge_reset', block)
     return _switches(_out(_refresh(spec), TQ5AJd2K=[]), [])
 
 
@@ -730,7 +592,7 @@ def _definition_rows(spec, tag):
     rows = spec.get(tag, [])
     if rows:
         return rows
-    for value in getattr(State, "replies", {}).values():
+    for value in getattr(State, 'replies', {}).values():
         if isinstance(value, dict) and value.get(tag):
             return value[tag]
     return []
@@ -825,17 +687,13 @@ def _switches(spec, ids):
     if positions:
         State.player.dirty = True
     out = _out(spec)
-    out["ExQ7H1ok"] = [
-        {"5opcUT9t": t, "juA0Z4m7": _switch_container(out, t)}
-        for t in sorted(State.player.data["progress"]["switches"])
-    ]
+    out["ExQ7H1ok"] = [{"5opcUT9t": t, "juA0Z4m7": _switch_container(out, t)}
+                        for t in sorted(State.player.data["progress"]["switches"])]
     return out
 
 
 def _csv(value):
-    return list(
-        dict.fromkeys(x.strip() for x in str(value or "").split(",") if x.strip())
-    )
+    return list(dict.fromkeys(x.strip() for x in str(value or "").split(",") if x.strip()))
 
 
 def mission_switch_update(spec, req):
@@ -850,27 +708,19 @@ def mission_switch_update(spec, req):
             parts = entry.split(":")
             if len(parts) != 3 or not all(p.isdigit() for p in parts):
                 return _refuse(spec, "malformed carry list; update refused")
-            entries.append(
-                dict(zip(("disp_order", "item_id", "count"), map(int, parts)))
-            )
+            entries.append(dict(zip(("disp_order", "item_id", "count"), map(int, parts))))
         old = State.player.data["inventory"].get("carry_items", [])
         before, after = {}, {}
         for row in old:
             before[row["item_id"]] = before.get(row["item_id"], 0) + row["count"]
         for row in entries:
             after[row["item_id"]] = after.get(row["item_id"], 0) + row["count"]
-        debits = {
-            iid: max(0, count - after.get(iid, 0)) for iid, count in before.items()
-        }
-        if (
-            len({r["disp_order"] for r in entries}) != len(entries)
-            or any(after.get(i, 0) > c for i, c in before.items())
-            or any(i not in before and c for i, c in after.items())
-            or any(State.player.item_count(20, i) < c for i, c in debits.items())
-        ):
-            return _refuse(
-                spec, "carry counts cannot increase or exceed owned inventory"
-            )
+        debits = {iid: max(0, count - after.get(iid, 0)) for iid, count in before.items()}
+        if (len({r["disp_order"] for r in entries}) != len(entries) or
+                any(after.get(i, 0) > c for i, c in before.items()) or
+                any(i not in before and c for i, c in after.items()) or
+                any(State.player.item_count(20, i) < c for i, c in debits.items())):
+            return _refuse(spec, "carry counts cannot increase or exceed owned inventory")
     if any(switch_position(sid) is None for sid in ids):
         return _refuse(spec, "unknown switch ID; update refused")
     out = _switches(spec, ids)
@@ -993,31 +843,24 @@ def quest_steps(spec, req):
     `mission_update` for the save only; these replies keep their own groups (the battle end's user-state
     projection and switch group already carry the result). The battle end adds one node per quest whose step
     is complete, so each node is handled on its own."""
-    for node in req.get("1sGiqV9T") or []:
+    for node in req.get('1sGiqV9T') or []:
         if isinstance(node, dict):
-            mission_update(spec, {**req, "1sGiqV9T": [node]})
+            mission_update(spec, {**req, '1sGiqV9T': [node]})
     return spec
 
 
 def _reward_rows(text):
     # Use the project's currency shorthand, but refuse unrecovered unit suffixes.
     from ffbe_player import _parse_reward
-
     entries = str(text or "").split(",")
-    if any(
-        len(e.split(":")) not in (2, 3) or not all(p.isdigit() for p in e.split(":"))
-        for e in entries
-    ):
+    if any(len(e.split(":")) not in (2, 3) or not all(p.isdigit() for p in e.split(":")) for e in entries):
         return None
     rows = [{"kind": k, "id": i, "count": c} for k, i, c in _parse_reward(text)]
     if not rows or len(rows) != len(entries):
         return None
     for r in rows:
-        if (
-            r["kind"] not in STORAGE_CURRENCY
-            and str(r["kind"]) not in GRANT_BAG_PROJECTED
-            and r["kind"] not in (10, 21)
-        ) or (r["kind"] == 10 and unit_mst(r["id"]) is None):
+        if (r["kind"] not in STORAGE_CURRENCY and str(r["kind"]) not in GRANT_BAG_PROJECTED
+                and r["kind"] not in (10, 21)) or (r["kind"] == 10 and unit_mst(r["id"]) is None):
             return None
     return rows
 
@@ -1029,12 +872,7 @@ def comeback_claim(spec, req):
     block = deepcopy(_store("comeback"))
     group = _mst("F_SG_COMEBACK_QUEST_GROUP_MST.ndjson", "MqUuo1XR").get(campaign)
     out = _out(spec, bbjE3Nwh=[])
-    if (
-        not group
-        or not ids
-        or str(block.get("campaign")) != campaign
-        or not _writable(out)
-    ):
+    if (not group or not ids or str(block.get("campaign")) != campaign or not _writable(out)):
         return _refuse(out, "no active matching comeback campaign")
     masters = _mst("F_SG_COMEBACK_QUEST_MST.ndjson", "ElOXu3qi")
     grants, selected = [], []
@@ -1045,25 +883,13 @@ def comeback_claim(spec, req):
             selected.append(user)
             continue
         rewards = _reward_rows(row.get("dX6cor8j"))
-        if (
-            str(row.get("zF6QIY2r")) != str(group["zF6QIY2r"])
-            or str(user.get("6tSP4s8J")) != "2"
-            or not rewards
-            or _int(user.get("5rMfWv4X")) < _int(row.get("oz5Vt6AR"))
-        ):
-            return _refuse(
-                out, "comeback quest is not claimable or reward encoding unsupported"
-            )
-        user.update(
-            {
-                "9Tbns0eI": str(State.player.data["identity"]["user_id"]),
-                "MqUuo1XR": campaign,
-                "zF6QIY2r": str(group["zF6QIY2r"]),
-                "ElOXu3qi": qid,
-                "Pzn5h0Ga": str(row.get("Pzn5h0Ga") or ""),
-                "6tSP4s8J": "3",
-            }
-        )
+        if (str(row.get("zF6QIY2r")) != str(group["zF6QIY2r"]) or
+                str(user.get("6tSP4s8J")) != "2" or not rewards or
+                _int(user.get("5rMfWv4X")) < _int(row.get("oz5Vt6AR"))):
+            return _refuse(out, "comeback quest is not claimable or reward encoding unsupported")
+        user.update({"9Tbns0eI": str(State.player.data["identity"]["user_id"]),
+                     "MqUuo1XR": campaign, "zF6QIY2r": str(group["zF6QIY2r"]),
+                     "ElOXu3qi": qid, "Pzn5h0Ga": str(row.get("Pzn5h0Ga") or ""), "6tSP4s8J": "3"})
         block["quests"][qid] = user
         grants.extend(rewards)
         selected.append(user)
@@ -1094,16 +920,7 @@ def _panel_rewards(text):
     return rows
 
 
-PANEL_LINES = (
-    (1, 2, 3),
-    (4, 5, 6),
-    (7, 8, 9),
-    (1, 4, 7),
-    (2, 5, 8),
-    (3, 6, 9),
-    (1, 5, 9),
-    (3, 5, 7),
-)
+PANEL_LINES = ((1, 2, 3), (4, 5, 6), (7, 8, 9), (1, 4, 7), (2, 5, 8), (3, 6, 9), (1, 5, 9), (3, 5, 7))
 
 
 def _panel_reached(gid):
@@ -1112,20 +929,12 @@ def _panel_reached(gid):
     `L<n>` is "Lines Completed: n" (PANEL_QUEST_LINE_COMPLETE_<n>): any n of the board's eight lines, not one
     particular line. Reading L1 as the top row refused a completed middle row (2026-11-06)."""
     from ffbe_player import _quest_index, player_progress
-
-    quests = [
-        q
-        for q in _mst("F_PANEL_QUEST_MST.ndjson", "V36ygRYs").values()
-        if str(q.get("zF6QIY2r")) == gid
-    ]
+    quests = [q for q in _mst("F_PANEL_QUEST_MST.ndjson", "V36ygRYs").values()
+              if str(q.get("zF6QIY2r")) == gid]
     index = _quest_index()
-    cleared = {
-        _int(q.get("Z0EN6jSh"))
-        for q in quests
-        if _int(q.get("oz5Vt6AR")) > 0
-        and player_progress(str(q["V36ygRYs"]), index.get(str(q["V36ygRYs"])) or {})
-        >= _int(q["oz5Vt6AR"])
-    }
+    cleared = {_int(q.get('Z0EN6jSh')) for q in quests
+               if _int(q.get("oz5Vt6AR")) > 0 and
+               player_progress(str(q["V36ygRYs"]), index.get(str(q["V36ygRYs"])) or {}) >= _int(q["oz5Vt6AR"])}
     lines = sum(all(p in cleared for p in line) for line in PANEL_LINES)
     reached = {f"L{n}": lines >= n for n in range(1, 9)}
     reached["COMPLETED"] = bool(quests) and len(cleared) == len(quests)
@@ -1133,11 +942,7 @@ def _panel_reached(gid):
 
 
 def _panel_column(key):
-    return (
-        "5e2xo65x"
-        if key == "COMPLETED"
-        else dict(zip((f"L{i}" for i in range(1, 9)), LINE_COLUMNS)).get(key)
-    )
+    return "5e2xo65x" if key == "COMPLETED" else dict(zip((f"L{i}" for i in range(1, 9)), LINE_COLUMNS)).get(key)
 
 
 def panel_extra_rows(picked=None):
@@ -1149,30 +954,21 @@ def panel_extra_rows(picked=None):
     0 -> it sends `sgPanelQuestExtraRewardRequest` (0x24c8724). The list is cleared by every reply that
     carries the tag (`onReadStarted` 0x19590c4), so every reply sends the full set."""
     from ffbe_player import panel_quest_picked
-
     claimed = _store("panel").get("claimed", {})
     rows = []
-    for gid, grow in panel_quest_picked() if picked is None else picked:
+    for gid, grow in (panel_quest_picked() if picked is None else picked):
         schedule = str(grow.get("fK3W9qYA") or "")
         for key, reached in _panel_reached(gid).items():
             if not reached or not str(grow.get(_panel_column(key)) or "").strip():
                 continue
-            rows.append(
-                {
-                    "fK3W9qYA": schedule,
-                    "zF6QIY2r": gid,
-                    "xm7c08IS": key,
-                    "QCLs6SV8": "1" if f"{schedule}:{gid}:{key}" in claimed else "0",
-                }
-            )
+            rows.append({"fK3W9qYA": schedule, "zF6QIY2r": gid, "xm7c08IS": key,
+                         "QCLs6SV8": "1" if f"{schedule}:{gid}:{key}" in claimed else "0"})
     return rows
 
 
 def panel_extra(spec, req):
     node = _node(req, "QxrSeO56") or {}
-    schedule, gid, key = (
-        str(node.get(k) or "") for k in ("fK3W9qYA", "zF6QIY2r", "xm7c08IS")
-    )
+    schedule, gid, key = (str(node.get(k) or "") for k in ("fK3W9qYA", "zF6QIY2r", "xm7c08IS"))
     column = _panel_column(key)
     group = _mst("F_PANEL_QUEST_GROUP_MST.ndjson", "zF6QIY2r").get(gid) or {}
     out = _out(spec, jksIZE9U=panel_extra_rows())
@@ -1213,29 +1009,20 @@ def extra_challenge_info(spec, req):
             _note("extra challenge: unknown mission " + mid)
             continue
         row = progress.get(mid, {})
-        rows.append(
-            {
-                "qo3PECw6": mid,
-                **{
-                    k: str(row.get(k) or "")
-                    for k in ("qdhWF7z9", "wf5Toh4k", "JJuN3uaH")
-                },
-            }
-        )
+        rows.append({"qo3PECw6": mid, **{k: str(row.get(k) or "") for k in
+                     ("qdhWF7z9", "wf5Toh4k", "JJuN3uaH")}})
     return _out(spec, vKmaUfYm=rows)
 
 
 def exbonus_update(spec, req):
     node = _node(req, "N7LA1tUj") or {}
     iid = str(node.get("og2GHy49") or "")
-    unit = next(
-        (u for u in State.player.data["roster"] if str(u["instance_id"]) == iid), None
-    )
+    unit = next((u for u in State.player.data["roster"] if str(u["instance_id"]) == iid), None)
     if not unit:
         return _refuse(spec, "EX-bonus target is not owned")
     groups = State.player.exbonus_groups()
-    if not any(r["og2GHy49"] == iid for r in groups["5moIRSz6"]):
-        groups["5moIRSz6"].append({"og2GHy49": iid, "upv38FtD": "1"})
+    if not any(r['og2GHy49'] == iid for r in groups['5moIRSz6']):
+        groups['5moIRSz6'].append({'og2GHy49': iid, 'upv38FtD': '1'})
     return _out(spec, **groups)
 
 
@@ -1329,25 +1116,21 @@ def _slot_key(node):
 
 
 def _slot_row(slot):
-    row = {
-        k: str(slot.get(k) or "")
-        for k in SLOT_FIELDS
-        if k not in ("2A6fYiEC", "xBi3L6yR", "Na7YM2v4")
-    }
+    row = {k: str(slot.get(k) or "") for k in SLOT_FIELDS if k not in ("2A6fYiEC", "xBi3L6yR", "Na7YM2v4")}
     row["52W9gGbR"] = str(slot.get("2A6fYiEC") or "")
     return row
 
 
 def _retain_owned_equipment():
     owned = State.player.equip_item_rows()
-    equipment = State.player.data["inventory"].setdefault("equipment", [])
-    by_id = {str(e["item_id"]): e for e in equipment}
+    equipment = State.player.data['inventory'].setdefault('equipment', [])
+    by_id = {str(e['item_id']): e for e in equipment}
     for row in owned:
-        iid, count = row["J1YX9kmM"], int(row["Qy5EvcK1"])
+        iid, count = row['J1YX9kmM'], int(row['Qy5EvcK1'])
         if iid in by_id:
-            by_id[iid]["count"] = max(int(by_id[iid].get("count", 0)), count)
+            by_id[iid]['count'] = max(int(by_id[iid].get('count', 0)), count)
         else:
-            equipment.append({"item_id": int(iid), "count": count})
+            equipment.append({'item_id': int(iid), 'count': count})
     return owned
 
 
@@ -1410,67 +1193,35 @@ def _wire_loadouts(slot, members, slots=5):
 
 def party_save(spec, req):
     node = _node(req, SLOT)
-    if (
-        not node
-        or _int(node.get("YLi31qam"), -1) < 0
-        or _int(node.get("o0T4S52k"), -1) < 0
-        or not _writable(spec)
-    ):
+    if (not node or _int(node.get("YLi31qam"), -1) < 0 or
+            _int(node.get("o0T4S52k"), -1) < 0 or not _writable(spec)):
         return _refuse(spec, "invalid party slot")
     slot = {k: str(node.get(k, "")) for k in SLOT_FIELDS}
-    kind = {"7": "7", "8": "8", "11": "11", "50": "11"}.get(
-        str(node.get("xBi3L6yR", "1"))
-    )
-    party = State.player.special_party(kind) if kind else State.player.data["party"]
+    kind = {'7': '7', '8': '8', '11': '11', '50': '11'}.get(str(node.get('xBi3L6yR', '1')))
+    party = State.player.special_party(kind) if kind else State.player.data['party']
     size = 6 if kind else 5
-    roster = {str(u["instance_id"]): u for u in State.player.data["roster"]}
-    members = [p.split(":") for p in slot["2A6fYiEC"].split(",") if p]
-    if (
-        not 1 <= len(members) <= size
-        or any(
-            len(p) != 3
-            or p[0] not in ("0", "1")
-            or not p[1].isdigit()
-            or not 0 <= int(p[1]) < size
-            or p[2] not in roster
-            for p in members
-        )
-        or len({p[1] for p in members}) != len(members)
-        or len({p[2] for p in members}) != len(members)
-    ):
-        return _refuse(spec, "invalid saved party members")
+    roster = {str(u['instance_id']): u for u in State.player.data['roster']}
+    members = [p.split(':') for p in slot['2A6fYiEC'].split(',') if p]
+    if (not 1 <= len(members) <= size or any(len(p) != 3 or p[0] not in ('0', '1')
+            or not p[1].isdigit() or not 0 <= int(p[1]) < size or p[2] not in roster for p in members)
+            or len({p[1] for p in members}) != len(members)
+            or len({p[2] for p in members}) != len(members)):
+        return _refuse(spec, 'invalid saved party members')
     # Keep the native strings for the original slot reader, and retain the
     # authoritative assignments alongside them for actual server-side loading.
-    fields = (
-        "equipment",
-        "materia",
-        "vision_card",
-        "skin",
-        "skin_id",
-        "brave_shift",
-        "shift_equipment",
-        "shift_materia",
-        "shift_vision_card",
-    )
-    slot["loadouts"] = {
-        p[2]: {k: deepcopy(roster[p[2]].get(k)) for k in fields if k in roster[p[2]]}
-        for p in members
-    }
+    fields = ('equipment', 'materia', 'vision_card', 'skin', 'skin_id',
+              'brave_shift', 'shift_equipment', 'shift_materia', 'shift_vision_card')
+    slot['loadouts'] = {p[2]: {k: deepcopy(roster[p[2]].get(k)) for k in fields
+                              if k in roster[p[2]]} for p in members}
     try:
-        decoded, espers = _wire_loadouts(slot, slot["loadouts"], size)
+        decoded, espers = _wire_loadouts(slot, slot['loadouts'], size)
     except (ValueError, TypeError):
-        return _refuse(spec, "invalid saved loadout")
+        return _refuse(spec, 'invalid saved loadout')
     for iid, values in decoded.items():
-        slot["loadouts"][iid].update(values)
-    did = str(node.get("r21y0YzS", party["active_deck"]))
-    beast_decks = (
-        party.get("beast_decks", {})
-        if kind
-        else State.player.data.get("beast_decks", {})
-    )
-    slot["espers"] = (
-        espers if slot["XZ4Kh7Ic"] else deepcopy(beast_decks.get(did, [0] * size))
-    )
+        slot['loadouts'][iid].update(values)
+    did = str(node.get('r21y0YzS', party['active_deck']))
+    beast_decks = party.get('beast_decks', {}) if kind else State.player.data.get('beast_decks', {})
+    slot['espers'] = espers if slot['XZ4Kh7Ic'] else deepcopy(beast_decks.get(did, [0] * size))
     block = deepcopy(_store("party_register"))
     _retain_owned_equipment()
     block.setdefault("slots", {})[_slot_key(slot)] = slot
@@ -1480,18 +1231,16 @@ def party_save(spec, req):
 
 def party_update(spec, req):
     node = _node(req, SLOT) or {}
-    block = deepcopy(_store("party_register"))
+    block = deepcopy(_store('party_register'))
     if not node or not _writable(spec):
-        return _out(
-            spec, dEA91X0o=[_slot_row(s) for s in block.get("slots", {}).values()]
-        )
+        return _out(spec, dEA91X0o=[_slot_row(s) for s in block.get('slots', {}).values()])
     # Equipment growth does not change an item's master identity. Keep the
     # saved assignment while updating the native growing-item reference.
-    for slot in block.get("slots", {}).values():
-        if node.get("Na7YM2v4"):
-            slot["Na7YM2v4"] = str(node["Na7YM2v4"])
-    _put("party_register", block)
-    return _out(spec, dEA91X0o=[_slot_row(s) for s in block.get("slots", {}).values()])
+    for slot in block.get('slots', {}).values():
+        if node.get('Na7YM2v4'):
+            slot['Na7YM2v4'] = str(node['Na7YM2v4'])
+    _put('party_register', block)
+    return _out(spec, dEA91X0o=[_slot_row(s) for s in block.get('slots', {}).values()])
 
 
 def party_load(spec, req):
@@ -1499,151 +1248,105 @@ def party_load(spec, req):
     slot = _store("party_register").get("slots", {}).get(_slot_key(node))
     if not slot or not _writable(spec):
         return _refuse(spec, "party slot not found")
-    kind = {"7": "7", "8": "8", "11": "11", "50": "11"}.get(
-        str(node.get("xBi3L6yR", "1"))
-    )
-    party = State.player.special_party(kind) if kind else State.player.data["party"]
+    kind = {'7': '7', '8': '8', '11': '11', '50': '11'}.get(str(node.get('xBi3L6yR', '1')))
+    party = State.player.special_party(kind) if kind else State.player.data['party']
     size = 6 if kind else 5
     roster = {str(u["instance_id"]): u for u in State.player.data["roster"]}
     pairs = [p.split(":") for p in str(slot.get("2A6fYiEC") or "").split(",") if p]
     shifts = [p.split(":") for p in str(slot.get("w1JG7i9j") or "").split(",") if p]
-    if (
-        not 1 <= len(pairs) <= size
-        or any(
-            len(p) != 3
-            or p[0] not in ("0", "1")
-            or not p[1].isdigit()
-            or not 0 <= int(p[1]) < size
-            or p[2] not in roster
-            for p in pairs
-        )
-        or len({p[1] for p in pairs}) != len(pairs)
-        or len({p[2] for p in pairs}) != len(pairs)
-        or any(len(p) != 2 or p[0] not in roster or not p[1].isdigit() for p in shifts)
-    ):
-        return _refuse(
-            spec,
-            "party load refused: unknown units, duplicate positions or shifted forms",
-        )
+    if (not 1 <= len(pairs) <= size or any(len(p) != 3 or p[0] not in ("0", "1") or
+            not p[1].isdigit() or not 0 <= int(p[1]) < size or p[2] not in roster for p in pairs) or
+            len({p[1] for p in pairs}) != len(pairs) or len({p[2] for p in pairs}) != len(pairs) or
+            any(len(p) != 2 or p[0] not in roster or not p[1].isdigit() for p in shifts)):
+        return _refuse(spec, "party load refused: unknown units, duplicate positions or shifted forms")
     did = str(node.get("r21y0YzS", "0"))
-    deck = next((d for d in party["decks"] if str(d["id"]) == did), None)
+    deck = next((d for d in party['decks'] if str(d['id']) == did), None)
     if deck is None:
         return _refuse(spec, "unknown destination party deck")
     try:
         decoded, wire_espers = _wire_loadouts(slot, {p[2] for p in pairs}, size)
     except (ValueError, TypeError):
-        return _refuse(spec, "invalid saved loadout")
+        return _refuse(spec, 'invalid saved loadout')
     # Some old saves represent ownership only through equipped references. Retain
     # those copies in the established inventory before clearing any assignments.
     owned = _retain_owned_equipment()
-    deck["members"] = [
-        {"member_type": int(t), "disp_order": int(p), "instance_id": iid}
-        for t, p, iid in pairs
-    ]
-    party["active_deck"] = int(did)
-    if kind == "11":
+    deck["members"] = [{"member_type": int(t), "disp_order": int(p), "instance_id": iid} for t, p, iid in pairs]
+    party['active_deck'] = int(did)
+    if kind == '11':
         State.player.set_active_deck(did)
-    espers = deepcopy(slot.get("espers", wire_espers))
+    espers = deepcopy(slot.get('espers', wire_espers))
     beast_owner = party if kind else State.player.data
-    beast_owner.setdefault("beast_decks", {})[did] = [
-        e if not e or State.player.owns_beast(e) else 0 for e in espers
-    ]
+    beast_owner.setdefault('beast_decks', {})[did] = [e if not e or State.player.owns_beast(e) else 0 for e in espers]
     for _, _, iid in pairs:
-        saved = slot.get("loadouts", {}).get(iid)
+        saved = slot.get('loadouts', {}).get(iid)
         if saved is not None:
             roster[iid].update(deepcopy(saved))
         else:
             roster[iid].update(deepcopy(decoded.get(iid, {})))
     # Restore only copies that still exist. Prioritize the loaded members and
     # remove conflicting assignments from other units rather than minting gear.
-    gear_left = Counter({r["J1YX9kmM"]: int(r["Qy5EvcK1"]) for r in owned})
-    materia_left = Counter(
-        {r["H5jBL0Vf"]: int(r["Qy5EvcK1"]) for r in State.player.materia_rows()}
-    )
-    cards_left = {
-        str(c["user_vc_id"]) for c in State.player.data.get("vision_cards", [])
-    }
+    gear_left = Counter({r['J1YX9kmM']: int(r['Qy5EvcK1']) for r in owned})
+    materia_left = Counter({r['H5jBL0Vf']: int(r['Qy5EvcK1']) for r in State.player.materia_rows()})
+    cards_left = {str(c['user_vc_id']) for c in State.player.data.get('vision_cards', [])}
     selected = [p[2] for p in pairs]
     order = selected + [iid for iid in roster if iid not in selected]
     for iid in order:
         unit = roster[iid]
         used_gear, used_materia, used_cards = Counter(), Counter(), set()
-        for field in ("equipment", "shift_equipment"):
+        for field in ('equipment', 'shift_equipment'):
             counts = Counter()
             clean = {}
             for position, item in (unit.get(field) or {}).items():
                 item = str(item)
                 counts[item] += 1
                 # The same unit's two forms may share owned equipment copies.
-                if item != "0" and counts[item] <= gear_left[item] + used_gear[item]:
+                if item != '0' and counts[item] <= gear_left[item] + used_gear[item]:
                     clean[position] = item
                 else:
-                    clean[position] = "0"
+                    clean[position] = '0'
             unit[field] = clean
             needed = Counter(clean.values())
             for item, count in needed.items():
-                if item == "0":
+                if item == '0':
                     continue
                 extra = max(0, count - used_gear[item])
                 gear_left[item] -= extra
                 used_gear[item] += extra
-        for field in ("materia", "shift_materia"):
+        for field in ('materia', 'shift_materia'):
             clean, counts = [], Counter()
             for item in unit.get(field) or []:
                 item = str(item)
                 counts[item] += 1
-                clean.append(
-                    item
-                    if item != "0"
-                    and counts[item] <= materia_left[item] + used_materia[item]
-                    else "0"
-                )
+                clean.append(item if item != '0' and counts[item] <= materia_left[item] + used_materia[item] else '0')
             unit[field] = clean
             for item, count in Counter(clean).items():
-                if item != "0":
+                if item != '0':
                     extra = max(0, count - used_materia[item])
                     materia_left[item] -= extra
                     used_materia[item] += extra
-        for field in ("vision_card", "shift_vision_card"):
-            card = vision_card_key(unit.get(field))  # also older saves' "0-<id>" values
-            unit[field] = card if card in cards_left or card in used_cards else ""
+        for field in ('vision_card', 'shift_vision_card'):
+            card = vision_card_key(unit.get(field))   # also older saves' "0-<id>" values
+            unit[field] = card if card in cards_left or card in used_cards else ''
             if unit[field]:
                 cards_left.discard(card)
                 used_cards.add(card)
     block = deepcopy(_store("party_register"))
-    block["last_load"] = {
-        "slot": _slot_key(node),
-        "deck": did,
-        "party_type": kind or "1",
-    }
+    block["last_load"] = {"slot": _slot_key(node), "deck": did, "party_type": kind or '1'}
     _put("party_register", block)
     return _out(_refresh(spec), **{"0wV1vDmK": [_slot_row(slot)]})
 
 
 HANDLERS = {
     "hW0804Q9": expedition_info,
-    "Ik142Ff6": expedition_accelerate,
-    "2pe3Xa8b": expedition_end,
-    "r4A791RF": milestone_claim,
-    "vTgYyHM6": expedition_refresh,
-    "I8uq68c3": expedition_start,
-    "0Fb87D0F": expedition_recall,
-    "D9xphQ8X": challenge_clear,
-    "nQMb2L4h": dungeon_liberation,
-    "Tvq54dx6": mission_switch_update,
-    "j5JHKq6S": mission_update,
+    "Ik142Ff6": expedition_accelerate, "2pe3Xa8b": expedition_end,
+    "r4A791RF": milestone_claim, "vTgYyHM6": expedition_refresh,
+    "I8uq68c3": expedition_start, "0Fb87D0F": expedition_recall,
+    "D9xphQ8X": challenge_clear, "nQMb2L4h": dungeon_liberation,
+    "Tvq54dx6": mission_switch_update, "j5JHKq6S": mission_update,
     "G1hQM8Dr": mission_update,
-    "29JRaDbd": quest_steps,
-    "x5Unqg2d": quest_steps,
-    "sJcMPy04": quest_steps,  # MissionStart, MissionEnd, TownOut
-    "1IOdaWOW": comeback_claim,
-    "AOY6npa3": panel_extra,
-    "egJpaGtk": panel_status,
-    "LJhqu0x6": mission_unlock,
-    "dzU2t3HA": extra_challenge_info,
-    "68RQ9GwN": exbonus_execute,
-    "HaJp14F6": exbonus_update,
-    "Q7jV6pno": party_load,
-    "CE98eghN": party_save,
-    "RQ5BjDE0": party_update,
+    "29JRaDbd": quest_steps, "x5Unqg2d": quest_steps, "sJcMPy04": quest_steps,   # MissionStart, MissionEnd, TownOut
+    "1IOdaWOW": comeback_claim, "AOY6npa3": panel_extra, "egJpaGtk": panel_status,
+    "LJhqu0x6": mission_unlock, "dzU2t3HA": extra_challenge_info,
+    "68RQ9GwN": exbonus_execute, "HaJp14F6": exbonus_update,
+    "Q7jV6pno": party_load, "CE98eghN": party_save, "RQ5BjDE0": party_update,
 }

@@ -61,10 +61,7 @@ TABLES = {
     "F_TEXT_NV_SHOP_PRODUCT_LONG_DES": ("jhDV9jT6", "uaCuMXaq"),
     "F_TEXT_DAILY_QUEST_NAME": ("FBBD8vv6", "BhDl8FWG"),
     "F_TEXT_DAILY_QUEST_DETAIL": ("gCfFcx75", "xpLyjA9A"),
-    "F_TEXT_CHALLENGE_NAME": (
-        "4bQbA2FH",
-        "SFaS7rXZ",
-    ),  # restored challenges (reward_overrides.py)
+    "F_TEXT_CHALLENGE_NAME": ("4bQbA2FH", "SFaS7rXZ"),     # restored challenges (reward_overrides.py)
     # Exchange stores named after the merchant opening them this week (captain_menu.merchants, 2026-11-10).
     "F_TEXT_TOWN_STORE": ("h23JuUGF", "Jovaw62m"),
     "F_TEXT_TOWN_STORE_OWNER_NAME": ("KFL34pbm", "Q9HMWNZG"),
@@ -78,26 +75,15 @@ for _name, _keys in _fork_units.TEXT_KEYS.items():
 WEEKLY = ("F_TEXT_TOWN_STORE", "F_TEXT_TOWN_STORE_OWNER_NAME")
 # Per reward kind: (name table, prefix), (short table, prefix), (long table, prefix).
 ITEM_TEXT = {
-    "20": (
-        ("F_TEXT_ITEM_NAME", "MST_ITEM_NAME_"),
-        ("F_TEXT_ITEM_EXPLAIN_SHORT", "MST_ITEM_SHORTDESCRIPTION_"),
-        ("F_TEXT_ITEM_EXPLAIN_LONG", "MST_ITEM_LONGDESCRIPTION_"),
-    ),
-    "21": (
-        ("F_TEXT_ITEM_EQUIP_NAME", "MST_EQUIP_ITEM_NAME_"),
-        ("F_TEXT_ITEM_EQUIP_SHORT", "MST_EQUIP_ITEM_SHORTDESCRIPTION_"),
-        ("F_TEXT_ITEM_EQUIP_LONG", "MST_EQUIP_ITEM_LONGDESCRIPTION_"),
-    ),
-    "22": (
-        ("F_TEXT_MATERIA_NAME", "MST_MATERIA_NAME_"),
-        ("F_TEXT_MATERIA_EXPLAIN_SHORT", "MST_MATERIA_SHORTDESCRIPTION_"),
-        ("F_TEXT_MATERIA_EXPLAIN_LONG", "MST_MATERIA_LONGDESCRIPTION_"),
-    ),
-    "23": (
-        ("F_TEXT_IMPORTANT_ITEM_NAME", "MST_IMPORTANT_ITEM_NAME_"),
-        ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_SHORT", "MST_IMPORTANT_ITEM_SHORTDESCRIPTION_"),
-        ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_LONG", "MST_IMPORTANT_ITEM_LONGDESCRIPTION_"),
-    ),
+    "20": (("F_TEXT_ITEM_NAME", "MST_ITEM_NAME_"), ("F_TEXT_ITEM_EXPLAIN_SHORT", "MST_ITEM_SHORTDESCRIPTION_"),
+           ("F_TEXT_ITEM_EXPLAIN_LONG", "MST_ITEM_LONGDESCRIPTION_")),
+    "21": (("F_TEXT_ITEM_EQUIP_NAME", "MST_EQUIP_ITEM_NAME_"), ("F_TEXT_ITEM_EQUIP_SHORT", "MST_EQUIP_ITEM_SHORTDESCRIPTION_"),
+           ("F_TEXT_ITEM_EQUIP_LONG", "MST_EQUIP_ITEM_LONGDESCRIPTION_")),
+    "22": (("F_TEXT_MATERIA_NAME", "MST_MATERIA_NAME_"), ("F_TEXT_MATERIA_EXPLAIN_SHORT", "MST_MATERIA_SHORTDESCRIPTION_"),
+           ("F_TEXT_MATERIA_EXPLAIN_LONG", "MST_MATERIA_LONGDESCRIPTION_")),
+    "23": (("F_TEXT_IMPORTANT_ITEM_NAME", "MST_IMPORTANT_ITEM_NAME_"),
+           ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_SHORT", "MST_IMPORTANT_ITEM_SHORTDESCRIPTION_"),
+           ("F_TEXT_IMPORTANT_ITEM_EXPLAIN_LONG", "MST_IMPORTANT_ITEM_LONGDESCRIPTION_")),
 }
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -154,10 +140,7 @@ def _shipped(table: str) -> dict[str, str]:
         out = {}
         try:
             import data_paths
-
-            with open(
-                os.path.join(data_paths.TEXT_DIR, table + ".ndjson"), encoding="utf-8"
-            ) as fh:
+            with open(os.path.join(data_paths.TEXT_DIR, table + ".ndjson"), encoding="utf-8") as fh:
                 for line in fh:
                     row = json.loads(line)
                     values = [v for v in row.get("v") or [] if v]
@@ -171,12 +154,7 @@ def _shipped(table: str) -> dict[str, str]:
 def _bad(value, key: str) -> bool:
     """No usable English text: missing, the key itself, a TFA placeholder or Japanese (same test as the
     Android hook in source/exvius/menu_assets.js)."""
-    return (
-        not value
-        or value == key
-        or value.startswith("TFA")
-        or bool(_JAPANESE.search(value))
-    )
+    return not value or value == key or value.startswith("TFA") or bool(_JAPANESE.search(value))
 
 
 def _fill(out: dict, table: str, key: str, text) -> None:
@@ -275,19 +253,12 @@ def _daily_quests(out: dict) -> None:
     the quest id and ignores the reply's text columns; the list row shows the description."""
     try:
         import daily_custom
-
         if not daily_custom.enabled():
             return
         for quest in daily_custom.quests():
             qid = str(quest["id"])
-            out["F_TEXT_DAILY_QUEST_NAME"]["MST_DAILY_QUEST_NAME_" + qid] = (
-                _clean(quest["name"]),
-                True,
-            )
-            out["F_TEXT_DAILY_QUEST_DETAIL"]["MST_DAILY_QUEST_DETAIL_" + qid] = (
-                _clean(quest["detail"]),
-                True,
-            )
+            out["F_TEXT_DAILY_QUEST_NAME"]["MST_DAILY_QUEST_NAME_" + qid] = (_clean(quest["name"]), True)
+            out["F_TEXT_DAILY_QUEST_DETAIL"]["MST_DAILY_QUEST_DETAIL_" + qid] = (_clean(quest["detail"]), True)
     except Exception as exc:  # noqa: BLE001 -- the other texts still go out
         print(f"[ios-texts] daily quest texts skipped ({exc})", flush=True)
 
@@ -422,11 +393,7 @@ def reward_text(raw: str) -> str:
 
 def out_names() -> dict:
     """Names this module adds for items the shipped tables don't name (ios_text_items.json)."""
-    return {
-        ref: name
-        for ref, name in (_load("ios_text_items.json").get("items") or {}).items()
-        if name
-    }
+    return {ref: name for ref, name in (_load("ios_text_items.json").get("items") or {}).items() if name}
 
 
 def _shop_products(out: dict) -> None:
@@ -437,7 +404,6 @@ def _shop_products(out: dict) -> None:
     product after its rewards."""
     try:
         from exvius_shop_catalogue import _catalogue
-
         _, products, _ = _catalogue(None)
     except Exception as exc:  # noqa: BLE001 -- the other additions still apply
         print(f"[ios-texts] shop product names skipped ({exc})", flush=True)
@@ -446,17 +412,10 @@ def _shop_products(out: dict) -> None:
         pid, text = str(row["jPV7Xc4N"]), reward_text(row.get("P4puB2ch"))
         if not text:
             continue
-        out["F_TEXT_NV_SHOP_PRODUCT_NAME"]["MST_NVSHOP_PRODUCT_NAME_" + pid] = (
-            _clean(text),
-            True,
-        )
-        out["F_TEXT_NV_SHOP_PRODUCT_SHORT_DES"][
-            "MST_NVSHOP_PRODUCT_SHORT_DES_" + pid
-        ] = (_clean(text), True)
+        out["F_TEXT_NV_SHOP_PRODUCT_NAME"]["MST_NVSHOP_PRODUCT_NAME_" + pid] = (_clean(text), True)
+        out["F_TEXT_NV_SHOP_PRODUCT_SHORT_DES"]["MST_NVSHOP_PRODUCT_SHORT_DES_" + pid] = (_clean(text), True)
         out["F_TEXT_NV_SHOP_PRODUCT_LONG_DES"]["MST_NVSHOP_PRODUCT_LONG_DES_" + pid] = (
-            _clean("Exchange for " + text + "."),
-            True,
-        )
+            _clean("Exchange for " + text + "."), True)
 
 
 def bump() -> int:
@@ -464,9 +423,7 @@ def bump() -> int:
     if not enabled():
         return 0
     if "bump" not in _CACHE:
-        blob = json.dumps(additions(), sort_keys=True, ensure_ascii=False).encode(
-            "utf-8"
-        )
+        blob = json.dumps(additions(), sort_keys=True, ensure_ascii=False).encode("utf-8")
         _CACHE["bump"] = 1000 * GENERATION + zlib.crc32(blob) % 1000
     return _CACHE["bump"]
 
@@ -477,7 +434,6 @@ def _weekly(name: str) -> tuple[int, dict]:
         return 0, {}
     try:
         import captain_menu
-
         return captain_menu.names_rev(), captain_menu.store_texts().get(name, {})
     except Exception:  # noqa: BLE001
         return 0, {}
@@ -493,7 +449,6 @@ def index_bump() -> int:
 def _ecb(key_text: str, decrypt: bool, data: bytes) -> bytes:
     from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
     from ffbe_crypto import key16
-
     cipher = Cipher(algorithms.AES(key16(key_text)), modes.ECB())
     op = cipher.decryptor() if decrypt else cipher.encryptor()
     return op.update(data) + op.finalize()
@@ -506,9 +461,7 @@ def _pad(data: bytes, layers: int) -> bytes:
     return data
 
 
-def patch_text(
-    raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]
-) -> tuple[bytes, int]:
+def patch_text(raw: bytes, key_text: str, entries: dict[str, tuple[str, bool]]) -> tuple[bytes, int]:
     """A text table with `entries` applied. Returns (bytes with LF line endings, records added or changed)."""
     out, seen, changed = [], set(), 0
     columns, shape_layers = None, None
@@ -518,12 +471,8 @@ def patch_text(
             continue
         plain = _ecb(key_text, True, base64.b64decode(line))
         layers = 0
-        while (
-            plain
-            and 1 <= plain[-1] <= 16
-            and plain[-plain[-1] :] == bytes([plain[-1]]) * plain[-1]
-        ):
-            plain = plain[: -plain[-1]]
+        while plain and 1 <= plain[-1] <= 16 and plain[-plain[-1]:] == bytes([plain[-1]]) * plain[-1]:
+            plain = plain[:-plain[-1]]
             layers += 1
         records = plain.decode("utf-8").split("\n")
         touched = False
@@ -536,29 +485,18 @@ def patch_text(
             seen.add(fields[0])
             entry = entries.get(fields[0])
             if entry and entry[1] and any(value != entry[0] for value in fields[1:]):
-                records[i] = (
-                    "^".join([fields[0]] + [entry[0]] * (len(fields) - 1))
-                    + record[len(record.rstrip("\r")) :]
-                )
+                records[i] = "^".join([fields[0]] + [entry[0]] * (len(fields) - 1)) + record[len(record.rstrip("\r")):]
                 touched = True
                 changed += 1
         if touched:
-            line = base64.b64encode(
-                _ecb(key_text, False, _pad("\n".join(records).encode("utf-8"), layers))
-            ).decode("ascii")
+            line = base64.b64encode(_ecb(key_text, False, _pad("\n".join(records).encode("utf-8"), layers))).decode("ascii")
         out.append(line)
     if columns is None:
         raise ValueError("no text records found")
     missing = [key for key in sorted(entries) if key not in seen]
     if missing:
-        plain = "".join(
-            "^".join([key] + [entries[key][0]] * columns) + "\n" for key in missing
-        ).encode("utf-8")
-        out.append(
-            base64.b64encode(_ecb(key_text, False, _pad(plain, shape_layers))).decode(
-                "ascii"
-            )
-        )
+        plain = "".join("^".join([key] + [entries[key][0]] * columns) + "\n" for key in missing).encode("utf-8")
+        out.append(base64.b64encode(_ecb(key_text, False, _pad(plain, shape_layers))).decode("ascii"))
         changed += len(missing)
     return ("\n".join(out) + "\n").encode("ascii"), changed
 
@@ -568,18 +506,12 @@ def _index_source(*roots):
         if root:
             hits = glob.glob(os.path.join(root, "mst", f"Ver*_{INDEX[1]}.dat"))
             if hits:
-                return max(
-                    hits,
-                    key=lambda p: int(
-                        re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)
-                    ),
-                )
+                return max(hits, key=lambda p: int(re.search(r"Ver(\d+)_", os.path.basename(p)).group(1)))
     return None
 
 
 def _index_rows(raw: bytes):
     from ffbe_crypto import cbc_decrypt, key16
-
     for line in raw.decode("ascii").splitlines():
         line = line.strip()
         if not line:
@@ -594,11 +526,8 @@ def _base_versions(*roots) -> dict[str, int]:
     src = _index_source(*roots)
     if not src:
         return {}
-    return {
-        row["a4hXTIm0"]: int(row["00zAYGYS"])
-        for _, row, _ in _index_rows(open(src, "rb").read())
-        if row.get("a4hXTIm0") in TABLES and str(row.get("00zAYGYS", "")).isdigit()
-    }
+    return {row["a4hXTIm0"]: int(row["00zAYGYS"]) for _, row, _ in _index_rows(open(src, "rb").read())
+            if row.get("a4hXTIm0") in TABLES and str(row.get("00zAYGYS", "")).isdigit()}
 
 
 def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
@@ -612,13 +541,9 @@ def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
         return None
     token, key_text = TABLES[name]
     for root in roots:
-        path = os.path.join(
-            root or "", "localized_texts", "en", f"Ver{base}_{token}.dat"
-        )
+        path = os.path.join(root or "", "localized_texts", "en", f"Ver{base}_{token}.dat")
         if root and os.path.isfile(path):
-            data, changed = patch_text(
-                open(path, "rb").read(), key_text, {**additions()[name], **weekly}
-            )
+            data, changed = patch_text(open(path, "rb").read(), key_text, {**additions()[name], **weekly})
             _CACHE[cache_key] = (data, changed, base + bump() + rev)
             return _CACHE[cache_key]
     return None
@@ -626,7 +551,6 @@ def patched_table(name: str, *roots) -> tuple[bytes, int, int] | None:
 
 def patched_index(raw: bytes, *roots) -> tuple[bytes, list[str]]:
     from ffbe_crypto import cbc_encrypt, key16
-
     out, done = [], []
     for line, row, double in _index_rows(raw):
         name = row.get("a4hXTIm0")
@@ -634,20 +558,10 @@ def patched_index(raw: bytes, *roots) -> tuple[bytes, list[str]]:
             patched = patched_table(name, *roots)
             if patched:
                 data, _, version = patched
-                row.update(
-                    {
-                        "00zAYGYS": str(version),
-                        "zptmZGqa": hashlib.md5(data).hexdigest(),
-                        "MLOSu5E0": str(len(data)),
-                    }
-                )
-                line = cbc_encrypt(
-                    key16(INDEX[2]),
-                    json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode(
-                        "utf-8"
-                    ),
-                    double_pad=double,
-                )
+                row.update({"00zAYGYS": str(version), "zptmZGqa": hashlib.md5(data).hexdigest(),
+                            "MLOSu5E0": str(len(data))})
+                line = cbc_encrypt(key16(INDEX[2]), json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+                                   double_pad=double)
                 done.append(name)
         out.append(line)
     return ("\n".join(out) + "\n").encode("ascii"), done
@@ -673,10 +587,7 @@ def serve(rel: str, *roots) -> tuple[bytes | None, str | None]:
             if not src:
                 return None, None
             data, done = patched_index(open(src, "rb").read(), *roots)
-            return (
-                data,
-                f"{os.path.basename(src)}, text version(s) raised for {', '.join(done) or 'nothing'}",
-            )
+            return data, f"{os.path.basename(src)}, text version(s) raised for {', '.join(done) or 'nothing'}"
         m = _TEXT_PATH.search(rel)
         name = next(n for n, (token, _) in TABLES.items() if token == m.group(3))
         patched = patched_table(name, *roots)

@@ -8,24 +8,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from data_paths import TEXT_DIR
-from exvius_actions_shops import (
-    _action,
-    _feature,
-    _grant,
-    _int,
-    _node,
-    _pay,
-    _reply,
-    _require,
-    _rewards,
-    _rows,
-    _store,
-)
+from exvius_actions_shops import (_action, _feature, _grant, _int, _node, _pay,
+                                  _reply, _require, _rewards, _rows, _store)
 from exvius_rewards import parse
 from ffbe_state import State
 
-START = "2020-01-01 00:00:00"
-END = "2099-12-31 23:59:59"
+START = '2020-01-01 00:00:00'
+END = '2099-12-31 23:59:59'
 # Exchange shops tied to events (content/event_shops.json): detail id -> (event areas, cost kind, currency).
 EVENT_SHOPS = {}
 # NV Unit Select ticket exchanges (detail id -> (kind, ticket item id)), hidden while the player holds none.
@@ -36,16 +25,10 @@ def _deal_ticket_ids() -> list:
     """The NV Unit Select tickets the deal summons pay (gacha_deals.json), whose exchanges the client ships in
     F_MEDAL_EXCHANGE_MST (Unit Select 10+1 NV Guaranteed, 7th Anniversary Select Step-Up; 2026-11-07)."""
     try:
-        doc = json.loads(
-            Path(__file__).with_name("gacha_deals.json").read_text(encoding="utf-8")
-        )
+        doc = json.loads(Path(__file__).with_name('gacha_deals.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return []
-    found = {
-        str(t)
-        for banner in doc.get("banners", [])
-        for t in banner.get("unit_select_tickets") or []
-    }
+    found = {str(t) for banner in doc.get('banners', []) for t in banner.get('unit_select_tickets') or []}
     return sorted(found, key=int)
 
 
@@ -53,7 +36,6 @@ def catalogue():
     """The shop catalogue; with the historical replay on, units not yet released are left out."""
     try:
         import replay
-
         cutoff = replay.pool_cutoff()
     except Exception:  # noqa: BLE001 -- no replay limit
         cutoff = None
@@ -315,19 +297,14 @@ def _exchange_ok(reward) -> bool:
     """Whether every reward of an exchange row can be granted here (leaves out lost recipes and units)."""
     from exvius_actions_shops import _rewards
     from player_state import _load_ndjson
-
     try:
-        rows = parse(
-            reward, exchange=True
-        )  # exchange rows: any rate field (exvius_rewards.parse)
+        rows = parse(reward, exchange=True)     # exchange rows: any rate field (exvius_rewards.parse)
         for row in rows:
-            if row["kind"] == 60:
-                book = _load_ndjson("F_RECIPE_BOOK_MST.ndjson", "staFu8U1").get(
-                    str(row["id"])
-                )
-                if not (book and str(book.get("gJf3zp8a", "")).isdigit()):
+            if row['kind'] == 60:
+                book = _load_ndjson('F_RECIPE_BOOK_MST.ndjson', 'staFu8U1').get(str(row['id']))
+                if not (book and str(book.get('gJf3zp8a', '')).isdigit()):
                     return False
-        _rewards([row for row in rows if row["kind"] != 60])
+        _rewards([row for row in rows if row['kind'] != 60])
     except Exception:  # noqa: BLE001 -- unknown kind or master row
         return False
     return bool(rows)
@@ -338,19 +315,16 @@ def hidden_details():
     none of their currency."""
     hidden = set()
     for did, (kind, currency) in TICKET_SHOPS.items():
-        if not (
-            State.player.item_count(kind, currency) if State.player is not None else 0
-        ):
+        if not (State.player.item_count(kind, currency) if State.player is not None else 0):
             hidden.add(did)
     if not EVENT_SHOPS:
         return hidden
     try:
         import event_archive
-
         weekly = event_archive.weekly_events()
-        open_areas = {str(row["area"]) for row in weekly}
+        open_areas = {str(row['area']) for row in weekly}
         # The permanent chambers: in the Vortex every week, with no run of their own.
-        undated = {str(row["area"]) for row in weekly if not row.get("release")}
+        undated = {str(row['area']) for row in weekly if not row.get('release')}
     except Exception:  # noqa: BLE001 -- without the rotation, every event exchange shows
         return hidden
     # Operator (2026-11-09): an event's exchange shows while its event is up, or while the player holds its
@@ -358,8 +332,7 @@ def hidden_details():
     # one, else the latest whose event has already run in the replay.
     try:
         import replay
-
-        now = replay.window()["to"].isoformat() if replay.enabled() else None
+        now = replay.window()['to'].isoformat() if replay.enabled() else None
     except Exception:  # noqa: BLE001
         now = None
     # An exchange many events pay into (Super Trust Moogle Exchange Tickets: 83 areas; Red Star Quartz: 15) has
@@ -369,7 +342,6 @@ def hidden_details():
     # before that date.
     try:
         import captain_menu
-
         dated = {store: day for store, _currency, _name, day in captain_menu.OWN}
     except Exception:  # noqa: BLE001
         dated = {}
@@ -380,11 +352,10 @@ def hidden_details():
             return False
         if not now:
             return True
-        since = dated.get(EXCHANGE_STORES.get(did, ""), "")
+        since = dated.get(EXCHANGE_STORES.get(did, ''), '')
         if since and since >= now:
             return False
-        return bool(areas - undated) or (EXCHANGE_RUNS.get(did) or "") < now
-
+        return bool(areas - undated) or (EXCHANGE_RUNS.get(did) or '') < now
     shared = defaultdict(list)
     for did, (areas, kind, currency) in EVENT_SHOPS.items():
         shared[kind, currency].append(did)
@@ -393,55 +364,46 @@ def hidden_details():
         if opened:
             hidden.update(did for did in dids if did not in opened)
             continue
-        held = (
-            State.player.item_count(kind, currency) if State.player is not None else 0
-        )
+        held = State.player.item_count(kind, currency) if State.player is not None else 0
         if not held:
             hidden.update(dids)
             continue
-        ran = [did for did in dids if not now or EXCHANGE_RUNS.get(did, "") < now]
-        keep = max(ran or dids[:1], key=lambda did: EXCHANGE_RUNS.get(did, ""))
+        ran = [did for did in dids if not now or EXCHANGE_RUNS.get(did, '') < now]
+        keep = max(ran or dids[:1], key=lambda did: EXCHANGE_RUNS.get(did, ''))
         hidden.update(did for did in dids if did != keep)
     return hidden
 
 
 def receipt_key(pid, offer):
-    if not offer["monthly"]:
+    if not offer['monthly']:
         return pid
-    months = int(offer["monthly"])
+    months = int(offer['monthly'])
     now = time.localtime()
     period = (now.tm_year * 12 + now.tm_mon - 1) // months
-    return pid + "/" + str(period)
+    return pid + '/' + str(period)
 
 
 @lru_cache(maxsize=1)
 def labels():
     names = {}
-    for kind, table in [
-        (20, "ITEM"),
-        (23, "IMPORTANT_ITEM"),
-        (10, "UNITS"),
-        (27, "VISION_CARD"),
-        (21, "ITEM_EQUIP"),
-        (22, "MATERIA"),
-        (60, "RECIPE_BOOK"),
-    ]:
-        path = Path(TEXT_DIR) / ("F_TEXT_" + table + "_NAME.ndjson")
-        for line in path.read_text(encoding="utf-8").splitlines():
+    for kind, table in [(20, 'ITEM'), (23, 'IMPORTANT_ITEM'), (10, 'UNITS'), (27, 'VISION_CARD'),
+                        (21, 'ITEM_EQUIP'), (22, 'MATERIA'), (60, 'RECIPE_BOOK')]:
+        path = Path(TEXT_DIR) / ('F_TEXT_' + table + '_NAME.ndjson')
+        for line in path.read_text(encoding='utf-8').splitlines():
             row = json.loads(line)
-            names[kind, row["key"].rsplit("_", 1)[-1]] = row["v"][0].strip()
+            names[kind, row['key'].rsplit('_', 1)[-1]] = row['v'][0].strip()
     result = {}
     for pid, offer in catalogue()[2].items():
         texts = []
-        for row in offer["rewards"]:
-            name = names[row["kind"], str(row["id"])]
-            if row.get("affinity_points", [""])[0]:
-                name += " (ALL " + str(int(row["affinity_points"][0]) // 10) + "%)"
-            if row["count"] > 1:
-                name += " x" + str(row["count"])
+        for row in offer['rewards']:
+            name = names[row['kind'], str(row['id'])]
+            if row.get('affinity_points', [''])[0]:
+                name += ' (ALL ' + str(int(row['affinity_points'][0]) // 10) + '%)'
+            if row['count'] > 1:
+                name += ' x' + str(row['count'])
             texts.append(name)
-        title = ", ".join(texts)
-        result[pid] = {"name": title, "description": "Exchange for " + title + "."}
+        title = ', '.join(texts)
+        result[pid] = {'name': title, 'description': 'Exchange for ' + title + '.'}
     return result
 
 
@@ -454,16 +416,16 @@ def _medal_pids() -> dict:
     """{exchange row: [Shop product ids selling it]}."""
     out = defaultdict(list)
     for pid, offer in catalogue()[2].items():
-        if offer.get("medal"):
-            out[offer["medal"]].append(pid)
+        if offer.get('medal'):
+            out[offer['medal']].append(pid)
     return out
 
 
 def shared_medal_counts(data=None) -> dict:
     """{exchange row: bought}, the Shop and the town stores together."""
     data = State.player.data if data is None else data
-    medal = (data.get("exvius_medal_exchange") or {}).get("counts", {})
-    shop = (data.get("exvius_shop_catalogue") or {}).get("counts", {})
+    medal = (data.get('exvius_medal_exchange') or {}).get('counts', {})
+    shop = (data.get('exvius_shop_catalogue') or {}).get('counts', {})
     out = {str(row): int(count or 0) for row, count in medal.items()}
     if shop:
         for row, pids in _medal_pids().items():
@@ -477,61 +439,46 @@ def entry(spec, req):
     details, products, offers = catalogue()
     hidden = hidden_details()
     out = _reply(spec)
-    out["F2rNo6qf"] = [dict(row) for row in details if row["3X1gLufw"] not in hidden]
-    out["TPrh6Ay3"] = [dict(row) for row in products if row["3X1gLufw"] not in hidden]
-    counts = _feature("shop_catalogue").get("counts", {})
+    out['F2rNo6qf'] = [dict(row) for row in details if row['3X1gLufw'] not in hidden]
+    out['TPrh6Ay3'] = [dict(row) for row in products if row['3X1gLufw'] not in hidden]
+    counts = _feature('shop_catalogue').get('counts', {})
     shared = shared_medal_counts()
-    out["qS62ewjH"] = [
-        {
-            "jPV7Xc4N": pid,
-            "3X1gLufw": offer["detail"],
-            "Q8GLK1pz": str(
-                shared.get(offer["medal"], 0)
-                if offer.get("medal")
-                else counts.get(receipt_key(pid, offer), 0)
-            ),
-        }
-        for pid, offer in offers.items()
-        if offer["detail"] not in hidden
-    ]
+    out['qS62ewjH'] = [{'jPV7Xc4N': pid, '3X1gLufw': offer['detail'],
+                        'Q8GLK1pz': str(shared.get(offer['medal'], 0) if offer.get('medal')
+                                        else counts.get(receipt_key(pid, offer), 0))}
+                       for pid, offer in offers.items() if offer['detail'] not in hidden]
     return out
 
 
 @_action
 def purchase(spec, req):
-    node = _node(req, "4mrD6JuA") or {}
-    pid = str(node.get("jPV7Xc4N", ""))
+    node = _node(req, '4mrD6JuA') or {}
+    pid = str(node.get('jPV7Xc4N', ''))
     offer = catalogue()[2].get(pid)
-    _require(offer is not None, "unknown exchange product")
-    quantity = _int(node.get("Qy5EvcK1"), 1)
-    counts = dict(_feature("shop_catalogue").get("counts", {}))
+    _require(offer is not None, 'unknown exchange product')
+    quantity = _int(node.get('Qy5EvcK1'), 1)
+    counts = dict(_feature('shop_catalogue').get('counts', {}))
     key = receipt_key(pid, offer)
-    row = offer.get("medal")
+    row = offer.get('medal')
     bought = shared_medal_counts().get(row, 0) if row else int(counts.get(key, 0))
-    _require(bought + quantity <= offer["limit"], "exchange stock exhausted")
-    rewards = [dict(row, count=row["count"] * quantity) for row in offer["rewards"]]
+    _require(bought + quantity <= offer['limit'], 'exchange stock exhausted')
+    rewards = [dict(row, count=row['count'] * quantity) for row in offer['rewards']]
     _rewards(rewards)
-    kind, currency = offer["cost"]
-    amount = offer["price"] * quantity
+    kind, currency = offer['cost']
+    amount = offer['price'] * quantity
     if kind == 50:
-        _require(State.player.spend_lapis(amount), "not enough Lapis")
+        _require(State.player.spend_lapis(amount), 'not enough Lapis')
     else:
-        _pay([{"kind": kind, "id": currency, "count": amount}])
+        _pay([{'kind': kind, 'id': currency, 'count': amount}])
     _grant(rewards)
-    if row:  # the town stores' counter: one stock for the Shop and the stores
-        medal = dict(_feature("medal_exchange"))
-        medal["counts"] = dict(medal.get("counts", {}))
-        medal["counts"][row] = int(medal["counts"].get(row, 0)) + quantity
-        _store("medal_exchange", medal)
+    if row:      # the town stores' counter: one stock for the Shop and the stores
+        medal = dict(_feature('medal_exchange'))
+        medal['counts'] = dict(medal.get('counts', {}))
+        medal['counts'][row] = int(medal['counts'].get(row, 0)) + quantity
+        _store('medal_exchange', medal)
     else:
         counts[key] = bought + quantity
-        _store("shop_catalogue", {"counts": counts})
+        _store('shop_catalogue', {'counts': counts})
     out = _reply(spec)
-    out["4owH1uT2"] = [
-        {
-            "jPV7Xc4N": pid,
-            "3X1gLufw": offer["detail"],
-            "Q8GLK1pz": str(bought + quantity),
-        }
-    ]
+    out['4owH1uT2'] = [{'jPV7Xc4N': pid, '3X1gLufw': offer['detail'], 'Q8GLK1pz': str(bought + quantity)}]
     return out
